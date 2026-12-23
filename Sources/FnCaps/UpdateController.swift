@@ -15,6 +15,8 @@ final class UpdateController: ObservableObject {
         case installing
         case installFailed(UpdateInstaller.Failure)
         case rolledBack
+        /// 되돌리기까지 실패했다. 도우미가 대화상자를 띄운 뒤 다음 실행에서 이 상태로 남는다(D-08, D-09).
+        case rollbackFailed
     }
 
     typealias Fetch = (URLRequest) async throws -> (Data, URLResponse)
@@ -37,17 +39,25 @@ final class UpdateController: ObservableObject {
     /// nil이면 메모리에만 둔다(렌더 도구용).
     private let defaults: UserDefaults?
     private let fetch: Fetch
+    /// 직접 만든 확인용 세션. 해제할 때 정리한다(09-09 O4).
+    private let fetchSession: URLSession?
+    /// DEBUG 시험 이음매가 설치기 세션을 바꿔 끼우는 자리. nil이면 기본 임시 세션을 만든다.
+    private let makeSession: (() -> URLSession)?
     /// 자동 확인 타이머. 마지막 확인 + 하루에 한 번 울리는 벽시계 일회성 타이머 하나뿐이다(D-11).
     private var checkTimer: DispatchSourceTimer?
     /// 진행 중인 설치. 한 번에 하나만 둔다(T-05-15).
     private var installer: UpdateInstaller?
+
+    deinit {
+        fetchSession?.finishTasksAndInvalidate()
+    }
 
     /// 확인·설치가 진행 중인지. 진행 중에는 새 확인과 설치를 받지 않는다.
     var isBusy: Bool {
         switch phase {
         case .checking, .downloading, .verifying, .installing:
             return true
-        case .idle, .done, .installFailed, .rolledBack:
+        case .idle, .done, .installFailed, .rolledBack, .rollbackFailed:
             return false
         }
     }
@@ -57,14 +67,18 @@ final class UpdateController: ObservableObject {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
     }
 
-    init(defaults: UserDefaults?, fetch: Fetch? = nil) {
+    init(defaults: UserDefaults?, fetch: Fetch? = nil, makeSession: (() -> URLSession)? = nil) {
         self.defaults = defaults
+        self.makeSession = makeSession
         if let fetch {
             self.fetch = fetch
+            self.fetchSession = nil
         } else {
             // 쿠키·캐시를 저장하지 않는 세션(T-04-45).
             let session = URLSession(configuration: .ephemeral)
-            self.fetch = { request in try await session.data(for: request) }
+            self.fetchSession = session
+            // 확인 응답도 크기 상한과 리디렉션 차단을 지난다(09-09 U1, M6).
+            self.fetch = { request in try await UpdateInstaller.checkData(session: session, request: request) }
         }
         // 기본 켬, 하루 1번(FINAL-REVIEW M8).
         autoCheck = defaults?.object(forKey: Key.autoCheck) as? Bool ?? true
@@ -89,21 +103,20 @@ final class UpdateController: ObservableObject {
 
     /// 도우미가 남긴 설치 결과 표지. 고정 문자열 세 개만 해석하고 키는 값과 무관하게 지운다(T-05-16).
     private func restoreInstallMarker() {
-        guard let marker = defaults?.string(forKey: UpdateResultMarker.defaultsKey) else { return }
-        AppLog.info("update install marker=\(Self.markerLabel(marker))")
-        defaults?.removeObject(forKey: UpdateResultMarker.defaultsKey)
-        if marker == "rolledBack" || marker == "rollbackFailed" {
+        guard let defaults else { return }
+        // 문자열이 아닌 값이 남아 있어도 키는 지운다(09-09 B13).
+        defer { defaults.removeObject(forKey: UpdateResultMarker.defaultsKey) }
+        guard let raw = defaults.string(forKey: UpdateResultMarker.defaultsKey) else { return }
+        // 고정 값만 해석한다. 알 수 없는 값은 other로 읽고 상태를 바꾸지 않는다(T-09-07).
+        let marker = UpdateInstallMarker.parse(raw)
+        AppLog.info("update install marker=\(marker.rawValue)")
+        switch marker.failureKind {
+        case .rollbackFailed:
+            phase = .rollbackFailed
+        case .replaceFailed:
             phase = .rolledBack
-        }
-    }
-
-    /// 표지 값을 로그에 넣을 이름으로 줄인다. 그 밖의 값은 "other".
-    private static func markerLabel(_ marker: String) -> String {
-        switch marker {
-        case "installed", "rolledBack", "rollbackFailed":
-            return marker
         default:
-            return "other"
+            break
         }
     }
 
@@ -143,17 +156,18 @@ final class UpdateController: ObservableObject {
     /// 설치기는 단계마다 phase를 바꾸고, 성공하면 앱이 곧 종료된다(D-06, D-08).
     func install() {
         switch phase {
-        case .done(.available), .installFailed, .rolledBack:
+        case .done(.available), .installFailed, .rolledBack, .rollbackFailed:
             break
         default:
             return
         }
         if isBusy { return }
         AppLog.info("update install start")
+        let session = makeSession?() ?? URLSession(configuration: .ephemeral)
         let installer = UpdateInstaller(
             owner: ExternalLinks.repoOwner, repo: ExternalLinks.repoName,
             currentVersion: Self.currentVersion,
-            session: URLSession(configuration: .ephemeral))
+            session: session)
         self.installer = installer
         installer.start(onStage: { [weak self] stage in
             guard let self else { return }
@@ -174,6 +188,8 @@ final class UpdateController: ObservableObject {
                 self.phase = .installing
             }
             self.installer = nil
+            // 설치 시도마다 만든 세션을 정리한다(09-09 O4).
+            session.finishTasksAndInvalidate()
         })
     }
 
@@ -289,13 +305,17 @@ final class UpdateController: ObservableObject {
 
     // MARK: 화면용 문구
 
-    private func format(_ date: Date) -> String {
+    private static let dateFormatter: DateFormatter = {
         let f = DateFormatter()
         f.dateStyle = .short
         f.timeStyle = .short
         f.doesRelativeDateFormatting = true
         f.locale = Locale(identifier: Bundle.main.preferredLocalizations.first ?? "en")
-        return f.string(from: date)
+        return f
+    }()
+
+    private func format(_ date: Date) -> String {
+        Self.dateFormatter.string(from: date)
     }
 
     /// 「FnCaps 정보」 업데이트 행 설명.
@@ -328,16 +348,25 @@ final class UpdateController: ObservableObject {
         case .installing:
             return L("about.update.installing")
         case .installFailed(let failure):
-            switch failure {
+            // 단계별 실패를 네 범주로 나눈다(D-09). 알 수 없는 값은 일반 실패 문구다.
+            switch UpdateFailureMap.kind(failureRaw: failure.rawValue) {
             case .notInstallable:
                 return L("about.update.notInstallable")
             case .unsignedBuild:
                 return L("about.update.unsignedBuild")
-            default:
+            case .rejected:
+                return LF("about.update.rejected", Self.currentVersion)
+            case .replaceFailed:
+                return LF("about.update.rolledBack", Self.currentVersion)
+            case .rollbackFailed:
+                return L("about.update.rollbackFailed")
+            case .network?, nil:
                 return L("about.update.installFailed")
             }
         case .rolledBack:
             return LF("about.update.rolledBack", Self.currentVersion)
+        case .rollbackFailed:
+            return L("about.update.rollbackFailed")
         }
     }
 

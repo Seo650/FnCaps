@@ -67,10 +67,13 @@ public enum ReportInput {
         let trimmed = email.trimmingCharacters(in: .whitespacesAndNewlines)
         if trimmed.isEmpty { return true }
         if trimmed.utf16.count > maxEmailLength { return false }
-        guard let re = try? NSRegularExpression(pattern: emailPattern) else { return false }
+        guard let re = emailRegex else { return false }
         let whole = NSRange(location: 0, length: (trimmed as NSString).length)
         return re.firstMatch(in: trimmed, options: [], range: whole)?.range == whole
     }
+
+    /// 부를 때마다 다시 만들지 않는다(09-09 O7).
+    private static let emailRegex = try? NSRegularExpression(pattern: emailPattern)
 
     /// [보내기]를 누를 수 있는지. 미리보기를 본 뒤에만 보낸다(D-10).
     public static func canSend(message: String, email: String, previewReady: Bool, sending: Bool) -> Bool {

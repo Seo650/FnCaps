@@ -236,7 +236,7 @@ import Testing
             "sidebar.general", "sidebar.keys", "sidebar.advanced", "sidebar.about", "sidebar.help",
             "sidebar.report",
             "status.running", "status.permission", "status.waiting", "status.off",
-            "permission.path.legacy", "permission.path.27", "menu.turnOn", "menu.turnOff",
+            "permission.path.legacy", "permission.path.27", "permission.path.27_3", "menu.turnOn", "menu.turnOff",
         ]
         for k in dynamic { used[k] = used[k] ?? "동적 목록" }
         #expect(used.count > 20)
@@ -259,7 +259,10 @@ import Testing
 
     /// 문구 파일의 모든 키가 코드 어딘가에 따옴표째 나온다. 안 쓰는 키가 쌓이지 않게 한다.
     /// 코드가 문자열을 조합해 만드는 키만 예외에 넣고, 키마다 이유를 적는다.
-    static let unreferencedAllowed: [String] = []
+    static let unreferencedAllowed: [String] = [
+        // GlobeRowCopy가 기본 키에 ".27"을 붙여 만든다(09-12). GlobeRowCopyTests가 키 이름을 고정한다.
+        "setup.globe.row.27", "globe.notice.27", "help.notes.globe.27",
+    ]
 
     @Test func everyKeyIsReferenced() throws {
         let en = try Self.load("en")

@@ -111,6 +111,20 @@ import Testing
         #expect(UnpackedTreeCheck.inspect(root: root + "/nope") == .rootInvalid)
     }
 
+    @Test func chainedSymlinkEscapingIsRejected() throws {
+        // 09-09 U8: link1은 루트 안으로 보이지만, link2가 link1을 거쳐 루트 밖으로 나간다.
+        let root = try fixture { r in
+            try FileManager.default.createDirectory(
+                at: r.appendingPathComponent("d", isDirectory: true), withIntermediateDirectories: true)
+            try FileManager.default.createSymbolicLink(
+                atPath: r.path + "/d/link1", withDestinationPath: "..")
+            try FileManager.default.createSymbolicLink(
+                atPath: r.path + "/link2", withDestinationPath: "d/link1/../../outside")
+        }
+        defer { cleanup(root) }
+        #expect(UnpackedTreeCheck.inspect(root: root) == .escapingSymlink("link2"))
+    }
+
     @Test func linkResolutionIsLexicalAndRefusesAbsolute() {
         let root = "/private/tmp/w/FnCaps.app"
         #expect(UnpackedTreeCheck.linkStaysInside(target: "A", linkDirectory: root + "/X", root: root))

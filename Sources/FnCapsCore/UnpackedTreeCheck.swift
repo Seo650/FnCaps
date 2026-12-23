@@ -53,7 +53,8 @@ public enum UnpackedTreeCheck {
                     guard let target = try? fileManager.destinationOfSymbolicLink(atPath: path) else {
                         return .unreadable(rel)
                     }
-                    if !linkStaysInside(target: target, linkDirectory: directory, root: rootPath) {
+                    if !linkStaysInside(target: target, linkDirectory: directory, root: rootPath)
+                        || !resolvedLinkStaysInside(path: path, root: rootPath) {
                         return .escapingSymlink(rel)
                     }
                     bytes += Int(info.st_size)
@@ -83,6 +84,53 @@ public enum UnpackedTreeCheck {
             }
         }
         return parts.count >= rootParts.count && Array(parts.prefix(rootParts.count)) == rootParts
+    }
+
+    /// 경로 중간에 있는 다른 심볼릭 링크까지 해석한 결과가 루트 안인지 본다(09-09 U8).
+    /// 링크를 이어 쓴 대상이 번들 밖을 가리키면 거부한다.
+    private static func resolvedLinkStaysInside(path: String, root: String) -> Bool {
+        guard let resolved = resolveSymlinks(path), let rootResolved = resolveSymlinks(root) else {
+            return false
+        }
+        return resolved == rootResolved || resolved.hasPrefix(rootResolved + "/")
+    }
+
+    /// 경로의 각 조각을 실제 파일 시스템에서 따라가며 심볼릭 링크를 해석한다.
+    /// 없는 조각은 경로 그대로 이어 붙인다. 링크를 너무 많이 따라가면 nil.
+    private static func resolveSymlinks(_ path: String, depth: Int = 0) -> String? {
+        guard depth < 32 else { return nil }
+        var current = "/"
+        let components = path.split(separator: "/", omittingEmptySubsequences: true).map(String.init)
+        var i = 0
+        while i < components.count {
+            let component = components[i]
+            if component == "." {
+                i += 1
+                continue
+            }
+            if component == ".." {
+                current = (current as NSString).deletingLastPathComponent
+                if current.isEmpty { current = "/" }
+                i += 1
+                continue
+            }
+            let next = current == "/" ? "/" + component : current + "/" + component
+            var info = stat()
+            if lstat(next, &info) == 0, (info.st_mode & S_IFMT) == S_IFLNK {
+                guard let target = try? FileManager.default.destinationOfSymbolicLink(atPath: next) else {
+                    return nil
+                }
+                let rest = components[(i + 1)...].joined(separator: "/")
+                let parent = (next as NSString).deletingLastPathComponent
+                let base = target.hasPrefix("/") ? target
+                    : (parent == "/" ? "/" + target : parent + "/" + target)
+                let combined = rest.isEmpty ? base : base + "/" + rest
+                return resolveSymlinks(combined, depth: depth + 1)
+            }
+            current = next
+            i += 1
+        }
+        return current
     }
 
     private static func relative(_ path: String, to root: String) -> String {

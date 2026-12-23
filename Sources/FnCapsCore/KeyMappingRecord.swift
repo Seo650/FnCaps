@@ -143,7 +143,15 @@ public final class KeyMappingManager {
         }
     }
 
-    public var hasRecords: Bool { !loadRecords().isEmpty }
+    /// 매 틱마다 JSON을 다시 디코딩하지 않게 저장 때 갱신하는 캐시를 쓴다(09-09 O3).
+    private var hasRecordsCache: Bool?
+
+    public var hasRecords: Bool {
+        if let cached = hasRecordsCache { return cached }
+        let has = !loadRecords().isEmpty
+        hasRecordsCache = has
+        return has
+    }
 
     // MARK: 기록 저장소
 
@@ -168,6 +176,7 @@ public final class KeyMappingManager {
             }
             defaults.set(raw, forKey: Self.recordsKey)
         }
+        hasRecordsCache = !records.isEmpty
         defaults.synchronize()
     }
 

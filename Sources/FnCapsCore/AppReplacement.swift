@@ -30,13 +30,19 @@ public enum AppReplacement {
         )
     }
 
+    /// 되돌리기 이동을 한 번 더 시도하기 전에 쉬는 시간(초). 한 번 더 시도한 뒤에만 rollbackFailed가 된다
+    /// (RESEARCH Open Question 5).
+    public static let retryDelay: TimeInterval = 0.5
+
     /// 후보를 stage로 복사하고 설치본과 자리를 바꾼다. `launchAndConfirm`이 true를 돌려줘야 성공이다.
     /// false면 새 앱을 failed로 옮기고 백업을 설치본 자리로 되돌린다.
     /// `verifyStage`는 복사가 끝난 stage를 swap 직전에 다시 검증한다(05 WR-03). false면 stage를 지우고 되돌린다.
+    /// `pause`는 되돌리기 이동을 다시 시도하기 전에 부른다. 시험은 아무것도 하지 않는 클로저를 넘긴다.
     public static func replace(installed: String, candidate: String, token: String,
                                ops: ReplacementFileOps,
                                verifyStage: (String) -> Bool = { _ in true },
-                               launchAndConfirm: (String) -> Bool) -> Result {
+                               launchAndConfirm: (String) -> Bool,
+                               pause: (TimeInterval) -> Void = { Thread.sleep(forTimeInterval: $0) }) -> Result {
         let p = paths(installed: installed, token: token)
 
         // (1) 후보를 stage로 복사한다. 같은 볼륨의 같은 폴더 안에서만 움직인다.
@@ -53,7 +59,7 @@ public enum AppReplacement {
             return .rolledBack(step: "stage")
         }
 
-        // (2) 설치본을 백업으로 옮긴다. 설치본 자리가 비워진다.
+        // (2) 설치본을 백업으로 옮긴다. 설치본 자리가 비워진다. 앞으로 가는 이동이라 재시도하지 않는다.
         do {
             try ops.move(installed, to: p.backup)
         } catch {
@@ -66,7 +72,7 @@ public enum AppReplacement {
             try ops.move(p.stage, to: installed)
         } catch {
             do {
-                try ops.move(p.backup, to: installed)
+                try moveOnceMore(p.backup, to: installed, ops: ops, pause: pause)
             } catch {
                 return .rollbackFailed(backupPath: p.backup)
             }
@@ -80,19 +86,32 @@ public enum AppReplacement {
             return .installed
         }
 
-        // (5) 새 앱이 뜨지 못했다. failed로 치우고 백업을 되돌린다.
+        // (5) 새 앱이 뜨지 못했다. failed로 치우고 백업을 되돌린다. 두 이동 모두 되돌리는 쪽이라 한 번 더 시도한다.
         do {
-            try ops.move(installed, to: p.failed)
+            try moveOnceMore(installed, to: p.failed, ops: ops, pause: pause)
         } catch {
             return .rollbackFailed(backupPath: p.backup)
         }
         do {
-            try ops.move(p.backup, to: installed)
+            try moveOnceMore(p.backup, to: installed, ops: ops, pause: pause)
         } catch {
             return .rollbackFailed(backupPath: p.backup)
         }
         try? ops.remove(p.failed)
         return .rolledBack(step: "launch")
+    }
+
+    /// 되돌리기 이동 한 번. 실패하면 `retryDelay` 뒤 한 번 더 시도하고, 그래도 실패하면 그 오류를 던진다.
+    /// 앞으로 가는 이동(설치본 → 백업, stage → 설치 자리)에는 쓰지 않는다.
+    private static func moveOnceMore(_ from: String, to: String,
+                                     ops: ReplacementFileOps,
+                                     pause: (TimeInterval) -> Void) throws {
+        do {
+            try ops.move(from, to: to)
+        } catch {
+            pause(retryDelay)
+            try ops.move(from, to: to)
+        }
     }
 }
 

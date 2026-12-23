@@ -44,6 +44,8 @@ public enum SymbolicHotkeyReader {
     }
 
     public static func read(id: Int) -> SymbolicHotkey? {
+        // 쓰는 쪽(SymbolicHotkeyWriter)과 같이 동기화해서 밖에서 바뀐 값을 반영한다(09-09 B16).
+        CFPreferencesAppSynchronize("com.apple.symbolichotkeys" as CFString)
         guard
             let all = CFPreferencesCopyAppValue(
                 "AppleSymbolicHotKeys" as CFString, "com.apple.symbolichotkeys" as CFString)

@@ -133,6 +133,8 @@ final class AppModel: ObservableObject {
     private var appOff = false
     private var conflictApps: [String] = []
     private var workspaceObservers: [NSObjectProtocol] = []
+    /// 기본 알림 센터(NSApplication) 관찰 토큰. 워크스페이스 관찰과 제거할 센터가 달라 따로 둔다.
+    private var appObservers: [NSObjectProtocol] = []
     /// 시스템 기호 단축키 집합(읽기 전용). 녹화 확정과 창 열기 때만 새로 읽는다(연구 §3-1).
     private var systemChords = SystemChordSet(carbonEntries: [])
 
@@ -164,7 +166,10 @@ final class AppModel: ObservableObject {
 
     private var enabled: Bool { bool(Key.enabled, true) }
     private var iconHidden: Bool { bool(Key.iconHidden, false) }
-    private var cancelLong: Bool { bool(Key.cancelOnLongPress, false) }
+    // 02 D-13 대체: fn 오래 누르기 기본 켜짐(quick 261220-vg8). 꺼짐으로 저장된 값은 0.9.5에서 한 번만 켠다
+    private var cancelLong: Bool {
+        FnGesture.resolvedCancelOnLongPress(stored: defaults.object(forKey: Key.cancelOnLongPress))
+    }
 
     init() {
         isFirstLaunch = !(UserDefaults.standard.object(forKey: Key.launched) as? Bool ?? false)
@@ -176,7 +181,7 @@ final class AppModel: ObservableObject {
             strategy: strat, freshList: { lister.list(completion: $0) }, log: { AppLog.info($0) })
         snapshot = AppSnapshot(
             status: .permissionNeeded, trusted: false, enabled: true, iconHidden: false,
-            iconVisible: true, cancelOnLongPress: false, permissionLost: false,
+            iconVisible: true, cancelOnLongPress: FnGesture.cancelOnLongPressDefault, permissionLost: false,
             login: .off, hasActiveList: false, strategyName: strat.name, globeNotice: false,
             permissionPanel: .grant, resetting: false)
         snapshot = makeSnapshot(status: .permissionNeeded)
@@ -191,6 +196,10 @@ final class AppModel: ObservableObject {
     }
 
     func start() {
+        // 탭과 화면이 값을 읽기 전에 한다. 사용자가 뒤에 끄면 그 값을 지킨다.
+        if FnGesture.turnOnCancelOnLongPressOnce(defaults: defaults, key: Key.cancelOnLongPress) {
+            AppLog.info("fn long press cancel turned on once")
+        }
         startWorkspaceObservers()
         globe?.composingHint = { [weak self] in self?.heuristic.mayBeComposing ?? true }
         globe?.onExtendHold = { [weak self] in self?.tap.extendHold() }
@@ -238,7 +247,6 @@ final class AppModel: ObservableObject {
         service.onChange = { [weak self] in
             self?.recompute()
         }
-        globe?.seed(current: service.currentID, history: service.recentHistory())
         globeUsage = GlobeSettingReader.readUsage()
         AppLog.info("globe usage=\(globeUsage.map(String.init) ?? "nil")")
         service.onSelectedChanged = { [weak self] id in
@@ -248,6 +256,8 @@ final class AppModel: ObservableObject {
             self?.refreshSnapshot()
         }
         service.start()
+        // service.start()가 소스 목록을 채운 뒤에 시드해야 최근 입력 소스 이력이 빈 배열이 아니다(09-09 B5).
+        globe?.seed(current: service.currentID, history: service.recentHistory())
         updateInputMethodFlag(service.currentID)
 
         tap.cancelOnLongPress = cancelLong
@@ -357,10 +367,14 @@ final class AppModel: ObservableObject {
         monitor.start(interval: 1)
         watchdog.start()
         let timer = Timer(timeInterval: 10, repeats: true) { [weak self] _ in self?.checkWatchdog() }
+        // 허용 오차로 타이머를 합쳐 깨어남을 줄인다(Apple Energy Efficiency Guide, PERF-02). 주기·동작은 그대로다.
+        timer.tolerance = 1
         RunLoop.main.add(timer, forMode: .common)
         watchdogTimer = timer
 
         if isFirstLaunch { loginItem.registerOnFirstLaunch(.standard) }
+        // 시작할 때 한 번 읽어 둔다. 이후 틱은 캐시만 본다(PERF-02).
+        loginItem.refresh()
         // 처음 설치는 hasLaunchedBefore를 쓰기 전에 명시값 false를 저장해야 이주 규칙이 기존 설치로 착각하지 않는다.
         if isFirstLaunch && defaults.object(forKey: PromptMemory.key) == nil {
             defaults.set(false, forKey: PromptMemory.key)
@@ -398,8 +412,14 @@ final class AppModel: ObservableObject {
         return SettleTimePolicy.clamp(Int(n.doubleValue.rounded()))
     }
 
+    /// 바뀔 때만 다시 디코딩한다. 틱마다 같은 JSON을 읽지 않게 한다(09-09 O3).
+    private var settleExceptionsCache: [SettleException]?
+
     private var settleExceptionList: [SettleException] {
-        SettleExceptions.decoded(defaults.data(forKey: Key.settleExceptions))
+        if let cached = settleExceptionsCache { return cached }
+        let list = SettleExceptions.decoded(defaults.data(forKey: Key.settleExceptions))
+        settleExceptionsCache = list
+        return list
     }
 
     private var pendingNewSourceList: [SourceID] {
@@ -552,7 +572,13 @@ final class AppModel: ObservableObject {
         case .autoRestart:
             restartMemory.markRestarted()
             if AppRestart.relaunchAfterExit() {
-                NSApp.terminate(nil)
+                // 주 큐 작업 안에서 terminate를 부르지 않는다. applicationShouldTerminate가 .terminateLater를
+                // 돌려주면 AppKit이 그 자리에서 이벤트 루프를 돌아 복원 완료·2초 제한 블록이 실행되지 않는다(09-09 B1).
+                // 런루프 블록으로 넘기면 ⌘Q와 같은 자리에서 실행된다(UpdateInstaller와 같은 처리).
+                CFRunLoopPerformBlock(CFRunLoopGetMain(), CFRunLoopMode.commonModes.rawValue) {
+                    NSApp.terminate(nil)
+                }
+                CFRunLoopWakeUp(CFRunLoopGetMain())
             } else {
                 stuck = true
             }
@@ -748,14 +774,21 @@ final class AppModel: ObservableObject {
 
     // MARK: 지정 단축키 (D-46)
 
-    /// 지정 소스의 표시 문자열. 저장하지 않고 스냅숏을 만들 때마다 다시 계산한다(연구 §4).
+    /// 지정 소스의 표시 문자열. 조합과 현재 입력 소스가 같으면 지난 계산을 쓴다(09-09 O3).
+    private var chordTextCache: (chords: [SourceID: KeyChord], source: SourceID?, text: [SourceID: String])?
+
     private func assignedChordText() -> [SourceID: String] {
         guard let lists = service.lists else { return [:] }
+        let source = service.currentID
+        if let cached = chordTextCache, cached.chords == lists.chords, cached.source == source {
+            return cached.text
+        }
         var out: [SourceID: String] = [:]
         for id in lists.assigned {
             guard let chord = lists.chords[id] else { continue }
             out[id] = ChordFormatter.text(chord, keyName: KeyNames.character)
         }
+        chordTextCache = (lists.chords, source, out)
         return out
     }
 
@@ -1078,6 +1111,7 @@ final class AppModel: ObservableObject {
     private func saveSettleExceptions(_ list: [SettleException]) {
         objectWillChange.send()
         defaults.set(SettleExceptions.encoded(list), forKey: Key.settleExceptions)
+        settleExceptionsCache = list
         updateAppOff(recomputeAlways: true)
     }
 
@@ -1103,6 +1137,14 @@ final class AppModel: ObservableObject {
                 self?.refreshConflicts()
             })
         }
+        // 다른 앱에서 돌아올 때 로그인 항목 상태를 다시 읽는다. 시스템 설정에서 바꾼 값이 여기서 반영된다(PERF-02).
+        appObservers.append(NotificationCenter.default.addObserver(
+            forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            guard let self else { return }
+            self.loginItem.refresh()
+            self.refreshLoginStatus()
+        })
     }
 
     /// 값이 바뀔 때만 Caps 경로를 다시 맞춘다(T-04-58). 번들 ID는 로그에 남기지 않는다.
@@ -1150,7 +1192,8 @@ final class AppModel: ObservableObject {
     func resetAllSettings() {
         objectWillChange.send()
         for key in Self.advancedKeys { defaults.removeObject(forKey: key) }
-        tap.cancelOnLongPress = false
+        settleExceptionsCache = nil
+        tap.cancelOnLongPress = FnGesture.cancelOnLongPressDefault
         tap.capsLongDelay = Double(CapsPressJudge.defaultMs) / 1000
         AppLog.info("settings reset scope=all")
         updateAppOff(recomputeAlways: false)
@@ -1158,7 +1201,7 @@ final class AppModel: ObservableObject {
     }
 
     private static let advancedKeys = [
-        Key.outsideRule, Key.capsLongEnabled, Key.capsLongPressMs, Key.capsLongLayoutsOnly,
+        Key.capsLongEnabled, Key.capsLongPressMs, Key.capsLongLayoutsOnly,
         Key.cancelOnLongPress, Key.keyHoldSettleMs, Key.settleExceptions,
     ]
 
@@ -1282,8 +1325,16 @@ final class AppModel: ObservableObject {
         recompute()
     }
 
+    /// macOS 27.3 이상은 권한 설정이 「시스템 및 앱 보호 기능 오버라이드」 흐름이라 요청 창 대신 설정을 연다.
+    private var usesProtectionOverride: Bool {
+        let v = ProcessInfo.processInfo.operatingSystemVersion
+        return PermissionGuide.usesProtectionOverride(osMajor: v.majorVersion, osMinor: v.minorVersion)
+    }
+
     func openAccessibilitySettings() {
-        switch PermissionButton.action(didRequestPrompt: promptMemory.shown) {
+        switch PermissionButton.action(
+            didRequestPrompt: promptMemory.shown, usesProtectionOverride: usesProtectionOverride
+        ) {
         case .prompt:
             PermissionMonitor.requestPrompt()
             promptMemory.markShown()
@@ -1315,7 +1366,11 @@ final class AppModel: ObservableObject {
                 _ = PermissionMonitor.openAccessibilitySettings()  // −/+ 안내에 필요
             } else {
                 // PostEvent만 실패해도 같게 처리한다. 설정 화면은 grant 패널 버튼으로 연다.
-                PermissionMonitor.requestPrompt()
+                if self.usesProtectionOverride {
+                    _ = PermissionMonitor.openAccessibilitySettings()
+                } else {
+                    PermissionMonitor.requestPrompt()
+                }
                 self.promptMemory.markShown()
                 self.stuck = false
             }
@@ -1337,6 +1392,8 @@ final class AppModel: ObservableObject {
     func setWindowOpen(_ open: Bool) {
         windowOpen = open
         if open {
+            // 설정창을 열 때마다 로그인 항목 상태를 다시 읽는다(PERF-02).
+            loginItem.refresh()
             refreshConflicts()
             refreshShortcutConflicts()
         } else {
@@ -1360,5 +1417,7 @@ final class AppModel: ObservableObject {
         monitor.stop()
         for o in workspaceObservers { NSWorkspace.shared.notificationCenter.removeObserver(o) }
         workspaceObservers.removeAll()
+        for o in appObservers { NotificationCenter.default.removeObserver(o) }
+        appObservers.removeAll()
     }
 }

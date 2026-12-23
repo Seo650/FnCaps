@@ -64,12 +64,11 @@ struct AppExceptionList: View {
     }
 
     private func row(_ e: SettleException) -> some View {
-        let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: e.bundleID)
-        let name = url.map { Self.appName($0) } ?? e.bundleID
+        let info = Self.lookupCache.info(for: e.bundleID)
         let selected = ui.selectedExceptionID == e.bundleID
         return HStack(spacing: DS.s(10)) {
-            icon(url)
-            Text(verbatim: name).font(DS.rowTitle).lineLimit(1)
+            icon(info.icon)
+            Text(verbatim: info.name).font(DS.rowTitle).lineLimit(1)
             Spacer(minLength: DS.s(8))
         }
         .padding(.horizontal, DS.rowInset)
@@ -81,16 +80,13 @@ struct AppExceptionList: View {
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
-    /// Finder 이름. 「확장자 모두 보기」가 켜져 있어도 「.app」은 떼고 보인다.
-    private static func appName(_ url: URL) -> String {
-        let name = FileManager.default.displayName(atPath: url.path)
-        return name.hasSuffix(".app") ? String(name.dropLast(4)) : name
-    }
+    /// 번들 ID별 앱 이름·아이콘을 한 번만 조회한다(09-09 O10). 메인 스레드에서만 쓴다.
+    private static let lookupCache = AppExceptionLookup()
 
     @ViewBuilder
-    private func icon(_ url: URL?) -> some View {
-        if let url {
-            Image(nsImage: NSWorkspace.shared.icon(forFile: url.path))
+    private func icon(_ image: NSImage?) -> some View {
+        if let image {
+            Image(nsImage: image)
                 .resizable()
                 .frame(width: DS.s(20), height: DS.s(20))
                 .accessibilityHidden(true)
@@ -136,5 +132,26 @@ struct AppExceptionList: View {
         } else {
             panel.begin(completionHandler: handle)
         }
+    }
+}
+
+/// 메인 스레드 전용. 예외 앱 행을 그릴 때마다 NSWorkspace를 다시 부르지 않게 한다(09-09 O10).
+private final class AppExceptionLookup {
+    private var cache: [String: (name: String, icon: NSImage?)] = [:]
+
+    func info(for bundleID: String) -> (name: String, icon: NSImage?) {
+        if let cached = cache[bundleID] { return cached }
+        let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID)
+        let name = url.map { Self.appName($0) } ?? bundleID
+        let icon = url.map { NSWorkspace.shared.icon(forFile: $0.path) }
+        let info = (name: name, icon: icon)
+        cache[bundleID] = info
+        return info
+    }
+
+    /// Finder 이름. 「확장자 모두 보기」가 켜져 있어도 「.app」은 떼고 보인다.
+    private static func appName(_ url: URL) -> String {
+        let name = FileManager.default.displayName(atPath: url.path)
+        return name.hasSuffix(".app") ? String(name.dropLast(4)) : name
     }
 }

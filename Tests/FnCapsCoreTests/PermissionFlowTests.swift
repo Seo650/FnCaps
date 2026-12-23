@@ -167,6 +167,65 @@ import Testing
         #expect(PermissionPanel.resolve(trusted: false, stuck: false, resetFailed: true) == .stuckResetFailed)
     }
 
+    // MARK: PermissionTrustCheck (T-09-37, T-09-36)
+
+    @Test func trustCheckPartialGrantIsNotTrusted() {
+        // 27.3+: 일부 앱만 허용(allAppsTrusted == false)인데 AXIsProcessTrusted()가 true여도 권한 없음.
+        #expect(
+            PermissionTrustCheck.evaluate(
+                usesProtectionOverride: true, allAppsTrusted: false, legacyTrusted: true) == false)
+    }
+
+    @Test func trustCheckAllAppsTrustedSkipsLegacy() {
+        var legacyCalls = 0
+        func legacy() -> Bool {
+            legacyCalls += 1
+            return false
+        }
+        let trusted = PermissionTrustCheck.evaluate(
+            usesProtectionOverride: true, allAppsTrusted: true, legacyTrusted: legacy())
+        #expect(trusted == true)
+        #expect(legacyCalls == 0)
+    }
+
+    @Test func trustCheckFallsBackWhenSymbolMissing() {
+        #expect(
+            PermissionTrustCheck.evaluate(
+                usesProtectionOverride: true, allAppsTrusted: nil, legacyTrusted: true) == true)
+        #expect(
+            PermissionTrustCheck.evaluate(
+                usesProtectionOverride: true, allAppsTrusted: nil, legacyTrusted: false) == false)
+    }
+
+    @Test func trustCheckBelow27_3UsesLegacy() {
+        #expect(
+            PermissionTrustCheck.evaluate(
+                usesProtectionOverride: false, allAppsTrusted: false, legacyTrusted: true) == true)
+        #expect(
+            PermissionTrustCheck.evaluate(
+                usesProtectionOverride: false, allAppsTrusted: true, legacyTrusted: false) == false)
+    }
+
+    @Test func staleLegacyTrueAfterRevokeStaysInPlace() {
+        // 27.3+ 철회 뒤 AXIsProcessTrusted가 낡은 true를 줘도 전체 허용 검사는 false다(T-09-38).
+        let trusted = PermissionTrustCheck.evaluate(
+            usesProtectionOverride: true, allAppsTrusted: false, legacyTrusted: true)
+        #expect(trusted == false)
+        var session = GrantSession()
+        session.noteTapStarted()
+        #expect(
+            RecoveryFailureAction.decide(
+                result: .failed, canRestart: true, tapStartedSinceGrant: session.tapStartedSinceGrant)
+                == .showPermissionNeeded)
+        // 다시 허용돼 잃음을 보인 뒤 알림이 오면 기존 재시작 고리 방지 규칙은 그대로다.
+        session.noteLossShown()
+        session.noteAccessibilityNotification()
+        #expect(
+            RecoveryFailureAction.decide(
+                result: .failed, canRestart: true, tapStartedSinceGrant: session.tapStartedSinceGrant)
+                == .autoRestart)
+    }
+
     // MARK: RetryPolicy
 
     private func runRetry(succeedOnCall: Int?) -> (result: Bool, calls: Int, sleeps: [TimeInterval]) {

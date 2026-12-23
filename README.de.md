@@ -14,22 +14,24 @@ FnCaps verteilt Ihre Eingabequellen auf zwei Tasten, Caps Lock und fn (🌐).
 - Bei mehr Sprachen können Sie einer Eingabequelle einen eigenen Kurzbefehl zuweisen und direkt zu ihr springen.
 - Caps Lock wechselt ohne Verzögerung. Halten Sie die Taste, um Caps Lock wie gewohnt ein- oder auszuschalten.
 
-> **Erster Start:** macOS blockiert FnCaps einmal, weil die App nicht von Apple notarisiert ist. Öffnen Sie Systemeinstellungen > Datenschutz & Sicherheit und klicken Sie auf „Trotzdem öffnen“. Die Schritte stehen unter [Trotzdem öffnen](#open-anyway).
+> **Erster Start:** Bei der Installation über Homebrew erscheint „Dennoch öffnen“ nicht. Wenn Sie die DMG-Datei direkt herunterladen, verlangt macOS beim ersten Start „Dennoch öffnen“, da FnCaps nicht von Apple notarisiert ist. Öffnen Sie Systemeinstellungen > Datenschutz & Sicherheit und klicken Sie auf „Dennoch öffnen“. Die Schritte stehen unter [Dennoch öffnen](#open-anyway).
 
 > FnCaps befindet sich bis 1.0 in der frühen Entwicklung.
 
 ## Voraussetzungen
 
-- macOS 14 Sonoma oder neuer, Apple silicon oder Intel
-- Bedienungshilfen-Berechtigung. FnCaps benötigt sie, um fn- und Caps-Lock-Tastendrücke zu erkennen.
+- macOS 14 Sonoma oder neuer, Apple silicon oder Intel. Getestet unter macOS 27. Unter macOS 14 bis 26 sollte FnCaps ebenfalls funktionieren, ist dort aber nicht getestet. Wenn etwas nicht funktioniert, eröffnen Sie bitte ein [Issue](https://github.com/Seo650/FnCaps/issues) oder nutzen Sie „Problem melden“ in FnCaps.
+- Bedienungshilfen-Berechtigung. FnCaps benötigt sie, um fn- und Caps-Lock-Tastendrücke zu erkennen. Unter macOS 27.3 oder neuer öffnen Sie Systemeinstellungen > Datenschutz & Sicherheit > Umgehen von Schutzfunktionen für System und Apps, klicken auf +, fügen FnCaps hinzu und wählen „Schutzfunktionen des Systems umgehen“.
 
 ## Installation
 
-### Homebrew
+### Homebrew (empfohlen)
 
 ```sh
 brew install --cask Seo650/tap/fncaps
 ```
+
+Bei der Installation über Homebrew wird das macOS-Quarantäne-Attribut von `FnCaps.app` entfernt, sodass „Dennoch öffnen“ nicht erscheint.
 
 ### GitHub Releases
 
@@ -41,16 +43,16 @@ brew install --cask Seo650/tap/fncaps
 
 <a id="open-anyway"></a>
 
-### Trotzdem öffnen
+### Dennoch öffnen
 
-FnCaps ist mit einem eigenen Zertifikat signiert und nicht von Apple notarisiert, daher blockiert macOS den ersten Start. Das geschieht einmal.
+Wenn Sie FnCaps über Homebrew installiert haben, können Sie diesen Abschnitt überspringen. Bei direktem Download der DMG-Datei ist FnCaps mit einem eigenen Zertifikat signiert und nicht von Apple notarisiert, sodass macOS beim ersten Start „Dennoch öffnen“ verlangt. Danach öffnet sich FnCaps normal.
 
-1. Öffnen Sie FnCaps. macOS meldet, dass die App nicht überprüft werden kann. Klicken Sie auf „Fertig“.
+1. Öffnen Sie FnCaps (oder die DMG-Datei, falls macOS sie blockiert). macOS meldet, dass sie nicht überprüft werden kann. Klicken Sie auf „Fertig“.
 2. Öffnen Sie Systemeinstellungen > Datenschutz & Sicherheit.
-3. Klicken Sie unter „Sicherheit“ auf „Trotzdem öffnen“.
+3. Klicken Sie unter „Sicherheit“ auf „Dennoch öffnen“.
 4. Geben Sie Ihr Passwort ein oder verwenden Sie Touch ID, und klicken Sie dann auf „Öffnen“.
 
-Die Schaltfläche „Trotzdem öffnen“ erscheint erst nach einem blockierten Start und bleibt etwa eine Stunde lang sichtbar. Wenn sie fehlt, öffnen Sie FnCaps erneut. Wenn Sie die Befehlszeile bevorzugen, hebt Folgendes die Blockierung auf:
+Die Schaltfläche „Dennoch öffnen“ erscheint erst nach einem blockierten Start und bleibt etwa eine Stunde lang sichtbar. Wenn sie fehlt, öffnen Sie FnCaps erneut. Wenn Sie die Befehlszeile bevorzugen, hebt Folgendes die Blockierung auf:
 
 ```sh
 xattr -dr com.apple.quarantine /Applications/FnCaps.app
@@ -59,6 +61,8 @@ xattr -dr com.apple.quarantine /Applications/FnCaps.app
 ### Einrichtung
 
 Beim Öffnen führt FnCaps Sie durch die Bedienungshilfen-Berechtigung und die Tastenbelegung. FnCaps benötigt die Berechtigung, um fn- und Caps-Lock-Tastendrücke zu erkennen. Alles lässt sich später in den Einstellungen von FnCaps ändern.
+
+Unter macOS 27.3 oder neuer erscheint FnCaps nicht von selbst in der Liste. Öffnen Sie Systemeinstellungen > Datenschutz & Sicherheit > Umgehen von Schutzfunktionen für System und Apps, klicken Sie auf +, wählen Sie FnCaps unter „Zuletzt angefordert“ und dann links „Schutzfunktionen des Systems umgehen“ (nicht „Apps“). Klicken Sie im aufgeklappten Blatt auf jeder Zeile auf „OK“ und dann auf „Umgehen der Schutzfunktionen für System und Apps erlauben“ (Passwort oder Touch ID). Unter macOS 14 bis 27.2 schalten Sie FnCaps in der Liste der Bedienungshilfen ein.
 
 ## Updates
 
@@ -81,7 +85,7 @@ FnCaps zeichnet nicht auf, was Sie tippen. Es verbindet sich in zwei Fällen mit
 - Sprachindikator: Wenn Sie die Tasten schnell drücken, kann der kleine Indikator, den macOS neben dem Cursor anzeigt, eine andere Sprache zeigen als die verwendete. Die Menüleiste zeigt die richtige.
 - Englisches Layout: FnCaps behandelt ABC und U.S. als Englisch. ABC – AZERTY und ABC – QWERTZ zählen als Französisch und Deutsch.
 - Karabiner-Elements und gksdud: Diese Apps ändern dieselben Tasten. Eine Karabiner-Regel, die `caps_lock` verwendet, nimmt die Taste an sich, bevor FnCaps sie sieht. FnCaps zeigt eine Warnung, solange eine der beiden läuft.
-- Nicht getestet, erwartet funktionsfähig: das Trennen und erneute Anschließen einer externen Tastatur, macOS 14 bis 26 und Macs außer einem MacBook Air mit Apple silicon.
+- Nicht getestet, sollte aber funktionieren: das Trennen und erneute Anschließen einer externen Tastatur, macOS 14 bis 26 und Macs außer einem MacBook Air mit Apple silicon.
 
 ## Wiederherstellung
 
@@ -100,7 +104,7 @@ Wenn Caps Lock nicht mehr funktioniert:
   scripts/caps-recover.sh --restore
   ```
 
-Wenn Control+Space nach dem Beenden von FnCaps weiterhin keine Eingabequelle wechselt, prüfen Sie Systemeinstellungen > Tastatur > Tastaturkurzbefehle > Eingabequellen > „Vorherige Eingabequelle auswählen“. „Tasten wiederherstellen“ setzt sie in den Zustand vor FnCaps zurück.
+Wenn Control+Space nach dem Beenden von FnCaps weiterhin keine Eingabequelle wechselt, prüfen Sie Systemeinstellungen > Tastatur > Tastaturkurzbefehle > Eingabequellen > „Die vorherige Eingabequelle auswählen“. „Tasten wiederherstellen“ setzt sie in den Zustand vor FnCaps zurück.
 
 ## Deinstallation
 

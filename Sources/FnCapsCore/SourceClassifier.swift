@@ -66,8 +66,15 @@ public enum SourceClassifier {
 
     /// Language plus a 4-letter script subtag when present ("zh-Hans"); otherwise the language.
     public static func modeKey(of info: SourceInfo) -> String? {
-        guard let lang = primaryLanguage(of: info) else { return nil }
-        let parts = components(of: info)
+        modeKey(languageTag: info.languages.first)
+    }
+
+    /// Raw language tag("ja-JP", "zh-Hans-CN")의 모드 키. 시스템 언어와 입력 소스가 같은 규칙을 쓴다(09-09 O13).
+    public static func modeKey(languageTag raw: String?) -> String? {
+        guard let raw, !raw.isEmpty else { return nil }
+        let parts = raw.split(whereSeparator: { $0 == "-" || $0 == "_" })
+        guard let first = parts.first else { return nil }
+        let lang = first.lowercased()
         if parts.count > 1, parts[1].count == 4, parts[1].allSatisfy({ $0.isLetter }) {
             let script = parts[1].prefix(1).uppercased() + parts[1].dropFirst().lowercased()
             return "\(lang)-\(script)"

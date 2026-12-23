@@ -18,6 +18,8 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     private var cancellables = Set<AnyCancellable>()
     private var visibilityObservation: NSKeyValueObservation?
     private var applyingVisibility = false
+    /// 메뉴가 열려 있는 동안에만 스냅숏이 바뀔 때 다시 짠다. 닫혀 있으면 열 때 menuNeedsUpdate가 짠다(09-09 O9).
+    private var isMenuOpen = false
 
     init(model: AppModel, updates: UpdateController? = nil,
          onboarding: OnboardingUIState,
@@ -85,7 +87,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         applyingVisibility = true
         item.isVisible = snapshot.iconVisible
         applyingVisibility = false
-        rebuildMenu(snapshot)
+        if isMenuOpen { rebuildMenu(snapshot) }
     }
 
     /// 확정 순서(D-33): (새 버전·새 소스 알림) / 상태 줄 / 끄기·켜기 /
@@ -166,6 +168,10 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     func menuNeedsUpdate(_ menu: NSMenu) {
         rebuildMenu(model.snapshot)
     }
+
+    func menuWillOpen(_ menu: NSMenu) { isMenuOpen = true }
+
+    func menuDidClose(_ menu: NSMenu) { isMenuOpen = false }
 
     private func statusDotColor(_ snapshot: AppSnapshot) -> NSColor {
         switch snapshot.status {

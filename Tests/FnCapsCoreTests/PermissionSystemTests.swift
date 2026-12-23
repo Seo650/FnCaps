@@ -1,4 +1,5 @@
 import Foundation
+import FnCapsCore
 import Testing
 @testable import FnCapsSystem
 
@@ -61,6 +62,18 @@ import Testing
 
     @Test func restartRefusesNonAppBundle() {
         #expect(AppRestart.makeProcess(bundlePath: "/usr/local/bin/fncaps") == nil)
+    }
+
+    @Test func resolvedAllAppsOptionAndAxTrustedSmoke() {
+        let v = ProcessInfo.processInfo.operatingSystemVersion
+        if PermissionGuide.usesProtectionOverride(osMajor: v.majorVersion, osMinor: v.minorVersion) {
+            let option = PermissionMonitor.resolvedAllAppsOption()
+            #expect(option?.key == "AXTrustedCheckOptionTargetBundleIdentifier")
+            #expect(option?.target == "*")
+        }
+        // axTrusted()는 크래시 없이 Bool을 돌려준다(스모크).
+        let trusted: Bool = PermissionMonitor.axTrusted()
+        #expect(trusted == true || trusted == false)
     }
 
     @Test func restartPassesPathOnlyThroughEnvironment() throws {

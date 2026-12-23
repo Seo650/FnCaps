@@ -14,22 +14,24 @@ FnCaps splits your input sources between two keys, Caps Lock and fn (🌐).
 - With more languages, you can give an input source its own shortcut and go straight to it.
 - Caps Lock switches with no delay. Hold it to turn Caps Lock on or off as usual.
 
-> **First launch:** macOS blocks FnCaps once because it is not notarized by Apple. Open System Settings > Privacy & Security and click Open Anyway. The steps are in [Open Anyway](#open-anyway).
+> **First launch:** Installing with Homebrew does not show Open Anyway. If you download the DMG directly, macOS asks for Open Anyway on first launch because FnCaps is not notarized by Apple. Open System Settings > Privacy & Security and click Open Anyway. The steps are in [Open Anyway](#open-anyway).
 
 > FnCaps is in early development until 1.0.
 
 ## Requirements
 
-- macOS 14 Sonoma or later, Apple silicon or Intel
-- Accessibility permission. FnCaps needs it to notice fn and Caps Lock presses.
+- macOS 14 Sonoma or later, Apple silicon or Intel. Tested on macOS 27. It should also work on macOS 14 to 26, but those versions are not tested. If something goes wrong, please open an [issue](https://github.com/Seo650/FnCaps/issues) or use Report a Problem in FnCaps.
+- Accessibility permission. FnCaps needs it to notice fn and Caps Lock presses. On macOS 27.3 or later, add FnCaps with + in System Settings > Privacy & Security > System & App Protection Override and choose Override System Protections.
 
 ## Install
 
-### Homebrew
+### Homebrew (recommended)
 
 ```sh
 brew install --cask Seo650/tap/fncaps
 ```
+
+Installing with Homebrew removes the macOS quarantine attribute from `FnCaps.app`, so Open Anyway does not appear.
 
 ### GitHub Releases
 
@@ -43,9 +45,9 @@ brew install --cask Seo650/tap/fncaps
 
 ### Open Anyway
 
-FnCaps is signed with its own certificate and is not notarized by Apple, so macOS blocks the first launch. This happens once.
+If you installed with Homebrew, you can skip this section. If you downloaded the DMG directly, FnCaps is signed with its own certificate and is not notarized by Apple, so macOS asks for Open Anyway on first launch. After that, FnCaps opens normally.
 
-1. Open FnCaps. macOS says it cannot verify the app. Click Done.
+1. Open FnCaps (or the DMG, if macOS blocks it). macOS says it cannot verify it. Click Done.
 2. Open System Settings > Privacy & Security.
 3. Under Security, click Open Anyway.
 4. Enter your password or use Touch ID, then click Open.
@@ -59,6 +61,8 @@ xattr -dr com.apple.quarantine /Applications/FnCaps.app
 ### Setup
 
 When FnCaps opens, it walks you through the Accessibility permission and the key layout. FnCaps needs the permission to notice fn and Caps Lock presses. You can change everything later in the FnCaps settings.
+
+On macOS 27.3 or later, FnCaps does not appear in the list by itself. In System Settings > Privacy & Security > System & App Protection Override, click +, pick FnCaps under Recently Requested, then choose Override System Protections on the left (not Choose Apps). In the expanded sheet, click OK on each row, then Allow System & App Protection Override (password or Touch ID). On macOS 14 to 27.2, turn on FnCaps in the Accessibility list.
 
 ## Updates
 

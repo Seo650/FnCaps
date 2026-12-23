@@ -8,7 +8,6 @@
 "sidebar.setup" = "Initial Setup %d/5";
 "sidebar.setup.a11y" = "Initial Setup, step %d of 5";
 "setup.step.a11y" = "Step %d of 5";
-"setup.later" = "Later";
 "setup.back" = "Back";
 "setup.next" = "Next";
 "setup.finish" = "Done";
@@ -21,6 +20,17 @@
 "setup.globe.title" = "🌐 Key → Change Input Source";
 "setup.globe.where" = "System Settings > Keyboard";
 "setup.globe.ok" = "The 🌐 key setting matches the recommended value";
+"setup.globe.row" = "Press 🌐 key to";
+"setup.globe.row.27" = "Press 🌐 key to";
+"setup.globe.brightness" = "Adjust keyboard brightness in low light";
+"setup.globe.value" = "Change Input Source";
+"setup.globe.skip" = "Ignore and Continue";
+"setup.globe.skip.warning" = "fn may not switch correctly unless this setting is changed.";
+"setup.globe.skip.continue" = "Continue";
+"setup.globe.skip.back" = "Go Back";
+"setup.globe.backlight" = "Turn keyboard backlight off after inactivity";
+"setup.globe.never" = "Never";
+"setup.globe.navigation" = "Keyboard navigation";
 "setup.layout.title" = "Keys & Languages";
 "setup.basics.title" = "macOS Default Switching";
 "setup.custom.row" = "Set Up Manually";
@@ -103,6 +113,20 @@
 "permission.button" = "Open System Settings";
 "permission.path.legacy" = "System Settings > Privacy & Security > Accessibility: turn on FnCaps.";
 "permission.path.27" = "System Settings > Privacy & Security > Device Control and Data Access (formerly Accessibility): turn on FnCaps.";
+"permission.path.27_3" = "System Settings > Privacy & Security > System & App Protection Override: click +, pick FnCaps under Recently Requested, then choose “Override System Protections” on the left. In the expanded sheet, click “OK” on each row, then “Allow System & App Protection Override” (password or Touch ID).";
+"permission.guide.allMac" = "Control your entire Mac and all apps";
+"permission.guide.scope" = "Choose Apps for “FnCaps.app” to Control";
+"permission.guide.chooseApps" = "Choose Apps";
+"permission.guide.override" = "Override System Protections";
+"permission.guide.recent" = "Recently Requested";
+"permission.guide.stop" = "Your Mac will not be able to protect your data from “FnCaps.app”.";
+"permission.guide.data" = "All data";
+"permission.guide.files" = "Photos & files";
+"permission.guide.ok" = "OK";
+"permission.guide.allow" = "Allow";
+"permission.guide.step1.title" = "1. Click + and select FnCaps";
+"permission.guide.step2.title" = "2. Choose the Left Button";
+"permission.guide.step3.title" = "3. Confirm All, Then Allow";
 "permission.warning" = "Before you turn off permission or remove FnCaps from the list, turn FnCaps off first. Doing this while it is running can freeze keyboard and mouse input.";
 "permission.lost" = "Permission was turned off. Turn FnCaps back on in System Settings. Your keys keep working normally until then.";
 "permission.stuck.body" = "Permission is on, but FnCaps can't read keys. Use the button below to clear FnCaps's permission record, then allow it again. Your keys keep working normally until then.";
@@ -113,6 +137,7 @@
 "login.failed" = "Could not enable Open at login. Move the app to Applications and try again.";
 "accessibility.icon" = "FnCaps, %@";
 "globe.notice" = "The 🌐 key setting differs from the recommended value";
+"globe.notice.27" = "The 🌐 key setting differs from the recommended value";
 "globe.notice.more" = "Details";
 
 
@@ -222,6 +247,13 @@
 "about.update.unsignedBuild" = "This build can't update itself. Get the new version from the release page.";
 "about.update.rolledBack" = "Update failed · Kept version %@";
 "about.update.releasePage" = "Release Page";
+"about.update.rollbackFailed" = "Couldn't undo the update · Get FnCaps again from the release page";
+"about.update.rejected" = "The update didn't pass verification · Kept version %@";
+"update.recovery.title" = "FnCaps couldn't undo the update";
+"update.recovery.body" = "Get FnCaps again from the release page and install it. The previous version is also kept as a hidden copy in the Applications folder.";
+"update.recovery.reveal" = "Show in Finder";
+"update.recovery.releasePage" = "Open Release Page";
+"update.recovery.close" = "Close";
 "about.update.auto" = "Check for updates automatically";
 "about.update.auto.info" = "Once a day, FnCaps asks GitHub for the latest version number. Nothing but the app version is sent.";
 "about.bmc.button" = "Support";
@@ -270,6 +302,7 @@
 "help.notes.title" = "Things to Know";
 "help.notes.ctrlSpace" = "Control+Space does not work while FnCaps is on. It works again when you turn FnCaps off or quit it.";
 "help.notes.globe" = "For “Press 🌐 key to”, “Change Input Source” is recommended. With that value, fields like Finder rename also switch instantly. Change it in System Settings > Keyboard.";
+"help.notes.globe.27" = "For “Press 🌐 key to”, “Change Input Source” is recommended. With that value, fields like Finder rename also switch instantly. Change it in System Settings > Keyboard.";
 "help.notes.globe.open" = "Open Keyboard Settings";
 "help.notes.indicator" = "Pressing fn several times fast can leave the indicator next to the cursor showing a different language. Typing normally still enters the correct language.";
 "help.notes.secureInput" = "In a password field the language does not change, and holding Caps Lock does not turn on Caps Lock.";

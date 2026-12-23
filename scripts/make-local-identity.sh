@@ -6,7 +6,6 @@ set -euo pipefail
 
 NAME="FnCaps Dev Local"
 KEYCHAIN="$HOME/Library/Keychains/login.keychain-db"
-BACKUP_DIR="$HOME/.fncaps-signing"
 
 EXISTING="$(security find-identity -v -p codesigning | grep "\"$NAME\"" || true)"
 if [ -n "$EXISTING" ]; then

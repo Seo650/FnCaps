@@ -2,18 +2,27 @@ import FnCapsCore
 import FnCapsSystem
 import SwiftUI
 
-/// 처음 설정 단계 화면(04.4 D-14, D-15, UI-SPEC §3). 별도 창(OnboardingWindowController, 08.1 D-01)에서
-/// 사이드바와 메모 줄 없이 5단계를 보인다. 모양은 08.1-04 시안 비교에서 사용자가 고른 하나다
-/// (2026-11-22 사용자 선택 기록, 08.1-UI-SPEC.md): 머리 B, 아래 줄 F2, 진행 표시 P1.
-/// 어디서든 [나중에](Esc)로 나가면 사이드바에 「처음 설정 n/5」가 남는다(D-16).
+/// 처음 설정 단계 화면(04.4 D-14, D-15, UI-SPEC §3; 스케치 001 B1 개편 2026-12-20).
+/// 별도 창(OnboardingWindowController, 08.1 D-01)에서 사이드바와 메모 줄 없이 5단계를 보인다.
+/// 머리는 08.1-04 시안 비교의 B, 아래 줄은 스케치 001 B1(2026-12-20 사용자 결정)이다:
+/// [나중에] 버튼은 없고(2026-12-23 사용자 결정), 모든 단계에서 Esc·창 닫기로 나갈 수 있다(D-16, T-09-39).
+/// 아래 줄은 구분선 없이 [이전]·trailing 버튼과 진행 점 5개를 가운데 정렬한다.
+/// 2단계는 미허용 시 [손쉬운 사용 설정 열기], 허용 후 같은 자리가 [다음]으로 바뀐다(결정 4).
+/// 3단계도 🌐 값이 다르면 같은 자리가 [키보드 설정 열기], 같아지면 [다음]이 된다(2026-12-20 조정).
+/// 값이 다를 때는 그 옆에 [무시하고 계속]을 두고, 누르면 짧은 경고를 거쳐 4단계로 간다(2026-12-23 사용자 결정).
+/// 5단계 후보 목록은 아래 줄에 [이전]만 두고, 화면 안 [이 설정 사용하기]·[직접 설정]이 마무리 경로다.
+/// 어디서든 Esc·창 닫기로 나가면 사이드바에 「처음 설정 n/5」가 남는다(D-16).
 /// 강조·Return·[이전]·[마침] 확인 여부는 Core의 `OnboardingButtonRule` 한 곳이 정한다(D-07, D-08).
 struct OnboardingView: View {
     @ObservedObject var model: AppModel
     @ObservedObject var ui: OnboardingUIState
-    /// [나중에]·Esc가 부른다(컨트롤러가 창을 닫고 markLeft는 windowShouldClose가 한다).
+    /// Esc가 부른다(컨트롤러가 창을 닫고 markLeft는 windowShouldClose가 한다).
     let close: () -> Void
     /// 확인 없이 끝내는 [마침]이 부른다.
     let finish: () -> Void
+    /// macOS 버전. 렌더 하니스가 주입해 27.3 경계를 결정적으로 그린다.
+    var osMajor: Int = ProcessInfo.processInfo.operatingSystemVersion.majorVersion
+    var osMinor: Int = ProcessInfo.processInfo.operatingSystemVersion.minorVersion
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var snapshot: AppSnapshot { model.snapshot }
@@ -46,6 +55,7 @@ struct OnboardingView: View {
             contentArea
             footer
         }
+        .overlay(alignment: .topTrailing) { escapeButton }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(L("setup.title"))
         // 창이 없으므로 뷰가 바탕을 깔고 제목 막대 자리까지 채운다(중요 업데이트 뷰와 같음).
@@ -81,33 +91,37 @@ struct OnboardingView: View {
         }
     }
 
-    /// 아래 줄 F2: 중요 업데이트 창 버튼 줄 결(Sparkle 버튼 줄, Rectangle, LinearMouse, MonitorControl,
-    /// `ImportantUpdateView.buttonRow`, 2026-11-22 사용자 선택). 바탕·선 없음, 진행 표시는 왼쪽 끝,
-    /// 버튼은 오른쪽 끝에 모은다. [나중에]와 [이전] 사이만 간격을 더 준다.
-    /// 위아래 여백은 같고(G-08.1-10) 값은 창 버튼(신호등)과 창 가장자리 간격 `DS.windowChromeInset`(18pt)이다
-    /// (G-08.1-16, 2026-11-23 사용자: 버튼과 창 끝 간격이 신호등 버튼 정도).
-    /// 가로 여백은 내용과 같은 DS.pageInsetH라 진행 점과 버튼이 본문 끝과 맞는다.
-    private var footer: some View {
-        HStack(spacing: DS.s(8)) {
-            progressIndicator
-            Spacer(minLength: 0)
-            laterButton
-            if footerRule.showsBack {
-                backButton.padding(.leading, DS.s(8))
-            }
-            trailingButton
-        }
-        .padding(.horizontal, DS.pageInsetH)
-        .padding(.vertical, DS.windowChromeInset)
-        // F2는 원래 선이 없지만(UI-SPEC O-2), 5단계처럼 내용이 버튼 줄 위에서 잘릴 때 경계가 거칠어
-        // 머리카락 선 하나를 더한다(UI-SPEC backstop, 08.1-06 렌더 점검 결정).
-        .overlay(alignment: .top) { Divider() }
+    /// 모든 단계에서 Esc(`.cancelAction`)로 창을 닫게 하는 숨김 버튼(D-16, T-09-39).
+    private var escapeButton: some View {
+        Button("") { close() }
+            .keyboardShortcut(.cancelAction)
+            .frame(width: 0, height: 0)
+            .opacity(0)
+            .accessibilityHidden(true)
     }
 
-    private var laterButton: some View {
-        Button(L("setup.later")) { close() }
-            .buttonStyle(PillButtonStyle())
-            .keyboardShortcut(.cancelAction)
+    /// 아래 줄(스케치 001 B1): 구분선 없이 버튼 줄과 진행 점 5개를 가운데 정렬한다.
+    /// 1행은 [이전](있을 때)과 trailing 버튼, 2행은 버튼 아래 진행 점이다.
+    /// 위 여백 DS.s(10), 아래 여백은 창 버튼 간격 `DS.windowChromeInset`(18pt)이다.
+    private var footer: some View {
+        VStack(spacing: DS.s(12)) {
+            HStack(spacing: DS.s(8)) {
+                if footerRule.showsBack {
+                    backButton
+                }
+                if footerRule.showsSkip {
+                    skipButton
+                }
+                if footerRule.trailing != nil {
+                    trailingButton
+                }
+            }
+            progressIndicator
+        }
+        .padding(.horizontal, DS.pageInsetH)
+        .padding(.top, DS.s(10))
+        .padding(.bottom, DS.windowChromeInset)
+        .frame(maxWidth: .infinity)
     }
 
     private var backButton: some View {
@@ -115,31 +129,51 @@ struct OnboardingView: View {
             .buttonStyle(PillButtonStyle())
     }
 
-    /// [다음]/[마침]. 강조·Return·확인 여부는 `footerRule`만 따른다.
+    /// 3단계 [무시하고 계속]: 바로 넘기지 않고 짧은 경고를 먼저 보인다. 경고는 컨트롤러가 이 창에 붙인다.
+    private var skipButton: some View {
+        Button(L("setup.globe.skip")) { ui.skipPromptRequested = true }
+            .buttonStyle(PillButtonStyle())
+    }
+
+    /// 하단 가운데 trailing 버튼 자리(스케치 001 결정 4, 2026-12-20 조정). 강조·Return·확인 여부는 `footerRule`만 따른다.
+    /// 5단계 후보 목록은 trailing이 nil이라 이 자리가 비고 [이전]만 남는다.
     @ViewBuilder
     private var trailingButton: some View {
-        if step < FirstRunSetup.stepCount {
-            // 권한을 주기 전 2단계 [다음]은 눌리지 않는다(G-08.1-12). [나중에]·[이전]은 막지 않는다(04.4 D-16).
-            if footerRule.prominent == .next {
-                Button(L("setup.next")) { go(FirstRunSetup.nextStep(after: step, globeOK: globeOK)) }
+        if let trailing = footerRule.trailing {
+            switch trailing {
+            case .openAccessibility:
+                Button(L("general.permission.open")) { model.openAccessibilitySettings() }
                     .buttonStyle(ProminentButtonStyle())
-                    .keyboardShortcut(defaultAction(.next))
-                    .disabled(!footerRule.nextEnabled)
-            } else {
-                Button(L("setup.next")) { go(FirstRunSetup.nextStep(after: step, globeOK: globeOK)) }
-                    .buttonStyle(PillButtonStyle())
-                    .keyboardShortcut(defaultAction(.next))
-                    .disabled(!footerRule.nextEnabled)
+                    .keyboardShortcut(defaultAction(.openAccessibility))
+            case .openKeyboard:
+                // 3단계 🌐 값이 다를 때: 화면 안 버튼 대신 이 자리가 [키보드 설정 열기](강조·Return)다.
+                Button(L("help.notes.globe.open")) { _ = InputSourceSettings.openKeyboard() }
+                    .buttonStyle(ProminentButtonStyle())
+                    .keyboardShortcut(defaultAction(.openKeyboard))
+            case .next:
+                // 권한을 주기 전 2단계 [다음]은 눌리지 않는다(G-08.1-12). [이전]은 막지 않는다(04.4 D-16).
+                if footerRule.prominent == .next {
+                    Button(L("setup.next")) { go(FirstRunSetup.nextStep(after: step, globeOK: globeOK)) }
+                        .buttonStyle(ProminentButtonStyle())
+                        .keyboardShortcut(defaultAction(.next))
+                        .disabled(!footerRule.nextEnabled)
+                } else {
+                    Button(L("setup.next")) { go(FirstRunSetup.nextStep(after: step, globeOK: globeOK)) }
+                        .buttonStyle(PillButtonStyle())
+                        .keyboardShortcut(defaultAction(.next))
+                        .disabled(!footerRule.nextEnabled)
+                }
+            case .finish:
+                if footerRule.prominent == .finish {
+                    // 「직접 설정」 쪽·빈 상태의 [마침]은 강조 + Return이다(D-08, UI-SPEC O-5a).
+                    Button(L("setup.finish")) { finishAction() }
+                        .buttonStyle(ProminentButtonStyle())
+                        .keyboardShortcut(defaultAction(.finish))
+                } else {
+                    Button(L("setup.finish")) { finishAction() }
+                        .buttonStyle(PillButtonStyle())
+                }
             }
-        } else if footerRule.prominent == .finish {
-            // 「직접 설정」 쪽·빈 상태의 [마침]은 강조 + Return이다(D-08, UI-SPEC O-5a).
-            Button(L("setup.finish")) { finishAction() }
-                .buttonStyle(ProminentButtonStyle())
-                .keyboardShortcut(defaultAction(.finish))
-        } else {
-            // 5단계 후보 목록의 [마침]은 회색이고 Return에 묶지 않는다(D-08).
-            Button(L("setup.finish")) { finishAction() }
-                .buttonStyle(PillButtonStyle())
         }
     }
 
@@ -205,9 +239,7 @@ struct OnboardingView: View {
         switch step {
         case 1: welcome
         case 2:
-            SetupPermissionStep(
-                model: model,
-                opensDefault: footerRule.defaultAction == .openAccessibility)
+            SetupPermissionStep(model: model, osMajor: osMajor, osMinor: osMinor)
         case 3: globe
         case 4: basics
         default:
@@ -251,19 +283,20 @@ struct OnboardingView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// 🌐 값이 다르면 긴 설명·버튼·경고를, 같으면 위치 한 줄과 「같음」 상자를 둔다.
+    /// 🌐 값이 다르면 긴 설명·키보드 설정 그림·경고를, 같으면 위치 한 줄과 「같음」 상자를 둔다.
+    /// 2026-12-20 조정: 화면 안 [키보드 설정 열기] 버튼은 아래 줄 가운데 자리(`trailingButton`)로 옮겼다.
     @ViewBuilder
     private var globeBody: some View {
         if snapshot.globeNotice {
-            GlobeText.make(L("help.notes.globe"))
+            GlobeText.make(L(GlobeRowCopy.helpKey(osMajor: osMajor)))
                 .font(DS.rowTitle)
                 .foregroundStyle(.secondary)
                 .lineSpacing(DS.s(2))
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.bottom, DS.groupSpacing)
-            keyboardButton
-            WarningNote(text: L("globe.notice"))
+            GlobeSettingGuideView(osMajor: osMajor)
+            WarningNote(text: L(GlobeRowCopy.noticeKey(osMajor: osMajor)))
                 .padding(.top, DS.groupSpacing)
         } else {
             Text(verbatim: L("setup.globe.where"))
@@ -274,23 +307,6 @@ struct OnboardingView: View {
                 .padding(.bottom, DS.groupSpacing)
             okBox
         }
-    }
-
-    /// [키보드 설정 열기]: 한 화면에 강조는 하나이고 그 버튼이 Return이다(OnboardingButtonRule).
-    private var keyboardButton: some View {
-        HStack(spacing: 0) {
-            if footerRule.prominent == .openKeyboard {
-                Button(L("help.notes.globe.open")) { _ = InputSourceSettings.openKeyboard() }
-                    .buttonStyle(ProminentButtonStyle())
-                    .keyboardShortcut(defaultAction(.openKeyboard))
-            } else {
-                Button(L("help.notes.globe.open")) { _ = InputSourceSettings.openKeyboard() }
-                    .buttonStyle(PillButtonStyle())
-                    .keyboardShortcut(defaultAction(.openKeyboard))
-            }
-            Spacer(minLength: 0)
-        }
-        .frame(height: DS.controlHeight)
     }
 
     /// 🌐 값이 권장과 같을 때의 「같음」 상자.

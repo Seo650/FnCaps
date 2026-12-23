@@ -1,7 +1,10 @@
+// 구조 참고: LinearMouse AccessibilityPermission (MIT)
 import AppKit
 import ApplicationServices
+import CoreFoundation
 import CoreGraphics
 import Foundation
+import FnCapsCore
 import IOKit.hid
 import Security
 
@@ -97,6 +100,8 @@ public final class PermissionMonitor: NSObject {
         let t = Timer(timeInterval: interval, repeats: true) { [weak self] _ in
             self?.onTick?()
         }
+        // 간격의 10%를 허용 오차로 준다. 타이머 병합으로 깨어남을 줄인다(Apple Energy Efficiency Guide, PERF-02).
+        t.tolerance = interval * 0.1
         RunLoop.main.add(t, forMode: .common)
         timer = t
     }
@@ -121,7 +126,44 @@ public final class PermissionMonitor: NSObject {
         return "id=\(id) cdhash=\(hash)"
     }
 
-    public static func axTrusted() -> Bool { AXIsProcessTrusted() }
+    /// 27.3+ 전체 허용 판정 옵션. 로컬 SDK(27.2) 헤더에 심볼이 없어 com.apple.ApplicationServices에서
+    /// 런타임 데이터 포인터로 한 번만 조회한다(T-09-36). 심볼이 없거나 빈 문자열이면 nil이라
+    /// `AXIsProcessTrusted()`로 폴백한다.
+    private static let allAppsTrustOption: (key: CFString, target: CFString)? = {
+        guard let bundle = CFBundleGetBundleWithIdentifier("com.apple.ApplicationServices" as CFString),
+            let keyPointer = CFBundleGetDataPointerForName(
+                bundle, "kAXTrustedCheckOptionTargetBundleIdentifier" as CFString),
+            let targetPointer = CFBundleGetDataPointerForName(
+                bundle, "kAXTrustedCheckTargetAllApplications" as CFString)
+        else { return nil }
+        let key = keyPointer.load(as: Unmanaged<CFString>?.self)?.takeUnretainedValue()
+        let target = targetPointer.load(as: Unmanaged<CFString>?.self)?.takeUnretainedValue()
+        guard let key, let target,
+            CFStringGetLength(key) > 0, CFStringGetLength(target) > 0
+        else { return nil }
+        return (key, target)
+    }()
+
+    /// 테스트용: 런타임 조회 결과를 문자열로 돌려준다.
+    internal static func resolvedAllAppsOption() -> (key: String, target: String)? {
+        allAppsTrustOption.map { ($0.key as String, $0.target as String) }
+    }
+
+    /// 27.3+에서는 전체 앱 허용(`"*"`)일 때만 참이다(T-09-37). 심볼·버전 폴백은 `PermissionTrustCheck`가 맡는다.
+    public static func axTrusted() -> Bool {
+        let v = ProcessInfo.processInfo.operatingSystemVersion
+        let useOverride = PermissionGuide.usesProtectionOverride(
+            osMajor: v.majorVersion, osMinor: v.minorVersion)
+        var allApps: Bool?
+        if useOverride, let option = allAppsTrustOption {
+            allApps = AXIsProcessTrustedWithOptions([option.key: option.target] as CFDictionary)
+        }
+        return PermissionTrustCheck.evaluate(
+            usesProtectionOverride: useOverride,
+            allAppsTrusted: allApps,
+            legacyTrusted: AXIsProcessTrusted()
+        )
+    }
 
     /// 활성 탭을 만들어 보고 바로 버린다.
     /// L4(LinearMouse GlobalEventTapWatchdog): 권한 API는 철회 뒤에도 낡은 값을 줄 수 있어 탭이 살아 있어도 실제 tapCreate로 시험한다.

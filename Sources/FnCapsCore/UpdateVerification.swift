@@ -10,6 +10,8 @@ public enum UpdateAssets {
     /// 내려받기 한도(T-05-06). zip 100MB, 체크섬 100KB.
     public static let maxZipBytes = 100 * 1024 * 1024
     public static let maxChecksumBytes = 100 * 1024
+    /// `releases/latest` 확인 응답 한도(09-09 U1, M6). 릴리스 노트 본문까지 넉넉히 담는 크기다.
+    public static let maxReleaseBytes = 1024 * 1024
     /// 풀린 압축의 총 크기와 항목 수 한도(T-05-03, T-05-06).
     public static let maxUnpackedBytes = 200 * 1024 * 1024
     public static let maxEntries = 5000
@@ -22,6 +24,13 @@ public enum UpdateAssets {
     public static let workspacePrefix = "fncaps-update-"
     /// 새 앱이 살아 있다는 표시로 쓰는 영수증 파일 이름.
     public static let receiptFileName = "ready"
+    /// 도우미가 살아 있다는 신호 파일 이름. 부모는 이 파일이 3초 안에 보이지 않으면 앱을 유지한다
+    /// (RESEARCH Pitfall 8, STAB-04, T-09-05).
+    public static let helperStartedFileName = "helper-started"
+    /// 도우미 시작 신호를 기다리는 시간(초).
+    public static let helperStartLimit: TimeInterval = 3
+    /// 시작 신호를 확인하는 간격(초).
+    public static let helperStartPollInterval: TimeInterval = 0.1
 }
 
 /// 릴리스 자산 한 건. 이름·주소·크기는 GitHub 응답에서 온 신뢰하지 않는 입력이다.
@@ -99,6 +108,17 @@ public enum UpdateVerification {
               let host = c.host?.lowercased(),
               UpdateAssets.allowedDownloadHosts.contains(host) else { return false }
         return true
+    }
+
+    /// 내려받기 리디렉션을 따라가도 되는지 본다(SEC-01 F1, T-09-17, RESEARCH Pitfall 5).
+    /// https, 포트·사용자 정보 없음, 허용 호스트 또는 github.com(자산 저장소로 넘어가는 곳)일 때만 true다.
+    public static func isAllowedRedirect(_ url: URL?) -> Bool {
+        guard let url,
+              let c = URLComponents(url: url, resolvingAgainstBaseURL: false),
+              c.scheme?.lowercased() == "https",
+              c.port == nil, c.user == nil, c.password == nil,
+              let host = c.host?.lowercased() else { return false }
+        return host == "github.com" || UpdateAssets.allowedDownloadHosts.contains(host)
     }
 
     /// `SHA256SUMS`에서 대상 파일 줄을 정확히 하나 찾아 소문자 hex를 돌려준다(T-05-02).

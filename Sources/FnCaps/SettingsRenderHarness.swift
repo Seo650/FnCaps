@@ -234,15 +234,18 @@ enum SettingsRenderHarness {
 
     // MARK: 처음 설정 창(08.1-03)
 
-    /// 처음 설정 뷰(`OnboardingView`, 순수 뷰)를 창 크기 DS.s(600)×DS.s(500)으로 그린다.
+    /// 처음 설정 뷰(`OnboardingView`, 순수 뷰)를 창 크기 DS.s(600)×DS.s(580)으로 그린다.
     /// 진행 상태는 메모리 저장(`OnboardingUIState()`)이라 사용자 defaults에 쓰지 않는다(T-08.1-11, T-04.4-04).
     private struct OnboardingScene {
         let name: String
         let dark: Bool
         let step: Int
         var branch = false
-        /// 실제 창은 500이다. 스크롤 밖에 있는 5단계 목록 전체를 볼 때만 늘린다.
-        var height: CGFloat = 500
+        /// 실제 창은 580이다(2026-12-20 조정). 스크롤 밖에 있는 5단계 목록 전체를 볼 때만 늘린다.
+        var height: CGFloat = 580
+        /// 가짜 macOS 버전. 2단계의 27.3 경계(가로 3컷 vs 기존 토글 안내)를 결정적으로 나눈다.
+        var osMajor: Int = 27
+        var osMinor: Int = 3
         let fixture: (inout AppSnapshot) -> Void
     }
 
@@ -252,11 +255,14 @@ enum SettingsRenderHarness {
             OnboardingScene(name: "onboarding-1-dark", dark: true, step: 1, fixture: fx.base),
             OnboardingScene(name: "onboarding-2", dark: false, step: 2, fixture: fx.permission),
             OnboardingScene(name: "onboarding-2-dark", dark: true, step: 2, fixture: fx.permission),
+            OnboardingScene(name: "onboarding-2-legacy", dark: false, step: 2, osMajor: 27, osMinor: 2,
+                            fixture: fx.permission),
             OnboardingScene(name: "onboarding-2-granted", dark: false, step: 2, fixture: fx.base),
             OnboardingScene(name: "onboarding-2-conflict", dark: false, step: 2, fixture: fx.detected),
             OnboardingScene(name: "onboarding-2-stuck", dark: false, step: 2, fixture: fx.stuck),
             OnboardingScene(name: "onboarding-2-lost", dark: false, step: 2, fixture: fx.lost),
             OnboardingScene(name: "onboarding-3", dark: false, step: 3, fixture: fx.globe),
+            OnboardingScene(name: "onboarding-3-dark", dark: true, step: 3, fixture: fx.globe),
             OnboardingScene(name: "onboarding-3-ok", dark: false, step: 3, fixture: fx.base),
             OnboardingScene(name: "onboarding-4", dark: false, step: 4, fixture: fx.base),
             OnboardingScene(name: "onboarding-4-dark", dark: true, step: 4, fixture: fx.base),
@@ -280,7 +286,8 @@ enum SettingsRenderHarness {
         let ui = OnboardingUIState()
         ui.setupStep = scene.step
         ui.setupBranch = scene.branch
-        let content = OnboardingView(model: model, ui: ui, close: {}, finish: {})
+        let content = OnboardingView(model: model, ui: ui, close: {}, finish: {},
+                                     osMajor: scene.osMajor, osMinor: scene.osMinor)
         let size = NSSize(width: DS.s(600), height: DS.s(scene.height))
         let view = NSHostingView(rootView: content)
         view.frame = NSRect(origin: .zero, size: size)

@@ -27,8 +27,6 @@ public struct AppVersion: Comparable, Sendable {
 struct GitHubRelease: Decodable {
     let tag_name: String
     let html_url: String
-    let draft: Bool?
-    let prerelease: Bool?
     let assets: [Asset]?
     /// 릴리스 노트 본문. 중요 업데이트 표시를 여기서 읽는다(D-15).
     let body: String?
@@ -69,13 +67,22 @@ public enum UpdateCheck {
 
     public static func evaluate(currentVersion: String, status: Int, data: Data,
                                 owner: String, repo: String) -> UpdateOutcome {
+        evaluate(
+            currentVersion: currentVersion, status: status,
+            release: try? JSONDecoder().decode(GitHubRelease.self, from: data),
+            owner: owner, repo: repo)
+    }
+
+    /// 디코딩한 릴리스 하나로 판정한다. `check`는 본문도 같은 디코딩에서 꺼내 두 번 파싱하지 않는다(09-09 O6).
+    private static func evaluate(currentVersion: String, status: Int, release: GitHubRelease?,
+                                 owner: String, repo: String) -> UpdateOutcome {
         switch status {
         case 200: break
         case 404: return .noRelease
         case 403, 429: return .rateLimited
         default: return .failed
         }
-        guard let release = try? JSONDecoder().decode(GitHubRelease.self, from: data),
+        guard let release,
               let latest = AppVersion(release.tag_name),
               let current = AppVersion(currentVersion) else { return .failed }
         let shown = stripPrefix(release.tag_name)
@@ -153,12 +160,11 @@ public enum UpdateCheck {
               let http = response as? HTTPURLResponse else {
             return CheckResult(outcome: .failed, releaseBody: nil)
         }
-        let outcome = evaluate(currentVersion: appVersion, status: http.statusCode, data: data,
+        let release = try? JSONDecoder().decode(GitHubRelease.self, from: data)
+        let outcome = evaluate(currentVersion: appVersion, status: http.statusCode, release: release,
                                owner: owner, repo: repo)
         // 본문은 200일 때만 의미가 있다(404·403·그 밖의 상태에는 릴리스가 없다).
-        let releaseBody = http.statusCode == 200
-            ? (try? JSONDecoder().decode(GitHubRelease.self, from: data))?.body
-            : nil
+        let releaseBody = http.statusCode == 200 ? release?.body : nil
         return CheckResult(outcome: outcome, releaseBody: releaseBody)
     }
 

@@ -8,7 +8,6 @@
 "sidebar.setup" = "初始設定 %d/5";
 "sidebar.setup.a11y" = "初始設定，第 %d 步，共 5 步";
 "setup.step.a11y" = "第 %d 步，共 5 步";
-"setup.later" = "稍後";
 "setup.back" = "上一步";
 "setup.next" = "下一步";
 "setup.finish" = "完成";
@@ -21,6 +20,17 @@
 "setup.globe.title" = "🌐 鍵 → 更改輸入方式";
 "setup.globe.where" = "系統設定 > 鍵盤";
 "setup.globe.ok" = "🌐 鍵的設定與建議值相同";
+"setup.globe.row" = "按下🌐鍵來";
+"setup.globe.row.27" = "按下🌐鍵來";
+"setup.globe.brightness" = "在低光源下調整鍵盤亮度";
+"setup.globe.backlight" = "閒置一段時間後關閉鍵盤背光";
+"setup.globe.never" = "永不";
+"setup.globe.navigation" = "鍵盤導覽";
+"setup.globe.value" = "更改輸入方式";
+"setup.globe.skip" = "忽略並繼續";
+"setup.globe.skip.warning" = "如果不更改此設定，fn切換可能無法正常運作。";
+"setup.globe.skip.continue" = "繼續";
+"setup.globe.skip.back" = "返回";
 "setup.layout.title" = "按鍵與語言配置";
 "setup.basics.title" = "macOS 預設切換";
 "setup.custom.row" = "手動設定";
@@ -103,6 +113,20 @@
 "permission.button" = "開啟系統設定";
 "permission.path.legacy" = "系統設定 > 隱私權與安全性 > 輔助使用：開啟FnCaps。";
 "permission.path.27" = "系統設定 > 隱私權與安全性 > 裝置控制和資料取用（原為「輔助使用」）：開啟FnCaps。";
+"permission.path.27_3" = "系統設定 > 隱私權與安全性 > 覆蓋系統與App防護：按一下 +，在「最近要求」中選擇 FnCaps，然後選擇左側的「覆蓋系統防護」。在展開的列表中逐列按一下「好」，再按一下「允許覆蓋系統與App防護」（密碼或 Touch ID）。";
+"permission.guide.allMac" = "控制整部Mac和所有App";
+"permission.guide.scope" = "選擇要讓「FnCaps.app」控制的App";
+"permission.guide.chooseApps" = "選擇App";
+"permission.guide.override" = "覆蓋系統防護";
+"permission.guide.recent" = "最近要求";
+"permission.guide.stop" = "你的Mac將無法保護資料免於「FnCaps.app」的危害。";
+"permission.guide.data" = "所有資料";
+"permission.guide.files" = "照片和檔案";
+"permission.guide.ok" = "好";
+"permission.guide.allow" = "允許";
+"permission.guide.step1.title" = "1. 按一下 + 並選擇 FnCaps";
+"permission.guide.step2.title" = "2. 選擇左側按鈕";
+"permission.guide.step3.title" = "3. 全部確認後允許";
 "permission.warning" = "關閉權限或將FnCaps從列表中移除前，先關閉FnCaps。在它執行期間這樣做可能使鍵盤和滑鼠輸入停止回應。";
 "permission.lost" = "權限已關閉。在系統設定中重新開啟FnCaps即可恢復。在此之前按鍵照常運作。";
 "permission.stuck.body" = "權限已開啟，但FnCaps無法讀取按鍵。使用下方按鈕清除FnCaps的權限記錄，然後再次允許。在此之前按鍵照常運作。";
@@ -113,6 +137,7 @@
 "login.failed" = "未能啟用在登入時打開。將應用程式移到「應用程式」資料夾後重試。";
 "accessibility.icon" = "FnCaps, %@";
 "globe.notice" = "「按下🌐︎鍵來」的設定與建議值不同";
+"globe.notice.27" = "「按下🌐鍵來」的設定與建議值不同";
 "globe.notice.more" = "詳細資訊";
 
 
@@ -222,6 +247,13 @@
 "about.update.unsignedBuild" = "此版本無法自行更新。請從發行頁面取得新版本。";
 "about.update.rolledBack" = "更新失敗 · 保留版本 %@";
 "about.update.releasePage" = "發行頁面";
+"about.update.rollbackFailed" = "無法復原更新 · 從發行頁面重新取得 FnCaps";
+"about.update.rejected" = "更新未通過驗證 · 保留版本 %@";
+"update.recovery.title" = "FnCaps 無法復原更新";
+"update.recovery.body" = "從發行頁面重新取得並安裝 FnCaps。上一個版本也以隱藏副本的形式保留在「應用程式」資料夾中。";
+"update.recovery.reveal" = "在 Finder 中顯示";
+"update.recovery.releasePage" = "開啟發行頁面";
+"update.recovery.close" = "關閉";
 "about.update.auto" = "自動檢查更新";
 "about.update.auto.info" = "FnCaps每天向GitHub查詢一次最新版本號。除應用程式版本外不傳送任何資訊。";
 "about.bmc.button" = "支持";
@@ -270,6 +302,7 @@
 "help.notes.title" = "注意事項";
 "help.notes.ctrlSpace" = "FnCaps 開啟期間，Control+Space 沒有作用。關閉或結束 FnCaps 後恢復。";
 "help.notes.globe" = "「按下🌐︎鍵來」建議使用「更改輸入方式」。設為該值時，Finder 重新命名等輸入欄位也會立即切換。可在系統設定 > 鍵盤中更改。";
+"help.notes.globe.27" = "「按下🌐鍵來」建議使用「更改輸入方式」。設為該值時，Finder 重新命名等輸入欄位也會立即切換。可在系統設定 > 鍵盤中更改。";
 "help.notes.globe.open" = "打開鍵盤設定";
 "help.notes.indicator" = "快速連按 fn 多次時，游標旁的提示可能與實際語言不同。直接輸入會以正確的語言輸入。";
 "help.notes.secureInput" = "在密碼欄中，語言不會切換，長按 Caps Lock 也不會開啟大寫鎖定。";

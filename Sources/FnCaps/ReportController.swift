@@ -25,13 +25,18 @@ final class ReportController: ObservableObject {
     /// nil이면 메모리에만 둔다(렌더 도구용).
     private let defaults: UserDefaults?
     private let fetch: Fetch
+    /// 직접 만든 세션. 해제할 때 정리한다(09-09 O4).
+    private let session: URLSession?
     /// defaults가 nil일 때 같은 실행 안에서 번호를 유지한다.
     private var memoryInstallId: String?
+    /// prepare가 진행 중인지. preview를 nil로 바꾼 것이 onChange를 불러 prepare가 두 번 도는 것을 막는다(09-09 O5).
+    private var isPreparing = false
 
     init(defaults: UserDefaults?, fetch: Fetch? = nil) {
         self.defaults = defaults
         if let fetch {
             self.fetch = fetch
+            self.session = nil
         } else {
             // 쿠키·캐시 없음. 총 시간 상한 15초(RESEARCH Pitfall 5, T-04.2-21).
             let config = URLSessionConfiguration.ephemeral
@@ -41,8 +46,13 @@ final class ReportController: ObservableObject {
             config.urlCache = nil
             config.requestCachePolicy = .reloadIgnoringLocalCacheData
             let session = URLSession(configuration: config)
+            self.session = session
             self.fetch = { request in try await session.data(for: request) }
         }
+    }
+
+    deinit {
+        session?.finishTasksAndInvalidate()
     }
 
     // MARK: 설치 번호 (D-31)
@@ -65,10 +75,13 @@ final class ReportController: ObservableObject {
     /// 화면이 쪽이 나타날 때 부른다. 진단 읽기(IOHID·hidutil)가 있어 다음 메인 차례로 미룬다.
     /// 한 번 만든 문자열을 미리보기와 전송에 함께 쓴다(D-10).
     func prepare(_ make: @escaping () -> String) {
+        guard !isPreparing else { return }
+        isPreparing = true
         preview = nil
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
             self.preview = make()
+            self.isPreparing = false
         }
     }
 

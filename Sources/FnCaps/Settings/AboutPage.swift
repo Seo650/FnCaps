@@ -44,7 +44,7 @@ struct AboutPage: View {
         case .done(.available):
             Button(L("about.update.open")) { updates.install() }
                 .buttonStyle(ProminentButtonStyle())
-        case .installFailed, .rolledBack:
+        case .installFailed, .rolledBack, .rollbackFailed:
             HStack(spacing: DS.s(8)) {
                 Button(L("about.update.open")) { updates.install() }
                     .buttonStyle(ProminentButtonStyle())

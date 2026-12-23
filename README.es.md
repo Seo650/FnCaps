@@ -4,7 +4,7 @@
 
 FnCaps es una app de barra de menús para macOS pensada para quien usa tres o más fuentes de entrada y encuentra lento el cambio entre ellas.
 
-macOS ofrece una sola tecla que recorre todas las fuentes de entrada una tras otra. Con tres o más, hay que pulsarla una y otra vez hasta que aparezca el idioma deseado, y si te pasas de uno, hay que dar otra vuelta completa.
+macOS ofrece una sola tecla que recorre todas las fuentes de entrada una tras otra. Con tres o más, hay que pulsarla una y otra vez hasta que aparezca el idioma deseado, y si se pasa de uno, hay que dar otra vuelta completa.
 
 FnCaps reparte las fuentes de entrada entre dos teclas: Caps Lock y fn (🌐).
 
@@ -14,22 +14,24 @@ FnCaps reparte las fuentes de entrada entre dos teclas: Caps Lock y fn (🌐).
 - Con más idiomas, puede asignar un atajo propio a una fuente de entrada e ir directamente a ella.
 - Caps Lock cambia sin retardo. Mantenga la tecla pulsada para activar o desactivar Caps Lock como siempre.
 
-> **Primer inicio:** macOS bloquea FnCaps una vez porque Apple no la ha notarizado. Abra Ajustes del Sistema > Privacidad y seguridad y haga clic en Abrir de todos modos. Los pasos están en [Abrir de todos modos](#open-anyway).
+> **Primer inicio:** al instalar con Homebrew no aparece «Abrir igualmente». Si descarga el DMG directamente, macOS pide «Abrir igualmente» en el primer inicio porque Apple no ha notarizado FnCaps. Abra Ajustes del Sistema > Privacidad y seguridad y haga clic en Abrir igualmente. Los pasos están en [Abrir igualmente](#open-anyway).
 
 > FnCaps está en desarrollo temprano hasta la versión 1.0.
 
 ## Requisitos
 
-- macOS 14 Sonoma o posterior, Apple silicon o Intel
-- Permiso de accesibilidad. FnCaps lo necesita para detectar las pulsaciones de fn y Caps Lock.
+- macOS 14 Sonoma o posterior, Apple silicon o Intel. Probado en macOS 27. También debería funcionar en macOS 14 a 26, pero esas versiones no se han probado. Si algo falla, abra un [issue](https://github.com/Seo650/FnCaps/issues) o use Reportar error en FnCaps.
+- Permiso de accesibilidad. FnCaps lo necesita para detectar las pulsaciones de fn y Caps Lock. En macOS 27.3 o posterior, abra Ajustes del Sistema > Privacidad y seguridad > Anulación de las protecciones del sistema y las apps, haga clic en +, añada FnCaps y elija «Anular protecciones del sistema».
 
 ## Instalación
 
-### Homebrew
+### Homebrew (recomendado)
 
 ```sh
 brew install --cask Seo650/tap/fncaps
 ```
+
+Al instalar con Homebrew se elimina el atributo de cuarentena (quarantine) de macOS de `FnCaps.app`, así que no aparece «Abrir igualmente».
 
 ### GitHub Releases
 
@@ -41,16 +43,16 @@ brew install --cask Seo650/tap/fncaps
 
 <a id="open-anyway"></a>
 
-### Abrir de todos modos
+### Abrir igualmente
 
-FnCaps está firmada con su propio certificado y Apple no la ha notarizado, así que macOS bloquea el primer inicio. Esto ocurre una sola vez.
+Si instaló FnCaps con Homebrew, puede omitir esta sección. Si descargó el DMG directamente, FnCaps está firmada con su propio certificado y Apple no la ha notarizado, así que macOS pide «Abrir igualmente» en el primer inicio. Después, FnCaps se abre con normalidad.
 
-1. Abra FnCaps. macOS indica que no puede verificar la app. Haga clic en Listo.
+1. Abra FnCaps (o el DMG, si macOS lo bloquea). macOS indica que no puede verificarlo. Haga clic en Aceptar.
 2. Abra Ajustes del Sistema > Privacidad y seguridad.
-3. En Seguridad, haga clic en Abrir de todos modos.
+3. En Seguridad, haga clic en Abrir igualmente.
 4. Introduzca su contraseña o use Touch ID y, después, haga clic en Abrir.
 
-El botón Abrir de todos modos aparece solo después de un inicio bloqueado y permanece alrededor de una hora. Si ya no está, abra FnCaps de nuevo. Si prefiere la línea de comandos, esto elimina el bloqueo:
+El botón Abrir igualmente aparece solo después de un inicio bloqueado y permanece alrededor de una hora. Si ya no está, abra FnCaps de nuevo. Si prefiere la línea de comandos, esto elimina el bloqueo:
 
 ```sh
 xattr -dr com.apple.quarantine /Applications/FnCaps.app
@@ -59,6 +61,8 @@ xattr -dr com.apple.quarantine /Applications/FnCaps.app
 ### Configuración
 
 Al abrirse, FnCaps le guía por el permiso de accesibilidad y la distribución de las teclas. FnCaps necesita el permiso para detectar las pulsaciones de fn y Caps Lock. Puede cambiar todo más adelante en los ajustes de FnCaps.
+
+En macOS 27.3 o posterior, FnCaps no aparece por sí sola en la lista. Abra Ajustes del Sistema > Privacidad y seguridad > Anulación de las protecciones del sistema y las apps, haga clic en +, elija FnCaps en «Solicitudes recientes» y luego elija a la izquierda «Anular protecciones del sistema» (no «Seleccionar apps»). En la hoja desplegada, haga clic en «Aceptar» en cada fila y luego en «Permitir anular las protecciones del sistema y las apps» (contraseña o Touch ID). En macOS 14 a 27.2, active FnCaps en la lista de Accesibilidad.
 
 ## Actualizaciones
 
@@ -100,7 +104,7 @@ Si Caps Lock deja de funcionar:
   scripts/caps-recover.sh --restore
   ```
 
-Si Control+Space sigue sin cambiar de fuente de entrada después de cerrar FnCaps, revise Ajustes del Sistema > Teclado > Atajos de teclado > Fuentes de entrada > «Seleccionar la fuente de entrada anterior». Restaurar teclas lo devuelve a como estaba antes de FnCaps.
+Si Control+Space sigue sin cambiar de fuente de entrada después de cerrar FnCaps, revise Ajustes del Sistema > Teclado > Atajos de teclado > Fuentes de entrada > «Seleccionar fuente de entrada anterior». Restaurar teclas lo devuelve a como estaba antes de FnCaps.
 
 ## Desinstalación
 

@@ -168,6 +168,35 @@ import Testing
         #expect(!UpdateVerification.isAllowedDownload(finalURL: nil, status: 200))
     }
 
+    // MARK: isAllowedRedirect (SEC-01 F1, T-09-17)
+
+    @Test func allowedRedirectAcceptsAllowedHostsAndGitHub() {
+        #expect(UpdateVerification.isAllowedRedirect(URL(string: "https://release-assets.githubusercontent.com/x")))
+        #expect(UpdateVerification.isAllowedRedirect(URL(string: "https://objects.githubusercontent.com/x")))
+        #expect(UpdateVerification.isAllowedRedirect(URL(
+            string: "https://github.com/Seo650/FnCaps/releases/download/v1/a")))
+        #expect(UpdateVerification.isAllowedRedirect(
+            URL(string: "https://Objects.GitHubUserContent.com/x?y=1")))
+    }
+
+    @Test func allowedRedirectRejectsOtherSchemeHostAndAuthority() {
+        let bad = [
+            "http://release-assets.githubusercontent.com/x",
+            "http://objects.githubusercontent.com/x",
+            "http://github.com/Seo650/FnCaps/releases/download/v1/a",
+            "https://evil.example/x",
+            "https://github.com.evil.example/x",
+            "https://objects.githubusercontent.com:8443/x",
+            "https://github.com:443/Seo650/FnCaps/releases/download/v1/a",
+            "https://user@objects.githubusercontent.com/x",
+            "https://user:pass@github.com/Seo650/FnCaps/releases/download/v1/a"
+        ]
+        for text in bad {
+            #expect(!UpdateVerification.isAllowedRedirect(URL(string: text)))
+        }
+        #expect(!UpdateVerification.isAllowedRedirect(nil))
+    }
+
     // MARK: expectedChecksum (T-05-02)
 
     @Test func expectedChecksumReadsStandardTwoSpaceLine() {

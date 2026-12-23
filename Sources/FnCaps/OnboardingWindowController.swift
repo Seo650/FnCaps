@@ -4,8 +4,10 @@ import FnCapsCore
 import SwiftUI
 
 /// 처음 설정 창(08.1 D-01, D-02). 창은 하나뿐이고, 이미 열려 있으면 새로 만들지 않고 앞으로만 가져온다.
-/// 틀은 중요 업데이트 창과 같은 `AuxiliaryWindow.make`를 쓰고, 내용 크기는 모든 단계에서 `DS.s(600)×DS.s(500)`로
-/// 고정한다(크기 조절·확대 불가). 처음 만들 때만 가운데로 옮기고 같은 실행 안에서는 사용자가 옮긴 자리를 지킨다.
+/// 틀은 중요 업데이트 창과 같은 `AuxiliaryWindow.make`를 쓰고, 내용 크기는 모든 단계에서 `DS.s(600)×DS.s(580)`로
+/// 고정한다(크기 조절·확대 불가). 2026-12-20 조정: 아래 줄이 두 줄(버튼+점 5개)이 되며 5단계 첫 후보 카드의
+/// 검은 버튼이 기본 창 높이에서 잘리지 않게 500 → 580으로 조금 늘렸다. 처음 만들 때만 가운데로 옮기고
+/// 같은 실행 안에서는 사용자가 옮긴 자리를 지킨다.
 ///
 /// - 여는 길이 모두 사용자 행동이므로(첫 실행, 권한 허용 뒤 자동 재시작, 사이드바·메뉴 클릭) 중요 업데이트 창의
 ///   60초 예외를 따르지 않고 열 때마다 활성화한다.
@@ -45,6 +47,12 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.presentFinishAlert() }
             .store(in: &cancellables)
+        // 3단계 [무시하고 계속] 경고(2026-12-23 사용자 결정).
+        ui.$skipPromptRequested
+            .filter { $0 }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.presentSkipAlert() }
+            .store(in: &cancellables)
         // 단계가 바뀌면 새 제목을 VoiceOver로 한 번 읽는다(UI-SPEC 「접근성과 키보드」).
         // receive(on:)을 걸지 않아야 창을 여는 순간(setupStep을 다시 저장하는 차례)을 창이 보이기 전에 거른다.
         ui.$setupStep
@@ -59,14 +67,14 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
     func show() {
         let reused = window != nil
         if let window, window.isVisible {
-            bringToFront()
+            AuxiliaryWindow.bringToFront(window)
             AppLog.info("setup window front")
             return
         }
         // 권한이 없으면 2단계로 연다(G-08.1-4). 이미 보이는 창은 위 분기에서 앞으로만 가져오고 단계를
         // 옮기지 않는다(보수적 선택: 보던 화면이 권한 변화로 갑자기 바뀌지 않게).
         ui.enterSetup(globeOK: !model.snapshot.globeNotice, needsGrant: model.snapshot.permissionPanel == .grant)
-        let size = NSSize(width: DS.s(600), height: DS.s(500))
+        let size = NSSize(width: DS.s(600), height: DS.s(580))
         if let window, let host {
             // 닫았다 다시 여는 경우: 창을 새로 만들지 않고 내용만 새 단계로 바꾼다.
             host.rootView = makeView()
@@ -114,13 +122,8 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
     /// 활성화 정책과 창 닫힘은 설정 창과 합산한다(08.1 D-03).
     private func present() {
         presence.opened(WindowPresence.setup)
-        bringToFront()
-        for delay in [0.15, 0.5] {
-            DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
-                guard let self, let window = self.window, window.isVisible, !window.isKeyWindow else { return }
-                self.bringToFront(force: true)
-            }
-        }
+        AuxiliaryWindow.bringToFront(window)
+        AuxiliaryWindow.bringToFrontWithRetries({ [weak self] in self?.window ?? nil })
     }
 
     /// 단계가 바뀌면 새 단계 제목을 VoiceOver로 한 번 읽는다. 창이 아직 안 보이는 열기 순간에는 알리지 않는다.
@@ -143,17 +146,6 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
         }
     }
 
-    /// 창을 맨 앞으로. force는 협조적 활성화가 무시됐을 때 쓰는 대비책이다.
-    private func bringToFront(force: Bool = false) {
-        if force {
-            NSApp.activate(ignoringOtherApps: true)
-        } else {
-            NSApp.activate()
-        }
-        window?.orderFrontRegardless()
-        window?.makeKeyAndOrderFront(nil)
-    }
-
     // MARK: 시트
 
     /// D-09~D-11: 후보 적용 확인 시트. 창이 안 보이거나 다른 시트가 있으면 요청을 버린다(T-04.4-12).
@@ -163,18 +155,7 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
             return
         }
         let preview = model.candidatePreview(plan)
-        var lines: [String] = []
-        if let preview {
-            if !preview.emptyChordIDs.isEmpty { lines.append(L("help.cand.confirm.chord")) }
-            if preview.unusedCount >= 1 { lines.append(LF("help.cand.confirm.unused", preview.unusedCount)) }
-        }
-        let alert = NSAlert()
-        alert.alertStyle = .informational
-        alert.messageText = L("help.cand.confirm.title")
-        alert.informativeText = lines.joined(separator: "\n")
-        alert.addButton(withTitle: L("help.cand.confirm.apply"))
-        let cancel = alert.addButton(withTitle: L("help.cand.confirm.cancel"))
-        cancel.keyEquivalent = "\u{1b}"
+        let alert = AuxiliaryWindow.candidateAlert(preview: preview)
         let emptyIDs = preview?.emptyChordIDs ?? []
         alert.beginSheetModal(for: window) { [weak self] response in
             guard let self else { return }
@@ -226,6 +207,37 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
         }
     }
 
+    /// 3단계 [무시하고 계속]: 🌐 값을 바꾸지 않으면 fn 전환이 제대로 안 될 수 있다고 알린다(2026-12-23 사용자 결정).
+    /// 기본(Return) 버튼과 Esc는 [돌아가기]라 3단계에 남고, [계속]만 다음 단계로 간다.
+    private func presentSkipAlert() {
+        guard let window, window.isVisible, window.attachedSheet == nil, ui.setupStep == 3 else {
+            ui.skipPromptRequested = false
+            return
+        }
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = L("setup.globe.skip.warning")
+        alert.addButton(withTitle: L("setup.globe.skip.back"))
+        let proceed = alert.addButton(withTitle: L("setup.globe.skip.continue"))
+        proceed.keyEquivalent = ""
+        // 한 버튼에 Return과 Esc를 함께 줄 수 없어 시트가 붙은 동안만 Esc를 돌아가기로 받는다(presentFinishAlert와 같음).
+        let alertWindow = alert.window
+        let escMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            guard event.keyCode == 53, window.attachedSheet === alertWindow else { return event }
+            window.endSheet(alertWindow, returnCode: .alertFirstButtonReturn)
+            return nil
+        }
+        alert.beginSheetModal(for: window) { [weak self] response in
+            if let escMonitor { NSEvent.removeMonitor(escMonitor) }
+            guard let self else { return }
+            self.ui.skipPromptRequested = false
+            let skip = response == .alertSecondButtonReturn
+            AppLog.info("setup globe skip alert result=\(skip ? "continue" : "back")")
+            guard skip, self.ui.setupStep == 3 else { return }
+            self.ui.setupGo(to: FirstRunSetup.nextStep(after: 3, globeOK: !self.model.snapshot.globeNotice))
+        }
+    }
+
     // MARK: NSWindowDelegate
 
     /// 버튼을 흐리게 해도 제목 막대 두 번 클릭·창 메뉴로 zoom이 불린다. 여기서 막는다.
@@ -243,6 +255,7 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
 
     func windowWillClose(_ notification: Notification) {
         ui.pendingCandidate = nil
+        ui.skipPromptRequested = false
         ui.finishPromptRequested = false
         ui.setupBranch = false
         ui.setupCustomHover = false

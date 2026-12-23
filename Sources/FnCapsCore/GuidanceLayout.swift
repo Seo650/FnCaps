@@ -211,17 +211,9 @@ public enum GuidanceLayout: Equatable, Sendable {
         return [center] + rest
     }
 
-    /// 시스템 언어("ja-JP", "zh-Hans-CN")의 모드 키. `SourceClassifier.modeKey`와 같은 규칙이다.
+    /// 시스템 언어("ja-JP", "zh-Hans-CN")의 모드 키. `SourceClassifier.modeKey`와 같은 규칙을 쓴다(09-09 O13).
     private static func systemModeKey(_ raw: String?) -> String? {
-        guard let raw, !raw.isEmpty else { return nil }
-        let parts = raw.split(whereSeparator: { $0 == "-" || $0 == "_" })
-        guard let first = parts.first else { return nil }
-        let lang = first.lowercased()
-        if parts.count > 1, parts[1].count == 4, parts[1].allSatisfy({ $0.isLetter }) {
-            let script = parts[1].prefix(1).uppercased() + parts[1].dropFirst().lowercased()
-            return "\(lang)-\(script)"
-        }
-        return lang
+        SourceClassifier.modeKey(languageTag: raw)
     }
 
     // MARK: - 권장 배치(폴백)

@@ -37,6 +37,19 @@ if let i = CommandLine.arguments.firstIndex(of: "--render-settings"),
 if CommandLine.arguments.contains(ImportantUpdateDebug.argument) {
     exit(ImportantUpdateDebug.run(CommandLine.arguments))
 }
+// debug 전용: 되돌리기 실패 복구 대화상자만 띄운다. 중복 실행 검사보다 앞이라 앱이 떠 있어도 돈다.
+if CommandLine.arguments.contains(UpdateHelper.debugRecoveryArgument) {
+    exit(UpdateHelper.runRecoveryPreview(CommandLine.arguments))
+}
+// debug 전용: 고정 응답 이음매로 앱 안 업데이트의 실패 단계를 시험한다(STAB-04, D-10). AppModel을 만들지 않는다.
+if CommandLine.arguments.contains(UpdateFixtureDebug.argument) {
+    exit(UpdateFixtureDebug.run(CommandLine.arguments))
+}
+// debug 전용: 되돌린 뒤 다시 띄운 원래 앱의 확인 파일만 쓰고 끝난다. 앱 객체·매핑을 만들지 않는다(T-09-24).
+if CommandLine.arguments.count == 1, UpdateFixtureDebug.writeProbeIfRequested() {
+    AppLog.info("launch fixture probe")
+    exit(0)
+}
 #endif
 
 // 중복 실행이면 앱 객체·AppDelegate·CapsController를 만들기 전에 끝난다. 그래야 끝나는 쪽이

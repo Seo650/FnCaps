@@ -103,6 +103,22 @@ public enum PermissionPanel: Equatable, Sendable {
     }
 }
 
+/// 27.3+ 전역 허용 권한 판정(T-09-37, T-09-36).
+/// macOS 27.3 이상에서는 `AXIsProcessTrusted()`가 일부 앱만 허용돼도 참일 수 있어,
+/// `kAXTrustedCheckOptionTargetBundleIdentifier` = 전체 앱(`"*"`) 결과만 참으로 쓴다.
+/// 런타임 심볼을 못 찾았거나(T-09-36 폴백) 27.3 미만이면 `legacyTrusted`를 쓴다.
+/// 정상 경로에서 `legacyTrusted`는 평가하지 않는다(PERF-02).
+public enum PermissionTrustCheck {
+    public static func evaluate(
+        usesProtectionOverride: Bool,
+        allAppsTrusted: Bool?,
+        legacyTrusted: @autoclosure () -> Bool
+    ) -> Bool {
+        if usesProtectionOverride, let allAppsTrusted { return allAppsTrusted }
+        return legacyTrusted()
+    }
+}
+
 /// 유한 재시도(L6). 시도 사이에만 sleep한다.
 public enum RetryPolicy {
     public static func run(

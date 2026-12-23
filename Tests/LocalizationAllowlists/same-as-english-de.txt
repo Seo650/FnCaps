@@ -7,3 +7,4 @@ sidebar.header.version = cognate: 독일어에서도 Version이 표준 표기
 general.group.system = cognate: 독일어에서도 System이 표준 표기
 about.update.group = cognate: 독일어에서도 Updates가 표준 표기
 report.done.ok = cognate: 독일어에서도 OK가 표준 표기
+permission.guide.ok = cognate: 독일어에서도 OK가 표준 버튼 표기

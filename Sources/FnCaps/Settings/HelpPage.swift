@@ -9,6 +9,8 @@ struct HelpPage: View {
     @ObservedObject var model: AppModel
     @ObservedObject var ui: SettingsUIState
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// macOS 주 버전. 🌐 행 이름이 27부터 바뀌어 문구 키를 고른다(`GlobeRowCopy`).
+    var osMajor: Int = ProcessInfo.processInfo.operatingSystemVersion.majorVersion
 
     private static let setupAnchor = "help.setup"
     private static let notesAnchor = "help.notes"
@@ -141,7 +143,7 @@ struct HelpPage: View {
             note(L("help.notes.ctrlSpace"))
             SettingsDivider()
             VStack(alignment: .leading, spacing: 0) {
-                note(L("help.notes.globe"))
+                note(L(GlobeRowCopy.helpKey(osMajor: osMajor)))
                 Button(L("help.notes.globe.open")) { _ = InputSourceSettings.openKeyboard() }
                     .padding(.horizontal, DS.rowInset)
                     .padding(.bottom, DS.s(12))

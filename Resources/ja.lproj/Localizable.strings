@@ -8,7 +8,6 @@
 "sidebar.setup" = "初期設定 %d/5";
 "sidebar.setup.a11y" = "初期設定、5ステップ中%dステップ目";
 "setup.step.a11y" = "5ステップ中%dステップ目";
-"setup.later" = "あとで";
 "setup.back" = "戻る";
 "setup.next" = "次へ";
 "setup.finish" = "完了";
@@ -21,6 +20,17 @@
 "setup.globe.title" = "🌐キー → 入力ソースを変更";
 "setup.globe.where" = "システム設定 > キーボード";
 "setup.globe.ok" = "🌐キーを押したときの設定は推奨と同じです";
+"setup.globe.row" = "🌐キーを押して";
+"setup.globe.row.27" = "🌐キーを押して";
+"setup.globe.brightness" = "暗い場所でキーボードの明るさを調整";
+"setup.globe.backlight" = "しばらく操作しないとキーボードのバックライトをオフにする";
+"setup.globe.never" = "しない";
+"setup.globe.navigation" = "キーボードナビゲーション";
+"setup.globe.value" = "入力ソースを変更";
+"setup.globe.skip" = "無視して続ける";
+"setup.globe.skip.warning" = "この設定を変更しないと、fnでの切り替えが正しく動作しないことがあります。";
+"setup.globe.skip.continue" = "続ける";
+"setup.globe.skip.back" = "戻る";
 "setup.layout.title" = "キーと言語の配置";
 "setup.basics.title" = "macOS 標準の切り替え";
 "setup.custom.row" = "手動で設定";
@@ -104,6 +114,20 @@
 "permission.button" = "システム設定を開く";
 "permission.path.legacy" = "システム設定 > プライバシーとセキュリティ > アクセシビリティで、FnCapsをオンにしてください。";
 "permission.path.27" = "システム設定 > プライバシーとセキュリティ > デバイス制御とデータアクセス(旧称: アクセシビリティ)で、FnCapsをオンにしてください。";
+"permission.path.27_3" = "システム設定 > プライバシーとセキュリティ > システムとアプリの保護の上書きで + を押し、「最近の要求」から FnCaps を選んでから、左側の「システム保護を上書き」を選択します。開いたシートで各行の「OK」を押し、「システムとアプリの保護の上書きを許可」を押します（パスワードまたは Touch ID）。";
+"permission.guide.allMac" = "このMac全体とすべてのアプリを制御します";
+"permission.guide.scope" = "“FnCaps.app”が制御できるアプリを選択";
+"permission.guide.chooseApps" = "アプリを選択";
+"permission.guide.override" = "システム保護を上書き";
+"permission.guide.recent" = "最近の要求";
+"permission.guide.stop" = "このMacでは、“FnCaps.app”からデータを保護できなくなります。";
+"permission.guide.data" = "すべてのデータ";
+"permission.guide.files" = "写真とファイル";
+"permission.guide.ok" = "OK";
+"permission.guide.allow" = "許可";
+"permission.guide.step1.title" = "1. +を押してFnCapsを選択";
+"permission.guide.step2.title" = "2. 左のボタンを選択";
+"permission.guide.step3.title" = "3. すべて確認してから許可";
 "permission.warning" = "権限をオフにしたり、リストから削除したりする前に、先にFnCapsをオフにしてください。動作中に行うと、キーボードやマウスの入力が止まることがあります。";
 "permission.lost" = "権限がオフになりました。システム設定でFnCapsをもう一度オンにしてください。それまでキーは通常どおり動作します。";
 "permission.stuck.body" = "権限はオンですが、キーを読み取れていません。下のボタンでFnCapsの権限記録を消してから、もう一度許可してください。それまでキーは通常どおり動作します。";
@@ -114,6 +138,7 @@
 "login.failed" = "ログイン時の起動をオンにできませんでした。アプリを「アプリケーション」フォルダに移動してから、もう一度お試しください。";
 "accessibility.icon" = "FnCaps, %@";
 "globe.notice" = "🌐キーを押したときの設定が推奨と異なります";
+"globe.notice.27" = "🌐キーを押したときの設定が推奨と異なります";
 "globe.notice.more" = "詳細";
 
 
@@ -224,6 +249,13 @@
 "about.update.unsignedBuild" = "このビルドは自動でアップデートできません。新しいバージョンはリリースページから入手してください。";
 "about.update.rolledBack" = "アップデート失敗 · バージョン %@ を維持";
 "about.update.releasePage" = "リリースページ";
+"about.update.rollbackFailed" = "アップデートを元に戻せませんでした · リリースページから再取得します";
+"about.update.rejected" = "アップデートが検証を通りませんでした · バージョン %@ を維持";
+"update.recovery.title" = "FnCaps アップデートを元に戻せませんでした";
+"update.recovery.body" = "リリースページから FnCaps を再取得してインストールします。以前のバージョンはアプリケーションフォルダに隠しコピーとしても残っています。";
+"update.recovery.reveal" = "Finder で表示";
+"update.recovery.releasePage" = "リリースページを開く";
+"update.recovery.close" = "閉じる";
 "about.update.auto" = "アップデートを自動的に確認";
 "about.update.auto.info" = "1日に1回、GitHubで最新のバージョン番号を確認します。アプリのバージョン以外の情報は送信しません。";
 "about.bmc.button" = "サポート";
@@ -272,6 +304,7 @@
 "help.notes.title" = "注意点";
 "help.notes.ctrlSpace" = "FnCapsがオンの間、Control+スペースは動作しません。FnCapsをオフにするか終了すると元に戻ります。";
 "help.notes.globe" = "「🌐キーを押して」は「入力ソースを変更」を推奨します。この値なら、Finderの名前変更のような入力欄でもすぐに切り替わります。システム設定 > キーボードで変更します。";
+"help.notes.globe.27" = "「🌐キーを押して」は「入力ソースを変更」を推奨します。この値なら、Finderの名前変更のような入力欄でもすぐに切り替わります。システム設定 > キーボードで変更します。";
 "help.notes.globe.open" = "キーボード設定を開く";
 "help.notes.indicator" = "fnをすばやく何度も押すと、カーソル横の表示が実際の言語と異なることがあります。そのまま入力すると正しい言語で入力されます。";
 "help.notes.secureInput" = "パスワード欄では、言語は切り替わらず、Caps Lockを長押ししても英大文字ロックはオンになりません。";

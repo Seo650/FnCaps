@@ -8,7 +8,6 @@
 "sidebar.setup" = "처음 설정 %d/5";
 "sidebar.setup.a11y" = "처음 설정, 5단계 중 %d단계";
 "setup.step.a11y" = "5단계 중 %d단계";
-"setup.later" = "나중에";
 "setup.back" = "이전";
 "setup.next" = "다음";
 "setup.finish" = "마침";
@@ -21,6 +20,17 @@
 "setup.globe.title" = "🌐 키 → 입력 소스 변경";
 "setup.globe.where" = "시스템 설정 > 키보드";
 "setup.globe.ok" = "🌐 키 설정이 권장 값과 같습니다";
+"setup.globe.row" = "🌐 키를 누르면";
+"setup.globe.row.27" = "🌐 키를 누를 때 실행할 동작";
+"setup.globe.brightness" = "어두운 조명에서 키보드 밝기 조절";
+"setup.globe.backlight" = "비활성화된 후 키보드 백라이트 끄기";
+"setup.globe.never" = "안 함";
+"setup.globe.navigation" = "키보드 탐색";
+"setup.globe.value" = "입력 소스 변경";
+"setup.globe.skip" = "무시하고 계속";
+"setup.globe.skip.warning" = "이 설정을 바꾸지 않으면 fn 전환이 정상 작동하지 않을 수 있습니다.";
+"setup.globe.skip.continue" = "계속";
+"setup.globe.skip.back" = "돌아가기";
 "setup.layout.title" = "키와 언어 배치";
 "setup.basics.title" = "macOS 기본 전환";
 "setup.custom.row" = "직접 설정";
@@ -103,6 +113,20 @@
 "permission.button" = "시스템 설정 열기";
 "permission.path.legacy" = "시스템 설정 > 개인정보 보호 및 보안 > 손쉬운 사용에서 FnCaps를 켭니다.";
 "permission.path.27" = "시스템 설정 > 개인정보 보호 및 보안 > 기기 제어 및 데이터 접근(이전 이름: 손쉬운 사용)에서 FnCaps를 켭니다.";
+"permission.path.27_3" = "시스템 설정 > 개인정보 보호 및 보안 > 시스템 및 앱 보호 기능 오버라이드에서 +를 누르고 최근 요청의 FnCaps를 고른 뒤 왼쪽 「시스템 보호 기능 오버라이드」를 선택합니다. 펼쳐진 시트에서 항목마다 「확인」을 누르고 「‘시스템 및 앱 보호 기능 오버라이드’ 허용」을 누릅니다(암호 또는 Touch ID).";
+"permission.guide.allMac" = "전체 Mac 및 모든 앱 제어";
+"permission.guide.scope" = "‘FnCaps.app’ 앱이 제어할 앱 선택";
+"permission.guide.chooseApps" = "앱 선택";
+"permission.guide.override" = "시스템 보호 기능 오버라이드";
+"permission.guide.recent" = "최근 요청";
+"permission.guide.stop" = "Mac이 ‘FnCaps.app’ 앱으로부터 사용자의 데이터를 보호할 수 없게 됩니다.";
+"permission.guide.data" = "모든 데이터";
+"permission.guide.files" = "사진 및 파일";
+"permission.guide.ok" = "확인";
+"permission.guide.allow" = "허용";
+"permission.guide.step1.title" = "1. +를 누르고 FnCaps 선택";
+"permission.guide.step2.title" = "2. 왼쪽 버튼 선택";
+"permission.guide.step3.title" = "3. 모두 확인 후 허용";
 "permission.warning" = "권한을 끄거나 목록에서 지우기 전에 FnCaps를 먼저 끕니다. 동작 중에 끄면 키보드와 마우스 입력이 멈출 수 있습니다.";
 "permission.lost" = "권한이 꺼졌습니다. 시스템 설정에서 FnCaps를 다시 켜면 돌아옵니다. 그동안 키는 평소처럼 동작합니다.";
 "permission.stuck.body" = "권한은 켜져 있는데 키를 읽지 못하고 있습니다. 아래 버튼으로 FnCaps의 권한 기록을 지운 뒤 다시 허용합니다. 그동안 키는 평소처럼 동작합니다.";
@@ -113,6 +137,7 @@
 "login.failed" = "로그인 시 실행을 켜지 못했습니다. 앱을 응용 프로그램 폴더로 옮긴 뒤 다시 켭니다.";
 "accessibility.icon" = "FnCaps, %@";
 "globe.notice" = "「🌐 키를 누르면」 설정이 권장과 다릅니다";
+"globe.notice.27" = "「🌐 키를 누를 때 실행할 동작」 설정이 권장과 다릅니다";
 "globe.notice.more" = "자세히";
 
 
@@ -222,6 +247,13 @@
 "about.update.unsignedBuild" = "이 빌드는 스스로 업데이트할 수 없습니다. 릴리스 페이지에서 새 버전을 받습니다.";
 "about.update.rolledBack" = "업데이트 실패 · 버전 %@ 유지";
 "about.update.releasePage" = "릴리스 페이지";
+"about.update.rollbackFailed" = "업데이트를 되돌리지 못했습니다 · 릴리스 페이지에서 다시 받습니다";
+"about.update.rejected" = "업데이트가 검사를 통과하지 못했습니다 · 버전 %@ 유지";
+"update.recovery.title" = "FnCaps 업데이트를 되돌리지 못했습니다";
+"update.recovery.body" = "릴리스 페이지에서 FnCaps를 다시 받아 설치합니다. 이전 버전은 응용 프로그램 폴더에 숨긴 사본으로도 남아 있습니다.";
+"update.recovery.reveal" = "Finder에서 보기";
+"update.recovery.releasePage" = "릴리스 페이지 열기";
+"update.recovery.close" = "닫기";
 "about.update.auto" = "자동으로 업데이트 확인";
 "about.update.auto.info" = "하루에 한 번 GitHub에서 최신 버전 번호를 확인합니다. 앱 버전 외에 보내는 정보는 없습니다.";
 "about.bmc.button" = "후원";
@@ -270,6 +302,7 @@
 "help.notes.title" = "알아 둘 점";
 "help.notes.ctrlSpace" = "FnCaps가 켜진 동안 Control+Space는 동작하지 않습니다. 끄거나 종료하면 돌아옵니다.";
 "help.notes.globe" = "「🌐 키를 누르면」은 「입력 소스 변경」을 권장합니다. 이 값이면 Finder 이름 바꾸기 같은 입력란에서도 바로 바뀝니다. 시스템 설정 > 키보드에서 바꿉니다.";
+"help.notes.globe.27" = "「🌐 키를 누를 때 실행할 동작」은 「입력 소스 변경」을 권장합니다. 이 값이면 Finder 이름 바꾸기 같은 입력란에서도 바로 바뀝니다. 시스템 설정 > 키보드에서 바꿉니다.";
 "help.notes.globe.open" = "키보드 설정 열기";
 "help.notes.indicator" = "fn을 빠르게 여러 번 누르면 커서 옆 표시가 실제 언어와 다를 수 있습니다. 그냥 입력하면 맞는 언어로 들어갑니다.";
 "help.notes.secureInput" = "암호 입력란에서는 언어가 바뀌지 않고, Caps Lock을 길게 눌러도 대문자 잠금이 켜지지 않습니다.";

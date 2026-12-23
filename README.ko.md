@@ -14,22 +14,24 @@ FnCaps는 입력 소스를 Caps Lock과 fn(🌐) 두 키에 나눠 담습니다.
 - 언어가 더 많으면 입력 소스에 단축키를 지정해 바로 갈 수 있습니다.
 - Caps Lock 전환에는 지연이 없습니다. 길게 누르면 원래대로 Caps Lock을 켜고 끕니다.
 
-> **첫 실행:** FnCaps는 Apple 공증을 받지 않아 macOS가 한 번 막습니다. 시스템 설정 > 개인정보 보호 및 보안을 열고 「그래도 열기」를 클릭합니다. 자세한 단계는 [그래도 열기](#open-anyway)에 있습니다.
+> **첫 실행:** Homebrew로 설치하면 「그래도 열기」가 나오지 않습니다. DMG를 직접 받아 설치하면 FnCaps가 Apple 공증을 받지 않아 처음 열 때 macOS가 「그래도 열기」를 묻습니다. 시스템 설정 > 개인정보 보호 및 보안을 열고 「그래도 열기」를 클릭합니다. 자세한 단계는 [그래도 열기](#open-anyway)에 있습니다.
 
 > FnCaps는 1.0 전까지 초기 개발 단계입니다.
 
 ## 요구 사항
 
-- macOS 14 Sonoma 이상, Apple silicon 또는 Intel
-- 손쉬운 사용 권한. fn과 Caps Lock 누름을 알아채는 데 필요합니다.
+- macOS 14 Sonoma 이상, Apple silicon 또는 Intel. macOS 27에서 시험했습니다. macOS 14~26에서도 동작할 것으로 보지만 시험하지는 않았습니다. 문제가 생기면 [이슈](https://github.com/Seo650/FnCaps/issues)를 열거나 FnCaps의 「문제 알리기」로 알려 주세요.
+- 손쉬운 사용 권한. fn과 Caps Lock 누름을 알아채는 데 필요합니다. macOS 27.3 이상에서는 시스템 설정 > 개인정보 보호 및 보안 > 시스템 및 앱 보호 기능 오버라이드에서 +로 FnCaps를 추가하고 「시스템 보호 기능 오버라이드」를 선택합니다.
 
 ## 설치
 
-### Homebrew
+### Homebrew (권장)
 
 ```sh
 brew install --cask Seo650/tap/fncaps
 ```
+
+Homebrew로 설치하면 `FnCaps.app`의 macOS 격리(quarantine) 속성을 지우므로 「그래도 열기」가 나오지 않습니다.
 
 ### GitHub Releases
 
@@ -43,9 +45,9 @@ brew install --cask Seo650/tap/fncaps
 
 ### 그래도 열기
 
-FnCaps는 자체 인증서로 서명했고 Apple 공증을 받지 않아, macOS가 첫 실행을 막습니다. 한 번만 일어납니다.
+Homebrew로 설치했다면 이 절은 건너뛰어도 됩니다. DMG를 직접 받아 설치하면 FnCaps는 자체 인증서로 서명했고 Apple 공증을 받지 않아 처음 열 때 macOS가 「그래도 열기」를 묻습니다. 그 뒤에는 다시 묻지 않습니다.
 
-1. FnCaps를 엽니다. macOS가 앱을 확인할 수 없다고 합니다. 「완료」를 클릭합니다.
+1. FnCaps를 엽니다(DMG를 열 때 막히면 DMG도 같습니다). macOS가 확인할 수 없다고 합니다. 「완료」를 클릭합니다.
 2. 시스템 설정 > 개인정보 보호 및 보안을 엽니다.
 3. 「보안」 아래에서 「그래도 열기」를 클릭합니다.
 4. 암호를 입력하거나 Touch ID를 쓴 뒤 「열기」를 클릭합니다.
@@ -59,6 +61,8 @@ xattr -dr com.apple.quarantine /Applications/FnCaps.app
 ### 설정
 
 FnCaps가 열리면 손쉬운 사용 권한과 키 배치를 차례로 안내합니다. 권한은 fn과 Caps Lock 누름을 알아채는 데 필요합니다. 모든 항목은 나중에 FnCaps 설정에서 바꿀 수 있습니다.
+
+macOS 27.3 이상에서는 FnCaps가 목록에 저절로 나타나지 않습니다. 시스템 설정 > 개인정보 보호 및 보안 > 시스템 및 앱 보호 기능 오버라이드에서 +를 누르고 최근 요청의 FnCaps를 고른 뒤 왼쪽의 「시스템 보호 기능 오버라이드」를 선택합니다(「앱 선택」이 아님). 펼쳐진 시트에서 항목마다 「확인」을 누르고 「‘시스템 및 앱 보호 기능 오버라이드’ 허용」을 누릅니다(암호 또는 Touch ID). macOS 14~27.2에서는 손쉬운 사용 목록에서 FnCaps를 켭니다.
 
 ## 업데이트
 

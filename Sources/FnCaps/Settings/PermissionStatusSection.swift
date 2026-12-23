@@ -11,6 +11,9 @@ struct PermissionStatusSection: View {
     var showsGlobeNotice = true
     /// false면 권한 버튼이 보통 버튼이고 기본 단축키가 없다.
     var grantIsProminent = true
+    /// macOS 버전. 렌더 하니스가 주입해 27.3 경계 안내를 결정적으로 그린다.
+    var osMajor: Int = ProcessInfo.processInfo.operatingSystemVersion.majorVersion
+    var osMinor: Int = ProcessInfo.processInfo.operatingSystemVersion.minorVersion
     var part: Part
 
     private var snapshot: AppSnapshot { model.snapshot }
@@ -38,7 +41,7 @@ struct PermissionStatusSection: View {
     }
 
     private var pathKey: String {
-        PermissionGuide.pathKey(osMajor: ProcessInfo.processInfo.operatingSystemVersion.majorVersion)
+        PermissionGuide.pathKey(osMajor: osMajor, osMinor: osMinor)
     }
 
     private func captionText(_ text: String) -> some View {
@@ -128,6 +131,11 @@ struct PermissionStatusSection: View {
                             .buttonStyle(PillButtonStyle())
                             .padding(.top, DS.s(2))
                     }
+                    // macOS 27.3+: 설정창 일반 쪽에서도 오버라이드 절차를 한 줄로 알린다(스케치 001 B1).
+                    if PermissionGuide.usesProtectionOverride(osMajor: osMajor, osMinor: osMinor) {
+                        caption(L(pathKey))
+                            .padding(.top, DS.s(2))
+                    }
                     // D-40: 권한을 주기 전에는 감지 없이 늘 보인다.
                     WarningNote(text: L("general.conflict.warning"))
                         .padding(.top, DS.s(6))
@@ -140,7 +148,7 @@ struct PermissionStatusSection: View {
                 }
                 if showsGlobeNotice, snapshot.globeNotice {
                     // D-17: 🌐 값 경고는 상태 상자 안 별도 주황 상자. 닫기 없음(2026-11-13).
-                    WarningNote(text: L("globe.notice"), actionTitle: L("globe.notice.more"), action: {
+                    WarningNote(text: L(GlobeRowCopy.noticeKey(osMajor: osMajor)), actionTitle: L("globe.notice.more"), action: {
                         ui.helpAnchor = "help.notes.globe"
                         ui.selectedPage = .help
                     })

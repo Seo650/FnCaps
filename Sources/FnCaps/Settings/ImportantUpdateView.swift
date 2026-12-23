@@ -85,14 +85,19 @@ struct ImportantUpdateView: View {
 
     // MARK: 상태
 
+    /// 실패·되돌림·되돌리기 실패. 셋 다 같은 안내 줄과 같은 버튼 구성을 쓴다.
+    private var isFailure: Bool {
+        switch updates.phase {
+        case .installFailed, .rolledBack, .rollbackFailed:
+            return true
+        default:
+            return false
+        }
+    }
+
     /// 실패·되돌림이면 상자 아래에 경고 줄을 붙인다. 재설치 불가도 같은 줄을 쓴다.
     private var failureText: String? {
-        switch updates.phase {
-        case .installFailed, .rolledBack:
-            return updates.statusText()
-        default:
-            return nil
-        }
+        isFailure ? updates.statusText() : nil
     }
 
     private var isWorking: Bool {
@@ -105,8 +110,8 @@ struct ImportantUpdateView: View {
     /// 「지금 업데이트」를 누를 수 있는 상태. `UpdateController.install()`의 가드와 같다.
     private var updateEnabled: Bool {
         switch updates.phase {
-        case .done(.available), .installFailed, .rolledBack: return true
-        default: return false
+        case .done(.available): return true
+        default: return isFailure
         }
     }
 
@@ -137,9 +142,7 @@ struct ImportantUpdateView: View {
                 laterButton
                 releasePageButton(prominent: true)
             }
-        } else if case .installFailed = updates.phase {
-            failureButtons
-        } else if case .rolledBack = updates.phase {
+        } else if isFailure {
             failureButtons
         } else {
             HStack(spacing: DS.s(8)) {

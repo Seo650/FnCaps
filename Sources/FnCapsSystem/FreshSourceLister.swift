@@ -55,6 +55,11 @@ public final class FreshSourceLister {
         }
         if finished.wait(timeout: .now() + timeoutSeconds) == .timedOut {
             process.terminate()
+            if finished.wait(timeout: .now() + 0.5) == .timedOut {
+                // SIGTERM을 무시하는 자식은 강제로 끝내 읽기 스레드가 남지 않게 한다(09-09 B17).
+                kill(process.processIdentifier, SIGKILL)
+                _ = finished.wait(timeout: .now() + 0.5)
+            }
             _ = reader.wait(timeout: .now() + 0.5)
             return nil
         }

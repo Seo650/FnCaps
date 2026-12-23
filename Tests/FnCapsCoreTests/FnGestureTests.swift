@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import FnCapsCore
 
@@ -108,5 +109,71 @@ import Testing
 
     @Test func thresholdValue() {
         #expect(FnGesture.longPressThreshold == 0.5)
+    }
+
+    @Test func appDefaultIsOn() {
+        #expect(FnGesture.cancelOnLongPressDefault == true)
+    }
+
+    @Test func missingStoredValueUsesDefault() {
+        #expect(FnGesture.resolvedCancelOnLongPress(stored: nil) == true)
+    }
+
+    @Test func storedBoolIsKept() {
+        #expect(FnGesture.resolvedCancelOnLongPress(stored: false) == false)
+        #expect(FnGesture.resolvedCancelOnLongPress(stored: true) == true)
+    }
+
+    @Test func storedNSNumberIsKept() {
+        #expect(FnGesture.resolvedCancelOnLongPress(stored: NSNumber(value: false)) == false)
+        #expect(FnGesture.resolvedCancelOnLongPress(stored: NSNumber(value: true)) == true)
+    }
+
+    @Test func nonBoolStoredValueUsesDefault() {
+        #expect(FnGesture.resolvedCancelOnLongPress(stored: "no") == true)
+        #expect(FnGesture.resolvedCancelOnLongPress(stored: 0) == true)
+    }
+
+    @Test func removingStoredValueRestoresDefault() {
+        let defaults = MemoryDefaults()
+        defaults.set(false, forKey: "cancelOnLongPress")
+        #expect(FnGesture.resolvedCancelOnLongPress(stored: defaults.object(forKey: "cancelOnLongPress")) == false)
+        defaults.removeObject(forKey: "cancelOnLongPress")
+        #expect(FnGesture.resolvedCancelOnLongPress(stored: defaults.object(forKey: "cancelOnLongPress")) == true)
+    }
+
+    // 0.9.5 한 번 켜기(사용자 결정 2026-12-23)
+
+    @Test func turnOnOnceFlipsStoredOff() {
+        let defaults = MemoryDefaults()
+        defaults.set(false, forKey: "cancelOnLongPress")
+        #expect(FnGesture.turnOnCancelOnLongPressOnce(defaults: defaults, key: "cancelOnLongPress"))
+        #expect(defaults.object(forKey: "cancelOnLongPress") as? Bool == true)
+    }
+
+    @Test func turnOnOnceKeepsLaterUserOff() {
+        let defaults = MemoryDefaults()
+        defaults.set(false, forKey: "cancelOnLongPress")
+        FnGesture.turnOnCancelOnLongPressOnce(defaults: defaults, key: "cancelOnLongPress")
+        defaults.set(false, forKey: "cancelOnLongPress")
+        #expect(!FnGesture.turnOnCancelOnLongPressOnce(defaults: defaults, key: "cancelOnLongPress"))
+        #expect(defaults.object(forKey: "cancelOnLongPress") as? Bool == false)
+    }
+
+    @Test func turnOnOnceOnFreshInstallKeepsLaterUserOff() {
+        let defaults = MemoryDefaults()
+        #expect(!FnGesture.turnOnCancelOnLongPressOnce(defaults: defaults, key: "cancelOnLongPress"))
+        #expect(defaults.object(forKey: "cancelOnLongPress") == nil)
+        defaults.set(false, forKey: "cancelOnLongPress")
+        #expect(!FnGesture.turnOnCancelOnLongPressOnce(defaults: defaults, key: "cancelOnLongPress"))
+        #expect(defaults.object(forKey: "cancelOnLongPress") as? Bool == false)
+    }
+
+    @Test func turnOnOnceDoesNothingWhenMarkerCannotBeSaved() {
+        let defaults = DroppingDefaults()
+        defaults.droppedKeys = [FnGesture.cancelOnLongPressTurnOnKey]
+        defaults.set(false, forKey: "cancelOnLongPress")
+        #expect(!FnGesture.turnOnCancelOnLongPressOnce(defaults: defaults, key: "cancelOnLongPress"))
+        #expect(defaults.object(forKey: "cancelOnLongPress") as? Bool == false)
     }
 }

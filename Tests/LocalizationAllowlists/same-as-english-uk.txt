@@ -1,3 +1,4 @@
 # uk 화면 문구에서 영어 값과 같게 남는 키.
 # 이유는 README의 세 가지(brand / symbol / cognate: <근거>)만 쓴다.
 keys.fn.title = symbol
+permission.guide.ok = cognate: macOS 27.3 uk 원문도 라틴 OK를 쓴다

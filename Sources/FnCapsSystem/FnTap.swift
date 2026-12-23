@@ -334,7 +334,12 @@ public final class FnTap {
                     // 아직 안정되지 않은 IME로 갈 수 있다(user away — review at UAT).
                     if hold.isBusy || !held.isEmpty {
                         let n = releaseHold()
-                        if n > 0 { log?("hold released n=\(n) reason=assignedShortcut") }
+                        // 탭 콜백 안에서는 로그를 부르지 않는다(09-09 B7). 다른 경로처럼 main.async로 미룬다.
+                        if n > 0 {
+                            DispatchQueue.main.async { [weak self] in
+                                self?.log?("hold released n=\(n) reason=assignedShortcut")
+                            }
+                        }
                     }
                     hold.begin(now: ProcessInfo.processInfo.systemUptime)
                     holdGeneration &+= 1
@@ -464,7 +469,10 @@ public final class FnTap {
         capsJudge.begin(now: ProcessInfo.processInfo.systemUptime, delay: delay, longEnabled: capsLongEnabled)
         let capsOn = event.flags.contains(.maskAlphaShift)
         DispatchQueue.main.async { [weak self] in self?.onCapsPress?(capsOn) }
-        DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in self?.capsTimerFired(seq) }
+        // 길게 누르기가 꺼져 있으면 깨울 타이머가 필요 없다(09-09 O15).
+        if capsLongEnabled {
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in self?.capsTimerFired(seq) }
+        }
         return true
     }
 

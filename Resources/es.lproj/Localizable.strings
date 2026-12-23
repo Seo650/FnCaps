@@ -8,7 +8,6 @@
 "sidebar.setup" = "Configuración %d/5";
 "sidebar.setup.a11y" = "Configuración inicial, paso %d de 5";
 "setup.step.a11y" = "Paso %d de 5";
-"setup.later" = "Más tarde";
 "setup.back" = "Atrás";
 "setup.next" = "Siguiente";
 "setup.finish" = "Listo";
@@ -21,6 +20,17 @@
 "setup.globe.title" = "Tecla 🌐 → Cambiar fuente de entrada";
 "setup.globe.where" = "Ajustes del Sistema > Teclado";
 "setup.globe.ok" = "El ajuste de la tecla 🌐 coincide con el valor recomendado";
+"setup.globe.row" = "Acción al pulsar la tecla 🌐";
+"setup.globe.row.27" = "Acción al pulsar la tecla 🌐";
+"setup.globe.brightness" = "Ajustar el brillo del teclado con poca luz";
+"setup.globe.backlight" = "Desactivar la retroiluminación tras inactividad";
+"setup.globe.never" = "Nunca";
+"setup.globe.navigation" = "Navegación con el teclado";
+"setup.globe.value" = "Cambiar fuente de entrada";
+"setup.globe.skip" = "Ignorar y continuar";
+"setup.globe.skip.warning" = "Si no cambia este ajuste, es posible que el cambio con fn no funcione correctamente.";
+"setup.globe.skip.continue" = "Continuar";
+"setup.globe.skip.back" = "Volver";
 "setup.layout.title" = "Teclas e idiomas";
 "setup.basics.title" = "Cambio predeterminado de macOS";
 "setup.custom.row" = "Configurar manualmente";
@@ -103,6 +113,20 @@
 "permission.button" = "Abrir Ajustes del Sistema";
 "permission.path.legacy" = "Ajustes del Sistema > Privacidad y seguridad > Accesibilidad: active FnCaps.";
 "permission.path.27" = "Ajustes del Sistema > Privacidad y seguridad > Control de dispositivos y acceso a datos (antes Accesibilidad): active FnCaps.";
+"permission.path.27_3" = "Ajustes del Sistema > Privacidad y seguridad > Anulación de las protecciones del sistema y las apps: haga clic en +, elija FnCaps en «Solicitudes recientes» y luego elija «Anular protecciones del sistema» a la izquierda. En la hoja desplegada, haga clic en «Aceptar» en cada fila y luego en «Permitir anular las protecciones del sistema y las apps» (contraseña o Touch ID).";
+"permission.guide.allMac" = "Controlar todo el Mac y las apps";
+"permission.guide.scope" = "Selecciona las apps que FnCaps.app podrá controlar";
+"permission.guide.chooseApps" = "Seleccionar apps";
+"permission.guide.override" = "Anular protecciones del sistema";
+"permission.guide.recent" = "Solicitudes recientes";
+"permission.guide.stop" = "El Mac no podrá proteger tus datos de FnCaps.app.";
+"permission.guide.data" = "Datos";
+"permission.guide.files" = "Fotos";
+"permission.guide.ok" = "Aceptar";
+"permission.guide.allow" = "Permitir";
+"permission.guide.step1.title" = "1. Haga clic en + y elija FnCaps";
+"permission.guide.step2.title" = "2. Elija el botón izquierdo";
+"permission.guide.step3.title" = "3. Confirme todo y luego permita";
 "permission.warning" = "Antes de desactivar el permiso o quitar FnCaps de la lista, desactive FnCaps primero. Hacerlo mientras está en marcha puede bloquear la entrada de teclado y ratón.";
 "permission.lost" = "El permiso se desactivó. Vuelva a activar FnCaps en Ajustes del Sistema. Mientras tanto, las teclas funcionan con normalidad.";
 "permission.stuck.body" = "El permiso está activo, pero FnCaps no puede leer las teclas. Use el botón de abajo para borrar el registro de permiso de FnCaps y vuelva a permitirlo. Mientras tanto, las teclas funcionan con normalidad.";
@@ -113,6 +137,7 @@
 "login.failed" = "No se pudo activar «Abrir al iniciar sesión». Mueva la app a Aplicaciones y vuelva a intentarlo.";
 "accessibility.icon" = "FnCaps, %@";
 "globe.notice" = "El ajuste de la tecla 🌐 difiere del valor recomendado";
+"globe.notice.27" = "El ajuste de la tecla 🌐 difiere del valor recomendado";
 "globe.notice.more" = "Más información";
 
 
@@ -223,6 +248,13 @@
 "about.update.unsignedBuild" = "Esta compilación no puede actualizarse por sí sola. La nueva versión está en la página de versiones.";
 "about.update.rolledBack" = "Error de actualización · Se conserva la versión %@";
 "about.update.releasePage" = "Página de versiones";
+"about.update.rollbackFailed" = "No se pudo deshacer la actualización · Descarga FnCaps de nuevo desde la página de versiones";
+"about.update.rejected" = "La actualización no superó la verificación · Se conserva la versión %@";
+"update.recovery.title" = "FnCaps no pudo deshacer la actualización";
+"update.recovery.body" = "Descarga FnCaps de nuevo desde la página de versiones e instálalo. La versión anterior también se conserva como copia oculta en la carpeta Aplicaciones.";
+"update.recovery.reveal" = "Mostrar en Finder";
+"update.recovery.releasePage" = "Abrir página de versiones";
+"update.recovery.close" = "Cerrar";
 "about.update.auto" = "Buscar actualizaciones automáticamente";
 "about.update.auto.info" = "Una vez al día, FnCaps pide a GitHub el número de la última versión. Solo se envía la versión de la app.";
 "about.bmc.button" = "Apoyar";
@@ -271,6 +303,7 @@
 "help.notes.title" = "Notas";
 "help.notes.ctrlSpace" = "Control+Space no funciona mientras FnCaps está activado. Vuelve a funcionar al desactivar o cerrar FnCaps.";
 "help.notes.globe" = "Para «Acción al pulsar la tecla 🌐︎», se recomienda «Cambiar fuente de entrada». Con ese valor, la fuente de entrada también cambia al instante en campos como el de cambio de nombre del Finder. Se ajusta en Ajustes del Sistema > Teclado.";
+"help.notes.globe.27" = "Para «Acción al pulsar la tecla 🌐», se recomienda «Cambiar fuente de entrada». Con ese valor, la fuente de entrada también cambia al instante en campos como el de cambio de nombre del Finder. Se ajusta en Ajustes del Sistema > Teclado.";
 "help.notes.globe.open" = "Abrir ajustes de Teclado";
 "help.notes.indicator" = "Pulsar fn rápidamente varias veces puede dejar la indicación junto al cursor en otro idioma. Al escribir con normalidad, se usa el idioma correcto.";
 "help.notes.secureInput" = "En un campo de contraseña, el idioma no cambia y una pulsación prolongada de Caps Lock no activa Bloqueo Mayúsculas.";

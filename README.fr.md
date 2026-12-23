@@ -14,22 +14,24 @@ FnCaps répartit vos sources de saisie entre deux touches, Caps Lock et fn (🌐
 - Avec plus de langues, vous pouvez attribuer son propre raccourci à une source de saisie et y accéder directement.
 - Caps Lock change sans délai. Maintenez-la pour activer ou désactiver Caps Lock comme d'habitude.
 
-> **Premier lancement :** macOS bloque FnCaps une fois, car Apple ne l'a pas notariée. Ouvrez Réglages Système > Confidentialité et sécurité, puis cliquez sur Ouvrir quand même. Les étapes sont dans [Ouvrir quand même](#open-anyway).
+> **Premier lancement :** l'installation avec Homebrew n'affiche pas « Ouvrir quand même ». Si vous téléchargez le DMG directement, macOS demande « Ouvrir quand même » au premier lancement car FnCaps n'est pas notariée par Apple. Ouvrez Réglages Système > Confidentialité et sécurité, puis cliquez sur Ouvrir quand même. Les étapes sont dans [Ouvrir quand même](#open-anyway).
 
 > FnCaps est en développement précoce jusqu'à la version 1.0.
 
 ## Configuration requise
 
-- macOS 14 Sonoma ou version ultérieure, Apple silicon ou Intel
-- L'autorisation Accessibilité. FnCaps en a besoin pour détecter les pressions sur fn et Caps Lock.
+- macOS 14 Sonoma ou version ultérieure, Apple silicon ou Intel. Testée sous macOS 27. FnCaps devrait aussi fonctionner sous macOS 14 à 26, mais ces versions ne sont pas testées. Si quelque chose ne fonctionne pas, ouvrez une [issue](https://github.com/Seo650/FnCaps/issues) ou utilisez « Signaler un bug » dans FnCaps.
+- L'autorisation Accessibilité. FnCaps en a besoin pour détecter les pressions sur fn et Caps Lock. Sous macOS 27.3 ou ultérieur, ouvrez Réglages Système > Confidentialité et sécurité > Ignorer les protections du système et des apps, cliquez sur +, ajoutez FnCaps et choisissez « Ignorer les protections système ».
 
 ## Installation
 
-### Homebrew
+### Homebrew (recommandé)
 
 ```sh
 brew install --cask Seo650/tap/fncaps
 ```
+
+L'installation avec Homebrew supprime l'attribut de quarantaine (quarantine) macOS de `FnCaps.app` : « Ouvrir quand même » n'apparaît donc pas.
 
 ### GitHub Releases
 
@@ -43,9 +45,9 @@ brew install --cask Seo650/tap/fncaps
 
 ### Ouvrir quand même
 
-FnCaps est signée avec son propre certificat et n'est pas notariée par Apple, macOS bloque donc le premier lancement. Cela se produit une seule fois.
+Si vous avez installé FnCaps avec Homebrew, vous pouvez ignorer cette section. Si vous avez téléchargé le DMG directement, FnCaps est signée avec son propre certificat et n'est pas notariée par Apple : macOS demande donc « Ouvrir quand même » au premier lancement. Ensuite, FnCaps s'ouvre normalement.
 
-1. Ouvrez FnCaps. macOS indique qu'il ne peut pas vérifier l'application. Cliquez sur OK.
+1. Ouvrez FnCaps (ou le DMG, si macOS le bloque). macOS indique qu'il ne peut pas le vérifier. Cliquez sur Terminé.
 2. Ouvrez Réglages Système > Confidentialité et sécurité.
 3. Sous Sécurité, cliquez sur Ouvrir quand même.
 4. Saisissez votre mot de passe ou utilisez Touch ID, puis cliquez sur Ouvrir.
@@ -59,6 +61,8 @@ xattr -dr com.apple.quarantine /Applications/FnCaps.app
 ### Configuration
 
 Au premier lancement, FnCaps vous guide dans l'autorisation Accessibilité et la disposition des touches. FnCaps a besoin de cette autorisation pour détecter les pressions sur fn et Caps Lock. Vous pouvez tout modifier plus tard dans les réglages de FnCaps.
+
+Sous macOS 27.3 ou ultérieur, FnCaps n'apparaît pas d'elle-même dans la liste. Ouvrez Réglages Système > Confidentialité et sécurité > Ignorer les protections du système et des apps, cliquez sur +, choisissez FnCaps dans « Demande récente », puis choisissez à gauche « Ignorer les protections système » (et non « Choisir des apps »). Dans la feuille développée, cliquez sur « OK » sur chaque ligne, puis sur « Permettre d’ignorer les protections du système et des apps » (mot de passe ou Touch ID). Sous macOS 14 à 27.2, activez FnCaps dans la liste Accessibilité.
 
 ## Mises à jour
 
@@ -100,7 +104,7 @@ Si Caps Lock cesse de fonctionner :
   scripts/caps-recover.sh --restore
   ```
 
-Si Control+Space ne change toujours pas de source de saisie après avoir quitté FnCaps, vérifiez Réglages Système > Clavier > Raccourcis clavier > Sources de saisie > « Sélectionner la source de saisie précédente ». Rétablir les touches la remet dans l'état où elle était avant FnCaps.
+Si Control+Space ne change toujours pas de source de saisie après avoir quitté FnCaps, vérifiez Réglages Système > Clavier > Raccourcis clavier > Méthodes de saisie > « Sélectionner la méthode de saisie précédente ». Rétablir les touches la remet dans l'état où elle était avant FnCaps.
 
 ## Désinstallation
 
@@ -119,7 +123,7 @@ swift build
 scripts/build-app.sh
 ```
 
-`scripts/build-app.sh` crée `build/FnCaps.app`. Elle signe avec le certificat « FnCaps Dev Local » lorsqu'il existe, et avec une signature ad hoc sinon. Avec une signature ad hoc, macOS redemande l'autorisation Accessibilité après chaque compilation. `scripts/make-local-identity.sh` crée le certificat local.
+`scripts/build-app.sh` crée `build/FnCaps.app`. Il signe avec le certificat « FnCaps Dev Local » lorsqu'il existe, et avec une signature ad hoc sinon. Avec une signature ad hoc, macOS redemande l'autorisation Accessibilité après chaque compilation. `scripts/make-local-identity.sh` crée le certificat local.
 
 ## Contribution
 

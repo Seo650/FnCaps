@@ -8,7 +8,6 @@
 "sidebar.setup" = "Ersteinrichtung %d/5";
 "sidebar.setup.a11y" = "Ersteinrichtung, Schritt %d von 5";
 "setup.step.a11y" = "Schritt %d von 5";
-"setup.later" = "Später";
 "setup.back" = "Zurück";
 "setup.next" = "Weiter";
 "setup.finish" = "Fertig";
@@ -21,6 +20,17 @@
 "setup.globe.title" = "🌐-Taste → Eingabequelle ändern";
 "setup.globe.where" = "Systemeinstellungen > Tastatur";
 "setup.globe.ok" = "Die Einstellung der 🌐-Taste entspricht dem empfohlenen Wert";
+"setup.globe.row" = "Beim Drücken der 🌐-Taste";
+"setup.globe.row.27" = "Beim Drücken der 🌐-Taste";
+"setup.globe.brightness" = "Tastaturhelligkeit bei wenig Licht anpassen";
+"setup.globe.backlight" = "Tastaturbeleuchtung nach Inaktivität ausschalten";
+"setup.globe.never" = "Nie";
+"setup.globe.navigation" = "Tastaturnavigation";
+"setup.globe.value" = "Eingabequelle ändern";
+"setup.globe.skip" = "Ignorieren und fortfahren";
+"setup.globe.skip.warning" = "Ohne diese Änderung funktioniert das Umschalten mit fn möglicherweise nicht richtig.";
+"setup.globe.skip.continue" = "Fortfahren";
+"setup.globe.skip.back" = "Zurück";
 "setup.layout.title" = "Tasten & Sprachen";
 "setup.basics.title" = "macOS-Standardwechsel";
 "setup.custom.row" = "Manuell einrichten";
@@ -103,6 +113,20 @@
 "permission.button" = "Systemeinstellungen öffnen";
 "permission.path.legacy" = "Systemeinstellungen > Datenschutz & Sicherheit > Bedienungshilfen: FnCaps einschalten.";
 "permission.path.27" = "Systemeinstellungen > Datenschutz & Sicherheit > Gerätesteuerung und Datenzugriff (früher Bedienungshilfen): FnCaps einschalten.";
+"permission.path.27_3" = "Systemeinstellungen > Datenschutz & Sicherheit > Umgehen von Schutzfunktionen für System und Apps: + anklicken, FnCaps unter „Zuletzt angefordert“ auswählen, dann links „Schutzfunktionen des Systems umgehen“ auswählen. Im aufgeklappten Blatt auf jeder Zeile „OK“ und dann „Umgehen der Schutzfunktionen für System und Apps erlauben“ anklicken (Passwort oder Touch ID).";
+"permission.guide.allMac" = "Den gesamten Mac und alle Apps steuern";
+"permission.guide.scope" = "Wähle die Apps aus, die „FnCaps.app“ steuern soll";
+"permission.guide.chooseApps" = "Apps";
+"permission.guide.override" = "Schutzfunktionen des Systems umgehen";
+"permission.guide.recent" = "Zuletzt angefordert";
+"permission.guide.stop" = "Dein Mac kann deine Daten von „FnCaps.app“ nicht schützen.";
+"permission.guide.data" = "Alle Daten";
+"permission.guide.files" = "Fotos/Dateien";
+"permission.guide.ok" = "OK";
+"permission.guide.allow" = "Erlauben";
+"permission.guide.step1.title" = "1. + anklicken und FnCaps auswählen";
+"permission.guide.step2.title" = "2. Linke Schaltfläche wählen";
+"permission.guide.step3.title" = "3. Alle bestätigen, dann erlauben";
 "permission.warning" = "Bevor Sie die Berechtigung ausschalten oder FnCaps aus der Liste entfernen, schalten Sie FnCaps zuerst aus. Geschieht das im laufenden Betrieb, können Tastatur- und Mauseingaben einfrieren.";
 "permission.lost" = "Die Berechtigung wurde ausgeschaltet. Schalten Sie FnCaps in den Systemeinstellungen wieder ein. Bis dahin funktionieren die Tasten normal.";
 "permission.stuck.body" = "Die Berechtigung ist an, aber FnCaps kann keine Tasten lesen. Löschen Sie mit der Schaltfläche unten den Berechtigungseintrag von FnCaps und erlauben Sie FnCaps dann erneut. Bis dahin funktionieren die Tasten normal.";
@@ -113,6 +137,7 @@
 "login.failed" = "„Bei der Anmeldung öffnen“ ließ sich nicht aktivieren. Verschieben Sie die App in den Ordner „Programme“ und schalten Sie die Option erneut ein.";
 "accessibility.icon" = "FnCaps, %@";
 "globe.notice" = "Die Einstellung der 🌐︎-Taste weicht vom empfohlenen Wert ab";
+"globe.notice.27" = "Die Einstellung der 🌐-Taste weicht vom empfohlenen Wert ab";
 "globe.notice.more" = "Mehr erfahren";
 
 
@@ -223,6 +248,13 @@
 "about.update.unsignedBuild" = "Dieser Build kann sich nicht selbst aktualisieren. Die neue Version gibt es auf der Release-Seite.";
 "about.update.rolledBack" = "Update fehlgeschlagen · Version %@ beibehalten";
 "about.update.releasePage" = "Release-Seite";
+"about.update.rollbackFailed" = "Update konnte nicht rückgängig gemacht werden · FnCaps erneut von der Release-Seite laden";
+"about.update.rejected" = "Update hat die Prüfung nicht bestanden · Version %@ beibehalten";
+"update.recovery.title" = "FnCaps konnte das Update nicht rückgängig machen";
+"update.recovery.body" = "FnCaps erneut von der Release-Seite laden und installieren. Die vorherige Version bleibt außerdem als versteckte Kopie im Ordner „Programme“.";
+"update.recovery.reveal" = "Im Finder zeigen";
+"update.recovery.releasePage" = "Release-Seite öffnen";
+"update.recovery.close" = "Schließen";
 "about.update.auto" = "Automatisch nach Updates suchen";
 "about.update.auto.info" = "Einmal täglich fragt FnCaps bei GitHub die neueste Versionsnummer ab. Gesendet wird nur die App-Version.";
 "about.bmc.button" = "Unterstützen";
@@ -271,6 +303,7 @@
 "help.notes.title" = "Hinweise";
 "help.notes.ctrlSpace" = "Control+Space funktioniert nicht, solange FnCaps aktiviert ist. Nach dem Deaktivieren oder Beenden von FnCaps funktioniert es wieder.";
 "help.notes.globe" = "Für „Beim Drücken der 🌐︎-Taste“ wird „Eingabequelle ändern“ empfohlen. Mit diesem Wert wechselt die Eingabequelle auch in Feldern wie beim Umbenennen im Finder sofort. Die Einstellung befindet sich in Systemeinstellungen > Tastatur.";
+"help.notes.globe.27" = "Für „Beim Drücken der 🌐-Taste“ wird „Eingabequelle ändern“ empfohlen. Mit diesem Wert wechselt die Eingabequelle auch in Feldern wie beim Umbenennen im Finder sofort. Die Einstellung befindet sich in Systemeinstellungen > Tastatur.";
 "help.notes.globe.open" = "Tastatureinstellungen öffnen";
 "help.notes.indicator" = "Wird fn mehrmals schnell gedrückt, kann die Anzeige neben dem Cursor eine andere Sprache zeigen. Beim normalen Tippen wird trotzdem die richtige Sprache verwendet.";
 "help.notes.secureInput" = "In einem Passwortfeld wechselt die Sprache nicht, und ein langer Tastendruck auf Caps Lock schaltet die Feststelltaste nicht ein.";

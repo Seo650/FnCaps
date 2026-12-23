@@ -26,6 +26,8 @@ final class OnboardingUIState: ObservableObject, CandidateRequesting {
     /// 5단계 목록에서 [마침]을 눌렀을 때의 확인 창 요청. 처음 설정 창 컨트롤러가 띄우고 false로 되돌린다(04.5 UAT F-5).
     /// (@State를 쓸 수 없어 화면 상태를 여기에 둔다: SDK 27 빌드 제약)
     @Published var finishPromptRequested = false
+    /// 3단계 [무시하고 계속]의 경고 요청(2026-12-23). 처음 설정 창 컨트롤러가 띄우고 false로 되돌린다.
+    @Published var skipPromptRequested = false
     /// `FirstRunSetup`에 쓸 때마다 오른다. 사이드바 「처음 설정 n/5」 행과 메뉴 줄이 같은 차례에 다시 그리도록 알린다(D-03).
     @Published private(set) var revision = 0
 

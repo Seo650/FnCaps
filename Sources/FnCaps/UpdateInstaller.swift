@@ -32,6 +32,24 @@ enum UpdateSignature {
               let staticCode else { return false }
         return SecStaticCodeCheckValidity(staticCode, strictFlags, requirement) == errSecSuccess
     }
+
+    /// Core가 만든 다음 키 요건 문자열로 요건 객체를 만든다. 만들지 못한 것은 뺀다(SEC-03).
+    static func nextKeyRequirements() -> [SecRequirement] {
+        UpdateSigningPolicy.nextRequirementTexts.compactMap { text in
+            var requirement: SecRequirement?
+            guard SecRequirementCreateWithString(text as CFString, SecCSFlags(rawValue: 0), &requirement) == errSecSuccess
+            else { return nil }
+            return requirement
+        }
+    }
+
+    /// 후보가 설치본 지정 요건 또는 다음 키 요건 하나를 만족하는지 본다(SEC-03, D-01·D-02).
+    /// 요건 문자열을 이어 붙이지 않고 요건 객체를 하나씩 검사한다(T-09-15).
+    static func accepts(_ candidate: URL, installed: SecRequirement) -> Bool {
+        let nextKeyOK = nextKeyRequirements().map { satisfies(candidate, requirement: $0) }
+        return UpdateSigningPolicy.accepts(
+            installedOK: satisfies(candidate, requirement: installed), nextKeyOK: nextKeyOK)
+    }
 }
 
 /// 앱 안 업데이트(D-08)의 내려받기·검사·도우미 실행. 모든 검사를 통과해야만 도우미를 띄운다.
@@ -114,8 +132,9 @@ final class UpdateInstaller {
 
         // (1) 릴리스 자산 두 개를 작업 폴더로 받는다. 확인 화면의 결과를 믿지 않고 다시 읽는다(T-05-01).
         let downloaded = try await runStage(.downloading, fallback: .download, onStage: onStage) {
-            let (data, response) = try await self.session.data(
-                for: UpdateCheck.request(owner: self.owner, repo: self.repo, appVersion: self.currentVersion))
+            let (data, response) = try await Self.checkData(
+                session: self.session,
+                request: UpdateCheck.request(owner: self.owner, repo: self.repo, appVersion: self.currentVersion))
             guard let http = response as? HTTPURLResponse, http.statusCode == 200,
                   let info = UpdateCheck.parseRelease(data),
                   let assets = UpdateVerification.pickAssets(info, owner: self.owner, repo: self.repo) else {
@@ -138,10 +157,12 @@ final class UpdateInstaller {
                   let actual = try? UpdateVerification.sha256Hex(of: downloaded.zip),
                   actual == expected else { throw Failure.checksum }
 
-            guard let namesOutput = Self.capture(
-                      path: "/usr/bin/unzip", arguments: ["-Z1", downloaded.zip.path], timeout: 10),
-                  let listingOutput = Self.capture(
-                      path: "/usr/bin/unzip", arguments: ["-Z", "-l", downloaded.zip.path], timeout: 10) else {
+            guard let namesOutput = await Self.offload({
+                      Self.capture(path: "/usr/bin/unzip", arguments: ["-Z1", downloaded.zip.path], timeout: 10)
+                  }),
+                  let listingOutput = await Self.offload({
+                      Self.capture(path: "/usr/bin/unzip", arguments: ["-Z", "-l", downloaded.zip.path], timeout: 10)
+                  }) else {
                 throw Failure.archive
             }
             let names = namesOutput.components(separatedBy: .newlines).filter { !$0.isEmpty }
@@ -149,9 +170,11 @@ final class UpdateInstaller {
                   UpdateVerification.archiveListingOK(listingOutput, expectedEntries: names.count) else {
                 throw Failure.archive
             }
-            guard Self.runFixed(
-                      path: "/usr/bin/ditto",
-                      arguments: ["-x", "-k", downloaded.zip.path, workspacePath], timeout: 60) else {
+            guard await Self.offload({
+                      Self.runFixed(
+                          path: "/usr/bin/ditto",
+                          arguments: ["-x", "-k", downloaded.zip.path, workspacePath], timeout: 60)
+                  }) else {
                 throw Failure.archive
             }
 
@@ -174,7 +197,7 @@ final class UpdateInstaller {
                       candidateVersion: bundle.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String,
                       releaseVersion: releaseVersion,
                       installedVersion: self.currentVersion) else { throw Failure.version }
-            guard UpdateSignature.satisfies(bundle.bundleURL, requirement: requirement) else {
+            guard UpdateSignature.accepts(bundle.bundleURL, installed: requirement) else {
                 throw Failure.signature
             }
             return (url: bundle.bundleURL, version: releaseVersion)
@@ -197,6 +220,19 @@ final class UpdateInstaller {
             environment.removeValue(forKey: UpdateReceipt.environmentKey)
             process.environment = environment
             do { try process.run() } catch { throw Failure.helper }
+
+            // 도우미가 살아서 시작했다는 신호를 3초 기다린다. 신호 없이 부모만 종료되면 앱이 남지 않는다
+            // (STAB-04, T-09-05). 도우미가 그 전에 끝나면 바로 실패로 본다.
+            let started = workspacePath + "/" + UpdateAssets.helperStartedFileName
+            let deadline = Date().addingTimeInterval(UpdateAssets.helperStartLimit)
+            while Date() < deadline {
+                if FileManager.default.fileExists(atPath: started) { return }
+                if !process.isRunning { throw Failure.helper }
+                // Task.detached 안에서 Thread.sleep은 협력 스레드를 막는다(09-09 B8).
+                try? await Task.sleep(nanoseconds: UInt64(UpdateAssets.helperStartPollInterval * 1_000_000_000))
+            }
+            if process.isRunning { process.terminate() }
+            throw Failure.helper
         }
     }
 
@@ -253,9 +289,56 @@ final class UpdateInstaller {
 
     // MARK: 내려받기
 
+    /// `releases/latest` 확인 응답을 리디렉션 없이 크기 상한 안에서 읽는다(09-09 U1, M6).
+    static func checkData(session: URLSession, request: URLRequest) async throws -> (Data, URLResponse) {
+        let (temporary, response) = try await session.download(
+            for: request, delegate: CheckGuard(limit: UpdateAssets.maxReleaseBytes))
+        defer { try? FileManager.default.removeItem(at: temporary) }
+        let attributes = try? FileManager.default.attributesOfItem(atPath: temporary.path)
+        guard let size = (attributes?[.size] as? NSNumber)?.intValue,
+              size <= UpdateAssets.maxReleaseBytes else {
+            throw URLError(.dataLengthExceedsMaximum)
+        }
+        let data = try Data(contentsOf: temporary)
+        return (data, response)
+    }
+
+    /// 확인 요청의 리디렉션과 응답 크기를 미리 막는 작업별 델리게이트(09-09 U1, M6).
+    private final class CheckGuard: NSObject, URLSessionTaskDelegate, URLSessionDownloadDelegate {
+        private let limit: Int
+
+        init(limit: Int) {
+            self.limit = limit
+        }
+
+        func urlSession(_ session: URLSession, task: URLSessionTask,
+                        willPerformHTTPRedirection response: HTTPURLResponse, newRequest request: URLRequest,
+                        completionHandler: @escaping (URLRequest?) -> Void) {
+            // 확인 요청은 고정 주소 api.github.com에만 보내므로 리디렉션을 따라가지 않는다.
+            UpdateInstaller.log("checking", "redirectBlocked")
+            completionHandler(nil)
+        }
+
+        func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask,
+                        didWriteData bytesWritten: Int64, totalBytesWritten: Int64,
+                        totalBytesExpectedToWrite: Int64) {
+            if totalBytesWritten > Int64(limit)
+                || (totalBytesExpectedToWrite > 0 && totalBytesExpectedToWrite > Int64(limit)) {
+                UpdateInstaller.log("checking", "sizeBlocked")
+                downloadTask.cancel()
+            }
+        }
+
+        func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask,
+                        didFinishDownloadingTo location: URL) {
+        }
+    }
+
     /// 자산 하나를 작업 폴더로 받는다. 최종 주소·상태·크기를 모두 확인한 뒤에만 옮긴다(T-05-01, T-05-06).
+    /// 내려받는 동안 리디렉션 대상과 누적 크기를 미리 막는다(SEC-01 F1, T-09-17).
     private func download(_ asset: ReleaseAsset, into folder: URL, limit: Int) async throws -> URL {
-        let (temporary, response) = try await session.download(for: URLRequest(url: asset.url))
+        let (temporary, response) = try await session.download(
+            for: URLRequest(url: asset.url), delegate: RedirectGuard(limit: limit))
         defer { try? FileManager.default.removeItem(at: temporary) }
         guard let http = response as? HTTPURLResponse,
               UpdateVerification.isAllowedDownload(finalURL: http.url, status: http.statusCode) else {
@@ -269,7 +352,54 @@ final class UpdateInstaller {
         return destination
     }
 
+    /// 내려받기 중 리디렉션과 크기를 미리 막는 작업별 델리게이트(SEC-01 F1, RESEARCH Pitfall 5).
+    /// 주소·경로는 로그에 남기지 않는다(T-05-11).
+    private final class RedirectGuard: NSObject, URLSessionTaskDelegate, URLSessionDownloadDelegate {
+        private let limit: Int
+
+        init(limit: Int) {
+            self.limit = limit
+        }
+
+        func urlSession(_ session: URLSession, task: URLSessionTask,
+                        willPerformHTTPRedirection response: HTTPURLResponse, newRequest request: URLRequest,
+                        completionHandler: @escaping (URLRequest?) -> Void) {
+            if UpdateVerification.isAllowedRedirect(request.url) {
+                completionHandler(request)
+            } else {
+                // 따라가지 않으면 3xx 응답으로 끝나 기존 마지막 검사가 Failure.download로 거절한다.
+                UpdateInstaller.log("downloading", "redirectBlocked")
+                completionHandler(nil)
+            }
+        }
+
+        func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask,
+                        didWriteData bytesWritten: Int64, totalBytesWritten: Int64,
+                        totalBytesExpectedToWrite: Int64) {
+            if totalBytesWritten > Int64(limit)
+                || (totalBytesExpectedToWrite > 0 && totalBytesExpectedToWrite > Int64(limit)) {
+                UpdateInstaller.log("downloading", "sizeBlocked")
+                downloadTask.cancel()
+            }
+        }
+
+        func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask,
+                        didFinishDownloadingTo location: URL) {
+            // async API가 임시 파일 경로를 직접 돌려주므로 여기서 할 일이 없다.
+        }
+    }
+
     // MARK: 고정 경로 프로세스
+
+    /// 세마포어로 기다리는 동기 작업을 전용 큐에서 돌려 Swift Concurrency 협력 스레드를 막지 않는다(09-09 B8).
+    private static let blockingQueue = DispatchQueue(
+        label: "io.github.seo650.fncaps.update-blocking", qos: .userInitiated)
+
+    private static func offload<T>(_ work: @escaping () -> T) async -> T {
+        await withCheckedContinuation { continuation in
+            blockingQueue.async { continuation.resume(returning: work()) }
+        }
+    }
 
     /// 고정 경로 실행 파일만, 셸 없이, 시간 제한 안에서 돌린다(T-05-10). 종료 코드 0이면 true.
     @discardableResult

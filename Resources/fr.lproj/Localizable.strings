@@ -8,7 +8,6 @@
 "sidebar.setup" = "Configuration %d/5";
 "sidebar.setup.a11y" = "Configuration initiale, étape %d sur 5";
 "setup.step.a11y" = "Étape %d sur 5";
-"setup.later" = "Plus tard";
 "setup.back" = "Précédent";
 "setup.next" = "Suivant";
 "setup.finish" = "Terminer";
@@ -21,6 +20,17 @@
 "setup.globe.title" = "Touche 🌐 → Changer de source d’entrée";
 "setup.globe.where" = "Réglages Système > Clavier";
 "setup.globe.ok" = "Le réglage de la touche 🌐 correspond à la valeur recommandée";
+"setup.globe.row" = "Appuyer sur la touche 🌐 pour";
+"setup.globe.row.27" = "Appuyer sur la touche 🌐 pour";
+"setup.globe.brightness" = "Ajuster la luminosité du clavier en faible lumière";
+"setup.globe.backlight" = "Désactiver le rétroéclairage après inactivité";
+"setup.globe.never" = "Jamais";
+"setup.globe.navigation" = "Navigation au clavier";
+"setup.globe.value" = "Changer de source d’entrée";
+"setup.globe.skip" = "Ignorer et continuer";
+"setup.globe.skip.warning" = "Sans cette modification, le changement avec fn peut ne pas fonctionner correctement.";
+"setup.globe.skip.continue" = "Continuer";
+"setup.globe.skip.back" = "Revenir";
 "setup.layout.title" = "Touches et langues";
 "setup.basics.title" = "Changement par défaut de macOS";
 "setup.custom.row" = "Configurer manuellement";
@@ -103,6 +113,20 @@
 "permission.button" = "Ouvrir Réglages Système";
 "permission.path.legacy" = "Réglages Système > Confidentialité et sécurité > Accessibilité : activez FnCaps.";
 "permission.path.27" = "Réglages Système > Confidentialité et sécurité > Contrôle de l’appareil et accès aux données (anciennement Accessibilité) : activez FnCaps.";
+"permission.path.27_3" = "Réglages Système > Confidentialité et sécurité > Ignorer les protections du système et des apps : cliquez sur +, choisissez FnCaps dans « Demande récente », puis choisissez « Ignorer les protections système » à gauche. Dans la feuille développée, cliquez sur « OK » sur chaque ligne, puis sur « Permettre d’ignorer les protections du système et des apps » (mot de passe ou Touch ID).";
+"permission.guide.allMac" = "Contrôler l’ensemble de votre Mac et toutes les apps";
+"permission.guide.scope" = "Choisir les apps que « FnCaps.app » peut contrôler";
+"permission.guide.chooseApps" = "Choisir des apps";
+"permission.guide.override" = "Ignorer les protections système";
+"permission.guide.recent" = "Demande récente";
+"permission.guide.stop" = "Votre Mac ne pourra pas protéger vos données contre « FnCaps.app ».";
+"permission.guide.data" = "Données";
+"permission.guide.files" = "Photos/fichiers";
+"permission.guide.ok" = "OK";
+"permission.guide.allow" = "Autoriser";
+"permission.guide.step1.title" = "1. Cliquez sur + et choisissez FnCaps";
+"permission.guide.step2.title" = "2. Choisissez le bouton de gauche";
+"permission.guide.step3.title" = "3. Confirmez tout, puis autorisez";
 "permission.warning" = "Avant de désactiver l’autorisation ou de retirer FnCaps de la liste, désactivez d’abord FnCaps. Le faire pendant qu’il est actif peut bloquer la saisie du clavier et de la souris.";
 "permission.lost" = "L’autorisation a été désactivée. Réactivez FnCaps dans Réglages Système. D’ici là, vos touches fonctionnent normalement.";
 "permission.stuck.body" = "L’autorisation est accordée, mais FnCaps ne lit pas les touches. Utilisez le bouton ci-dessous pour effacer l’enregistrement d’autorisation de FnCaps, puis autorisez-le de nouveau. D’ici là, vos touches fonctionnent normalement.";
@@ -113,6 +137,7 @@
 "login.failed" = "Impossible d’activer « Ouvrir avec la session ». Déplacez l’app dans Applications, puis activez l’option de nouveau.";
 "accessibility.icon" = "FnCaps, %@";
 "globe.notice" = "Le réglage de la touche 🌐 diffère de la valeur recommandée";
+"globe.notice.27" = "Le réglage de la touche 🌐 diffère de la valeur recommandée";
 "globe.notice.more" = "En savoir plus";
 
 
@@ -223,6 +248,13 @@
 "about.update.unsignedBuild" = "Cette version ne peut pas se mettre à jour. La nouvelle version est sur la page des versions.";
 "about.update.rolledBack" = "Échec de la mise à jour · Version %@ conservée";
 "about.update.releasePage" = "Page des versions";
+"about.update.rollbackFailed" = "Impossible d’annuler la mise à jour · Téléchargez à nouveau FnCaps depuis la page des versions";
+"about.update.rejected" = "La mise à jour n’a pas passé la vérification · Version %@ conservée";
+"update.recovery.title" = "FnCaps n’a pas pu annuler la mise à jour";
+"update.recovery.body" = "Téléchargez à nouveau FnCaps depuis la page des versions et installez-le. La version précédente est aussi conservée sous forme de copie masquée dans le dossier Applications.";
+"update.recovery.reveal" = "Afficher dans le Finder";
+"update.recovery.releasePage" = "Ouvrir la page des versions";
+"update.recovery.close" = "Fermer";
 "about.update.auto" = "Rechercher les mises à jour automatiquement";
 "about.update.auto.info" = "Une fois par jour, FnCaps demande à GitHub le numéro de la dernière version. Seule la version de l’app est envoyée.";
 "about.bmc.button" = "Soutenir";
@@ -271,6 +303,7 @@
 "help.notes.title" = "À savoir";
 "help.notes.ctrlSpace" = "Control+Space ne fonctionne pas tant que FnCaps est activé. Il fonctionne de nouveau après la désactivation ou la fermeture de FnCaps.";
 "help.notes.globe" = "Pour « Appuyer sur la touche 🌐︎ pour », « Changer de source d’entrée » est recommandé. Avec cette valeur, la méthode de saisie change aussi immédiatement dans des champs comme celui du renommage dans le Finder. Le réglage se trouve dans Réglages Système > Clavier.";
+"help.notes.globe.27" = "Pour « Appuyer sur la touche 🌐 pour », « Changer de source d’entrée » est recommandé. Avec cette valeur, la méthode de saisie change aussi immédiatement dans des champs comme celui du renommage dans le Finder. Le réglage se trouve dans Réglages Système > Clavier.";
 "help.notes.globe.open" = "Ouvrir les réglages Clavier";
 "help.notes.indicator" = "Appuyer rapidement plusieurs fois sur fn peut laisser l’indication à côté du curseur sur une autre langue. La saisie se fait quand même dans la bonne langue.";
 "help.notes.secureInput" = "Dans un champ de mot de passe, la langue ne change pas et un appui long sur Caps Lock n’active pas le verrouillage des majuscules.";

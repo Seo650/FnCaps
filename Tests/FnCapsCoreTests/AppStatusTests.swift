@@ -46,9 +46,25 @@ import Testing
 
     @Test func permissionGuidePath() {
         #expect(PermissionGuide.pathKey(osMajor: 27) == "permission.path.27")
-        #expect(PermissionGuide.pathKey(osMajor: 28) == "permission.path.27")
+        #expect(PermissionGuide.pathKey(osMajor: 28) == "permission.path.27_3")
         #expect(PermissionGuide.pathKey(osMajor: 26) == "permission.path.legacy")
         #expect(PermissionGuide.pathKey(osMajor: 14) == "permission.path.legacy")
+        // 27.3부터 「시스템 및 앱 보호 기능 오버라이드」 안내로 바뀐다.
+        #expect(PermissionGuide.pathKey(osMajor: 27, osMinor: 2) == "permission.path.27")
+        #expect(PermissionGuide.pathKey(osMajor: 27, osMinor: 3) == "permission.path.27_3")
+        #expect(PermissionGuide.pathKey(osMajor: 28, osMinor: 0) == "permission.path.27_3")
+        #expect(PermissionGuide.pathKey(osMajor: 26, osMinor: 9) == "permission.path.legacy")
+        #expect(PermissionGuide.pathKey(osMajor: 14, osMinor: 0) == "permission.path.legacy")
+    }
+
+    @Test func protectionOverrideBoundary() {
+        #expect(!PermissionGuide.usesProtectionOverride(osMajor: 14, osMinor: 0))
+        #expect(!PermissionGuide.usesProtectionOverride(osMajor: 26, osMinor: 9))
+        #expect(!PermissionGuide.usesProtectionOverride(osMajor: 27, osMinor: 0))
+        #expect(!PermissionGuide.usesProtectionOverride(osMajor: 27, osMinor: 2))
+        #expect(PermissionGuide.usesProtectionOverride(osMajor: 27, osMinor: 3))
+        #expect(PermissionGuide.usesProtectionOverride(osMajor: 27, osMinor: 4))
+        #expect(PermissionGuide.usesProtectionOverride(osMajor: 28, osMinor: 0))
     }
 
     @Test func loginItemPresentation() {
@@ -81,6 +97,16 @@ import Testing
     @Test func permissionButtonAction() {
         #expect(PermissionButton.action(didRequestPrompt: false) == .prompt)
         #expect(PermissionButton.action(didRequestPrompt: true) == .openSettings)
+        // 27.3+: 첫 클릭부터 바로 시스템 설정을 연다(요청 창이 목록에 줄을 못 만든다).
+        #expect(
+            PermissionButton.action(didRequestPrompt: false, usesProtectionOverride: true)
+                == .openSettings)
+        #expect(
+            PermissionButton.action(didRequestPrompt: true, usesProtectionOverride: true)
+                == .openSettings)
+        #expect(
+            PermissionButton.action(didRequestPrompt: false, usesProtectionOverride: false)
+                == .prompt)
     }
 }
 

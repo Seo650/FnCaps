@@ -35,14 +35,16 @@ first_param() { "$PB" -c "Print :AppleSymbolicHotKeys:60:value:parameters:0" "$1
 
 # merge_60 BASELINE CURRENT OUT : CURRENT에서 60번 항목만 기준값으로 교체한다. 다른 항목은 그대로 둔다.
 merge_60() {
-  local base="$1" cur="$2" out="$3"
+  local base="$1" cur="$2" out="$3" encoded
   cp "$cur" "$out" || return 1
   "$PB" -c "Delete :AppleSymbolicHotKeys:60" "$out" >/dev/null 2>&1 || true
   if baseline_absent "$base"; then
     return 0
   fi
   "$PB" -c "Add :AppleSymbolicHotKeys:60 dict" "$out" >/dev/null || return 1
-  "$PB" -c "Merge $base :AppleSymbolicHotKeys:60" "$out" >/dev/null || return 1
+  # PlistBuddy 명령 안의 경로는 따옴표가 아니라 역슬래시로 공백을 막아야 한다(09-09 B2).
+  encoded="${base// /\\ }"
+  "$PB" -c "Merge $encoded :AppleSymbolicHotKeys:60" "$out" >/dev/null || return 1
 }
 
 # hidutil UserKeyMapping 출력 문자열에서 Caps(0x700000039) 외 항목 수.
@@ -315,6 +317,12 @@ selftest() {
   merge_60 "$d/absent.plist" "$d/cur.plist" "$d/out2.plist" || ok=0
   "$PB" -c "Print :AppleSymbolicHotKeys:60" "$d/out2.plist" >/dev/null 2>&1 && { echo "FAIL 60 삭제" >&2; ok=0; }
   [ "$("$PB" -c "Print :AppleSymbolicHotKeys:32:enabled" "$d/out2.plist" 2>/dev/null)" = "true" ] || { echo "FAIL 32 유지(없음)" >&2; ok=0; }
+  # 09-09 B2: 기준값 경로에 공백이 있어도(#60 복원 기본 경로 「Application Support」) 합친다.
+  mkdir -p "$d/with space"
+  cp "$d/base.plist" "$d/with space/caps-baseline-60.plist"
+  merge_60 "$d/with space/caps-baseline-60.plist" "$d/cur.plist" "$d/out3.plist" || ok=0
+  [ "$("$PB" -c "Print :AppleSymbolicHotKeys:60:value:parameters:0" "$d/out3.plist" 2>/dev/null)" = "32" ] \
+    || { echo "FAIL 공백 경로 기준값" >&2; ok=0; }
   # WR-07: Caps 외 매핑 수 (실제 hidutil에 닿지 않는다).
   local none_out empty_out caps_only mixed
   none_out="(null)"

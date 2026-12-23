@@ -63,8 +63,8 @@ struct ScrollEdgeHelper: NSViewRepresentable {
                                   height: visibleInWindow.height)
             // 한계는 부를 때마다 다시 잰다. 끄는 동안 상자가 커져 문서가 길어지면
             // 처음 잰 값으로는 끝까지 내려가지 못한다(04-09, 2026-11-11 사용자 보고).
-            let scrollClosure: (CGFloat) -> CGFloat = { [weak document] delta in
-                guard let document else { return 0 }
+            let scrollClosure: (CGFloat) -> CGFloat = { [weak document, weak scroll, weak clip] delta in
+                guard let document, let scroll, let clip else { return 0 }
                 let maxOrigin = max(document.bounds.height - clip.bounds.height, 0)
                 var origin = clip.bounds.origin
                 let before = origin.y

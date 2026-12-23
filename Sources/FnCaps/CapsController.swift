@@ -117,6 +117,9 @@ final class CapsController {
         if needed {
             guard reconcileTimer == nil else { return }
             let t = Timer(timeInterval: 1, repeats: true) { [weak self] _ in self?.timerTick() }
+            // 주기(1초)와 동작은 그대로 두고 허용 오차만 준다. 타이머 병합으로 깨어남을 줄인다
+            // (Apple Energy Efficiency Guide, PERF-02).
+            t.tolerance = 0.2
             RunLoop.main.add(t, forMode: .common)
             reconcileTimer = t
         } else {
@@ -350,6 +353,11 @@ final class CapsController {
                 }
                 self.finishApply()
                 self.updateTimer()
+                // 매핑이 capsTaken·conflict로 실패하면 #60만 바뀐 채 5초 재시도 간격 동안 남지 않게
+                // 바로 되돌린다(09-09 B4). 복원이 끝나면 정책을 다시 계산한다.
+                if !report.allApplied && (report.anyCapsTaken || report.anyConflict) {
+                    self.restore(force: false) { _ in }
+                }
             }
         }
     }

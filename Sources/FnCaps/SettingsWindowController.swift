@@ -84,18 +84,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
             return
         }
         let preview = model.candidatePreview(plan)
-        var lines: [String] = []
-        if let preview {
-            if !preview.emptyChordIDs.isEmpty { lines.append(L("help.cand.confirm.chord")) }
-            if preview.unusedCount >= 1 { lines.append(LF("help.cand.confirm.unused", preview.unusedCount)) }
-        }
-        let alert = NSAlert()
-        alert.alertStyle = .informational
-        alert.messageText = L("help.cand.confirm.title")
-        alert.informativeText = lines.joined(separator: "\n")
-        alert.addButton(withTitle: L("help.cand.confirm.apply"))
-        let cancel = alert.addButton(withTitle: L("help.cand.confirm.cancel"))
-        cancel.keyEquivalent = "\u{1b}"
+        let alert = AuxiliaryWindow.candidateAlert(preview: preview)
         let emptyIDs = preview?.emptyChordIDs ?? []
         alert.beginSheetModal(for: window) { [weak self] response in
             guard let self else { return }
@@ -157,18 +146,14 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
             window.center()
             centered = true
         }
-        bringToFront()
+        AuxiliaryWindow.bringToFront(window)
         ui.windowVisible = true
         AppLog.info("window show page=\(ui.selectedPage.rawValue)")
         // 활성화 정책 전환은 비동기로 끝나고, macOS 14의 협조적 활성화는 다른 앱이 양보하지 않으면
         // activate()를 무시한다. 창이 키 창이 될 때까지 두 번 더 올린다(Spotlight·메뉴 막대·Dock 공통 경로).
-        for delay in [0.15, 0.5] {
-            DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
-                guard let self, self.window.isVisible, !self.window.isKeyWindow else { return }
-                AppLog.info("window front retry delay=\(delay)")
-                self.bringToFront(force: true)
-            }
-        }
+        AuxiliaryWindow.bringToFrontWithRetries(
+            { [weak self] in self?.window },
+            onRetry: { delay in AppLog.info("window front retry delay=\(delay)") })
     }
 
     /// 처음 설정이 후보 적용·마침 뒤 부른다(D-07, UI-SPEC 「나가기」 표). 이미 열려 있으면 그 쪽으로 옮겨 앞으로 가져온다.
@@ -178,17 +163,6 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         guard !highlight.isEmpty else { return }
         ui.keysChordHighlight = highlight
         ui.keysAnchor = "keys.assigned"
-    }
-
-    /// 창을 맨 앞으로. force는 협조적 활성화가 무시됐을 때 쓰는 대비책이다(사용자가 직접 연 경우에만 불린다).
-    private func bringToFront(force: Bool = false) {
-        if force {
-            NSApp.activate(ignoringOtherApps: true)
-        } else {
-            NSApp.activate()
-        }
-        window.orderFrontRegardless()
-        window.makeKeyAndOrderFront(nil)
     }
 
     /// 버튼을 흐리게 해도 제목 막대 두 번 클릭·창 메뉴로 zoom이 불린다(W5). 여기서 막는다(W6).
