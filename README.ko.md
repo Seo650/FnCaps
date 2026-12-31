@@ -4,15 +4,35 @@
 
 FnCaps는 macOS에서 입력 소스 3개 이상을 쓰면서 전환이 느리다고 느끼는 모든 사람을 위한 메뉴 막대 앱입니다.
 
+<img src="docs/images/demo.gif" alt="기본 macOS는 fn 두 번으로 일본어에 가지만 FnCaps는 fn과 Caps Lock으로 한·일·ABC와 우·러·ABC를 모두 한 번에 전환하는 모습" width="760">
+
+4개국어도 됩니다. 두 키에 둘씩 나누면 최대 두 번이고, 한 언어에 단축키를 지정하면 그 언어로 바로 갑니다.
+
+<img src="docs/images/demo-four.gif" alt="fn에 한국어·일본어, Caps Lock에 ABC·중국어 병음을 두어 최대 두 번에 전환한 뒤, 중국어를 지정 단축키 ⌥C에 놓아 fn·Caps Lock·⌥C로 네 언어에 각각 한 번에 가는 모습" width="760">
+
+fn, Caps Lock, 지정 단축키에 각각 최대 6개씩, 모두 18개의 입력 소스를 둘 수 있습니다.
+
+```sh
+brew install --cask Seo650/tap/fncaps
+```
+
+또는 [GitHub Releases](https://github.com/Seo650/FnCaps/releases/latest)에서 `FnCaps-x.y.z.dmg`를 받을 수 있습니다(자세한 내용은 아래 [설치](#설치)와 [첫 실행](#첫-실행) 참고).
+
 macOS는 키 하나로 모든 입력 소스를 순서대로 넘깁니다. 3개 이상이면 원하는 언어가 나올 때까지 여러 번 눌러야 하고, 한 번 지나치면 다시 한 바퀴를 돌려야 합니다.
 
-FnCaps는 입력 소스를 Caps Lock과 fn(🌐) 두 키에 나눠 담습니다.
+FnCaps는 입력 소스를 fn(🌐)과 Caps Lock 두 키에 나눠 담습니다.
 
 - 키마다 자기 목록이 있고, 그 키는 자기 목록 안에서만 전환합니다.
-- 어느 언어를 어느 키에 둘지는 직접 정합니다. 예를 들어 Caps Lock에 영어, fn에 나머지 언어를 둡니다.
-- 긴 목록 하나가 짧은 목록 둘이 됩니다. FnCaps 권장 배치에서는 한두 번 누르면 원하는 언어로 가므로 타이핑이 끊기지 않습니다.
+- 어느 언어를 어느 키에 둘지는 직접 정합니다. 예를 들어 fn에 한국어와 일본어를, Caps Lock에 영어를 둡니다.
+- 긴 목록 하나가 짧은 목록 둘이 됩니다. FnCaps 권장 배치에서는 3개국어면 어느 언어든 한 번, 4개국어면 최대 두 번 누르면 가므로 타이핑이 끊기지 않습니다.
 - 언어가 더 많으면 입력 소스에 단축키를 지정해 바로 갈 수 있습니다.
 - Caps Lock 전환에는 지연이 없습니다. 길게 누르면 원래대로 Caps Lock을 켜고 끕니다.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/settings-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/settings-light.png">
+  <img alt="FnCaps 키와 언어 설정 화면" src="docs/images/settings-light.png" width="760">
+</picture>
 
 > **첫 실행:** Homebrew로 설치하면 「그래도 열기」가 나오지 않습니다. DMG를 직접 받아 설치하면 FnCaps가 Apple 공증을 받지 않아 처음 열 때 macOS가 「그래도 열기」를 묻습니다. 시스템 설정 > 개인정보 보호 및 보안을 열고 「그래도 열기」를 클릭합니다. 자세한 단계는 [그래도 열기](#open-anyway)에 있습니다.
 
@@ -30,6 +50,8 @@ FnCaps는 입력 소스를 Caps Lock과 fn(🌐) 두 키에 나눠 담습니다.
 ```sh
 brew install --cask Seo650/tap/fncaps
 ```
+
+Homebrew가 이 cask를 신뢰할지 물으면 `y`를 누릅니다.
 
 Homebrew로 설치하면 `FnCaps.app`의 macOS 격리(quarantine) 속성을 지우므로 「그래도 열기」가 나오지 않습니다.
 

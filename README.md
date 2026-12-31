@@ -4,15 +4,35 @@ English | [한국어](README.ko.md) | [日本語](README.ja.md) | [简体中文]
 
 FnCaps is a menu bar app for macOS for anyone who uses three or more input sources and finds switching between them slow.
 
+<img src="docs/images/demo.gif" alt="Default macOS steps through Korean, ABC, and Japanese on fn alone, while FnCaps puts Korean and Japanese on fn and ABC on Caps Lock to reach each in one press, then shows the same with Ukrainian, Russian, and ABC" width="760">
+
+It also works with four languages: split two per key for at most two presses, or assign a shortcut to one language to jump straight to it.
+
+<img src="docs/images/demo-four.gif" alt="Four languages split across fn for Korean and Japanese and Caps Lock for ABC and Chinese Pinyin in up to two presses, then dragging Chinese to Option-C so fn, Caps Lock, and Option-C each reach their language in one press" width="760">
+
+You can keep up to 6 input sources each on fn, on Caps Lock and in assigned shortcuts, for up to 18 in total.
+
+```sh
+brew install --cask Seo650/tap/fncaps
+```
+
+Or download `FnCaps-x.y.z.dmg` from [GitHub Releases](https://github.com/Seo650/FnCaps/releases/latest) (see [Install](#install) and [First launch](#first-launch) below).
+
 macOS gives you one key that steps through every input source in turn. With three or more, you have to press it again and again until the language you want comes up, and if you go one past it, you have to go all the way around again.
 
-FnCaps splits your input sources between two keys, Caps Lock and fn (🌐).
+FnCaps splits your input sources between two keys, fn (🌐) and Caps Lock.
 
 - Each key has its own list and switches only within that list.
-- You decide which language goes on which key. For example, English on Caps Lock and your other languages on fn.
-- One long list becomes two short ones. With the layouts FnCaps recommends, the language you want is one or two presses away, so your typing is not interrupted.
+- You decide which language goes on which key. For example, Korean and Japanese on fn, and English on Caps Lock.
+- One long list becomes two short ones. With the layouts FnCaps recommends, any language is one press away if you use three, and at most two if you use four, so your typing is not interrupted.
 - With more languages, you can give an input source its own shortcut and go straight to it.
 - Caps Lock switches with no delay. Hold it to turn Caps Lock on or off as usual.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/settings-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/settings-light.png">
+  <img alt="FnCaps Keys & Languages settings" src="docs/images/settings-light.png" width="760">
+</picture>
 
 > **First launch:** Installing with Homebrew does not show Open Anyway. If you download the DMG directly, macOS asks for Open Anyway on first launch because FnCaps is not notarized by Apple. Open System Settings > Privacy & Security and click Open Anyway. The steps are in [Open Anyway](#open-anyway).
 
@@ -30,6 +50,8 @@ FnCaps splits your input sources between two keys, Caps Lock and fn (🌐).
 ```sh
 brew install --cask Seo650/tap/fncaps
 ```
+
+If Homebrew asks whether you trust this cask, press `y`.
 
 Installing with Homebrew removes the macOS quarantine attribute from `FnCaps.app`, so Open Anyway does not appear.
 

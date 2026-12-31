@@ -4,15 +4,35 @@
 
 FnCaps 是一款 macOS 菜单栏应用，适合使用三种或更多输入法，并且觉得在它们之间切换很慢的人。
 
+<img src="docs/images/demo.gif" alt="macOS 默认按两次 fn 依次切换韩文、ABC 和日文，而 FnCaps 用 fn 和 Caps Lock 一次切到任意一种，并演示乌克兰语、俄语和 ABC 的同样效果" width="760">
+
+四种语言同样适用。两个按键各放两种时最多按两次，给其中一种指定快捷键即可直接切到该语言。
+
+<img src="docs/images/demo-four.gif" alt="fn 放韩文和日文、Caps Lock 放 ABC 和中文拼音最多按两次切换，随后将中文拖到指定快捷键 ⌥C，用 fn、Caps Lock 和 ⌥C 各按一次切到四种语言" width="760">
+
+fn、Caps Lock 和指定快捷键各自最多可放 6 个输入法，总共 18 个。
+
+```sh
+brew install --cask Seo650/tap/fncaps
+```
+
+也可以从 [GitHub Releases](https://github.com/Seo650/FnCaps/releases/latest) 下载 `FnCaps-x.y.z.dmg`（详见下方[安装](#安装)和[首次启动](#首次启动)）。
+
 macOS 只提供一个按键，依次轮换所有输入法。当输入法有三种或更多时，你得反复按，直到想要的语言出现；一旦按过头，就得再转一整圈。
 
-FnCaps 把输入法分到两个按键上：Caps Lock 和 fn（🌐）。
+FnCaps 把输入法分到两个按键上：fn（🌐）和 Caps Lock。
 
 - 每个按键都有自己的列表，只在该列表内切换。
-- 语言放在哪个按键上由你决定。例如，把英文放在 Caps Lock 上，把其他语言放在 fn 上。
-- 一个长列表变成两个短列表。按照 FnCaps 推荐的布局，想要的语言按一两次键就能切到，你的输入不会被打断。
+- 语言放在哪个按键上由你决定。例如，把韩文和日文放在 fn 上，把英文放在 Caps Lock 上。
+- 一个长列表变成两个短列表。按照 FnCaps 推荐的布局，用三种语言时按一次，用四种时最多按两次，就能切到想要的语言，你的输入不会被打断。
 - 语言更多时，你可以给某个输入法指定单独的快捷键，直接切过去。
 - Caps Lock 切换没有延迟。按住它则像往常一样打开或关闭 Caps Lock。
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/settings-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/settings-light.png">
+  <img alt="FnCaps「按键与语言」设置界面" src="docs/images/settings-light.png" width="760">
+</picture>
 
 > **首次启动：** 通过 Homebrew 安装不会出现「仍要打开」提示。如果直接下载 DMG，由于 FnCaps 未经 Apple 公证，首次打开时 macOS 会要求点按「仍要打开」。打开「系统设置」>「隐私与安全」，点按「仍要打开」。具体步骤见[仍要打开](#open-anyway)。
 
@@ -30,6 +50,8 @@ FnCaps 把输入法分到两个按键上：Caps Lock 和 fn（🌐）。
 ```sh
 brew install --cask Seo650/tap/fncaps
 ```
+
+如果 Homebrew 询问是否信任此 cask，请按 `y`。
 
 通过 Homebrew 安装会移除 `FnCaps.app` 的 macOS 隔离（quarantine）属性，因此不会出现「仍要打开」提示。
 

@@ -4,15 +4,35 @@
 
 FnCaps est une application de barre des menus pour macOS destinée à ceux qui utilisent trois sources de saisie ou plus et trouvent le passage de l'une à l'autre lent.
 
+<img src="docs/images/demo.gif" alt="macOS parcourt le coréen, ABC et le japonais en deux pressions sur fn, tandis que FnCaps place le coréen et le japonais sur fn et ABC sur Caps Lock pour atteindre chacun en une pression, puis montre la même chose avec l'ukrainien, le russe et ABC" width="760">
+
+Cela fonctionne aussi avec quatre langues : à raison de deux par touche, il faut au plus deux pressions, et si vous attribuez un raccourci à une langue, vous y accédez directement.
+
+<img src="docs/images/demo-four.gif" alt="Quatre langues réparties entre fn (coréen et japonais) et Caps Lock (ABC et chinois pinyin) en deux pressions au maximum, puis le chinois est glissé sur le raccourci ⌥C pour atteindre chaque langue en une pression avec fn, Caps Lock et ⌥C" width="760">
+
+Vous pouvez placer jusqu'à 6 sources de saisie sur fn, 6 sur Caps Lock et 6 sur des raccourcis attribués, soit jusqu'à 18 au total.
+
+```sh
+brew install --cask Seo650/tap/fncaps
+```
+
+Ou téléchargez `FnCaps-x.y.z.dmg` depuis [GitHub Releases](https://github.com/Seo650/FnCaps/releases/latest) (voir [Installation](#installation) et [Premier lancement](#premier-lancement) ci-dessous).
+
 macOS offre une seule touche qui parcourt toutes les sources de saisie l'une après l'autre. Avec trois sources ou plus, il faut appuyer encore et encore jusqu'à ce que la langue voulue apparaisse, et si vous la dépassez d'un cran, il faut refaire tout le tour.
 
-FnCaps répartit vos sources de saisie entre deux touches, Caps Lock et fn (🌐).
+FnCaps répartit vos sources de saisie entre deux touches : fn (🌐) et Caps Lock.
 
 - Chaque touche a sa propre liste et ne change qu'à l'intérieur de celle-ci.
-- Vous décidez quelle langue va sur quelle touche. Par exemple, l'anglais sur Caps Lock et vos autres langues sur fn.
-- Une longue liste devient deux listes courtes. Avec les dispositions que FnCaps recommande, la langue voulue est à une ou deux pressions, et votre frappe n'est pas interrompue.
+- Vous décidez quelle langue va sur quelle touche. Par exemple, le coréen et le japonais sur fn et l'anglais sur Caps Lock.
+- Une longue liste devient deux listes courtes. Avec les dispositions que FnCaps recommande, toute langue est à une pression si vous en utilisez trois, et à deux au maximum si vous en utilisez quatre, et votre frappe n'est pas interrompue.
 - Avec plus de langues, vous pouvez attribuer son propre raccourci à une source de saisie et y accéder directement.
 - Caps Lock change sans délai. Maintenez-la pour activer ou désactiver Caps Lock comme d'habitude.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/settings-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/settings-light.png">
+  <img alt="Réglages « Touches et langues » de FnCaps" src="docs/images/settings-light.png" width="760">
+</picture>
 
 > **Premier lancement :** l'installation avec Homebrew n'affiche pas « Ouvrir quand même ». Si vous téléchargez le DMG directement, macOS demande « Ouvrir quand même » au premier lancement car FnCaps n'est pas notariée par Apple. Ouvrez Réglages Système > Confidentialité et sécurité, puis cliquez sur Ouvrir quand même. Les étapes sont dans [Ouvrir quand même](#open-anyway).
 
@@ -30,6 +50,8 @@ FnCaps répartit vos sources de saisie entre deux touches, Caps Lock et fn (🌐
 ```sh
 brew install --cask Seo650/tap/fncaps
 ```
+
+Si Homebrew vous demande si vous faites confiance à ce cask, appuyez sur `y`.
 
 L'installation avec Homebrew supprime l'attribut de quarantaine (quarantine) macOS de `FnCaps.app` : « Ouvrir quand même » n'apparaît donc pas.
 

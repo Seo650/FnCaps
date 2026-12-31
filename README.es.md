@@ -4,15 +4,35 @@
 
 FnCaps es una app de barra de menús para macOS pensada para quien usa tres o más fuentes de entrada y encuentra lento el cambio entre ellas.
 
+<img src="docs/images/demo.gif" alt="macOS recorre coreano, ABC y japonés con dos pulsaciones de fn, mientras FnCaps pone coreano y japonés en fn y ABC en Caps Lock para llegar a cada uno en una pulsación, y repite lo mismo con ucraniano, ruso y ABC" width="760">
+
+También funciona con cuatro idiomas: con dos por tecla bastan dos pulsaciones como máximo, y si asigna un atajo a un idioma, va directamente a él.
+
+<img src="docs/images/demo-four.gif" alt="Cuatro idiomas repartidos entre fn (coreano y japonés) y Caps Lock (ABC y chino pinyin) en hasta dos pulsaciones, y luego se arrastra chino al atajo ⌥C para ir a cada uno en una pulsación con fn, Caps Lock y ⌥C" width="760">
+
+Puede colocar hasta 6 fuentes de entrada en fn, 6 en Caps Lock y 6 en atajos asignados, hasta un total de 18.
+
+```sh
+brew install --cask Seo650/tap/fncaps
+```
+
+O descargue `FnCaps-x.y.z.dmg` desde [GitHub Releases](https://github.com/Seo650/FnCaps/releases/latest) (vea [Instalación](#instalación) y [Primer inicio](#primer-inicio) más abajo).
+
 macOS ofrece una sola tecla que recorre todas las fuentes de entrada una tras otra. Con tres o más, hay que pulsarla una y otra vez hasta que aparezca el idioma deseado, y si se pasa de uno, hay que dar otra vuelta completa.
 
-FnCaps reparte las fuentes de entrada entre dos teclas: Caps Lock y fn (🌐).
+FnCaps reparte las fuentes de entrada entre dos teclas: fn (🌐) y Caps Lock.
 
 - Cada tecla tiene su propia lista y cambia solo dentro de ella.
-- Usted decide qué idioma va en cada tecla. Por ejemplo, el inglés en Caps Lock y los demás idiomas en fn.
-- Una lista larga se convierte en dos listas cortas. Con las distribuciones que recomienda FnCaps, el idioma deseado está a una o dos pulsaciones, así que la escritura no se interrumpe.
+- Usted decide qué idioma va en cada tecla. Por ejemplo, el coreano y el japonés en fn y el inglés en Caps Lock.
+- Una lista larga se convierte en dos listas cortas. Con las distribuciones que recomienda FnCaps, cualquier idioma está a una pulsación si usa tres, y a dos como máximo si usa cuatro, así que la escritura no se interrumpe.
 - Con más idiomas, puede asignar un atajo propio a una fuente de entrada e ir directamente a ella.
 - Caps Lock cambia sin retardo. Mantenga la tecla pulsada para activar o desactivar Caps Lock como siempre.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/settings-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/settings-light.png">
+  <img alt="Ajustes de «Teclas e idiomas» de FnCaps" src="docs/images/settings-light.png" width="760">
+</picture>
 
 > **Primer inicio:** al instalar con Homebrew no aparece «Abrir igualmente». Si descarga el DMG directamente, macOS pide «Abrir igualmente» en el primer inicio porque Apple no ha notarizado FnCaps. Abra Ajustes del Sistema > Privacidad y seguridad y haga clic en Abrir igualmente. Los pasos están en [Abrir igualmente](#open-anyway).
 
@@ -30,6 +50,8 @@ FnCaps reparte las fuentes de entrada entre dos teclas: Caps Lock y fn (🌐).
 ```sh
 brew install --cask Seo650/tap/fncaps
 ```
+
+Si Homebrew le pregunta si confía en este cask, pulse `y`.
 
 Al instalar con Homebrew se elimina el atributo de cuarentena (quarantine) de macOS de `FnCaps.app`, así que no aparece «Abrir igualmente».
 

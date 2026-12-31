@@ -4,15 +4,35 @@
 
 FnCapsは、入力ソースを3つ以上使い、その切り替えが遅いと感じる方のためのmacOS用メニューバーアプリです。
 
+<img src="docs/images/demo.gif" alt="macOS標準ではfnを2回押して韓国語・ABC・日本語を巡るところを、FnCapsではfnとCaps Lockに分けて1回で切り替え、ウクライナ語・ロシア語・ABCでも同様に示すデモ" width="760">
+
+4言語にも対応します。2つのキーに2言語ずつ分ければ最大2回で切り替わり、1つの言語に指定ショートカットを割り当てればその言語へ直接移れます。
+
+<img src="docs/images/demo-four.gif" alt="fnに韓国語・日本語、Caps LockにABC・中国語ピンインを置いて最大2回で切り替え、設定で中国語を指定ショートカット⌥Cに割り当ててfn・Caps Lock・⌥Cで4言語をそれぞれ1回で切り替えるデモ" width="760">
+
+fn、Caps Lock、指定ショートカットにそれぞれ最大6個ずつ、合計で最大18個の入力ソースを置けます。
+
+```sh
+brew install --cask Seo650/tap/fncaps
+```
+
+または [GitHub Releases](https://github.com/Seo650/FnCaps/releases/latest) から `FnCaps-x.y.z.dmg` をダウンロードできます（詳しくは下の[インストール](#インストール)と[初回起動](#初回起動)を参照）。
+
 macOSには、入力ソースを1つずつ順番に切り替えるキーが1つ用意されています。入力ソースが3つ以上あると、目的の言語になるまで何度も押す必要があり、1つ行き過ぎるとまた一周させなければなりません。
 
-FnCapsは入力ソースを2つのキー、Caps Lockとfn(🌐)に分けます。
+FnCapsは入力ソースをfn(🌐)とCaps Lockの2つのキーに分けます。
 
 - それぞれのキーには独立したリストがあり、そのリストの中だけで切り替わります。
-- どの言語をどちらのキーに置くかは自分で決めます。たとえば英語をCaps Lockに、ほかの言語をfnに置きます。
-- 1つの長いリストが、2つの短いリストになります。FnCapsがおすすめする配置では、目的の言語まで1回か2回のキー操作で届くため、入力が中断されません。
+- どの言語をどちらのキーに置くかは自分で決めます。たとえば韓国語と日本語をfnに、英語をCaps Lockに置きます。
+- 1つの長いリストが、2つの短いリストになります。FnCapsがおすすめする配置では、3言語ならどの言語も1回、4言語でも最大2回のキー操作で届くため、入力が中断されません。
 - 言語が多い場合は、入力ソースに専用のショートカットを割り当てて、直接切り替えられます。
 - Caps Lockは遅延なく切り替わります。長押しすると、これまでどおりCaps Lockのオン/オフになります。
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/settings-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/settings-light.png">
+  <img alt="FnCapsの「キーと言語」設定画面" src="docs/images/settings-light.png" width="760">
+</picture>
 
 > **初回起動時:** Homebrewでインストールした場合、「このまま開く」は表示されません。DMGを直接ダウンロードした場合は、FnCapsがAppleによる公証を受けていないため、初回起動時にmacOSが「このまま開く」を求めます。システム設定 > プライバシーとセキュリティを開き、「このまま開く」をクリックします。手順は[このまま開く](#open-anyway)にあります。
 
@@ -30,6 +50,8 @@ FnCapsは入力ソースを2つのキー、Caps Lockとfn(🌐)に分けます�
 ```sh
 brew install --cask Seo650/tap/fncaps
 ```
+
+Homebrewからこのcaskを信頼するか尋ねられたら、`y` を押します。
 
 Homebrewでインストールすると、`FnCaps.app`のmacOS隔離（quarantine）属性が削除されるため、「このまま開く」は表示されません。
 

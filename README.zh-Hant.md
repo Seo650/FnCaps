@@ -4,15 +4,35 @@
 
 FnCaps 是 macOS 的選單列應用程式，適合使用三種以上輸入方式、覺得切換很慢的人。
 
+<img src="docs/images/demo.gif" alt="macOS 預設按兩次 fn 依序切換韓文、ABC 與日文，而 FnCaps 用 fn 和 Caps Lock 一次切到任一種，並展示烏克蘭語、俄語與 ABC 的相同效果" width="760">
+
+四種語言也適用。兩個按鍵各放兩種時最多按兩次，為其中一種指定快速鍵即可直接切到該語言。
+
+<img src="docs/images/demo-four.gif" alt="fn 放韓文和日文、Caps Lock 放 ABC 和中文拼音最多按兩次切換，接著將中文拖到指定快速鍵 ⌥C，用 fn、Caps Lock 與 ⌥C 各按一次切到四種語言" width="760">
+
+fn、Caps Lock 與指定快速鍵各自最多可放 6 種輸入方式，總共 18 種。
+
+```sh
+brew install --cask Seo650/tap/fncaps
+```
+
+也可從 [GitHub Releases](https://github.com/Seo650/FnCaps/releases/latest) 下載 `FnCaps-x.y.z.dmg`（詳見下方[安裝](#安裝)與[首次啟動](#首次啟動)）。
+
 macOS 只提供一個按鍵，依序切換所有輸入方式。使用三種以上時，你得反覆按到想要的語言出現；只要按過頭，就得再繞一整圈。
 
-FnCaps 把輸入方式分成兩個按鍵：Caps Lock 和 fn（🌐）。
+FnCaps 把輸入方式分成兩個按鍵：fn（🌐）和 Caps Lock。
 
 - 每個按鍵有自己的清單，只在該清單內切換。
-- 由你決定哪個語言放在哪個按鍵。例如，Caps Lock 放英文，fn 放其他語言。
-- 一份長清單變成兩份短清單。使用 FnCaps 建議的配置時，想要的語言按一兩次鍵就能切換過去，打字不會中斷。
+- 由你決定哪個語言放在哪個按鍵。例如，fn 放韓文和日文，Caps Lock 放英文。
+- 一份長清單變成兩份短清單。使用 FnCaps 建議的配置時，用三種語言時按一次，用四種時最多按兩次，就能切換到想要的語言，打字不會中斷。
 - 語言更多時，可以給某個輸入方式專屬的快速鍵，直接切換過去。
 - Caps Lock 切換沒有延遲。按住它則照常開啟或關閉 Caps Lock。
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/settings-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/settings-light.png">
+  <img alt="FnCaps「按鍵與語言」設定畫面" src="docs/images/settings-light.png" width="760">
+</picture>
 
 > **首次啟動：** 透過 Homebrew 安裝不會出現「強制打開」提示。如果直接下載 DMG，由於 FnCaps 未經 Apple 公證，首次打開時 macOS 會要求按「強制打開」。打開系統設定 > 隱私權與安全性，然後按「強制打開」。步驟見[強制打開](#open-anyway)。
 
@@ -30,6 +50,8 @@ FnCaps 把輸入方式分成兩個按鍵：Caps Lock 和 fn（🌐）。
 ```sh
 brew install --cask Seo650/tap/fncaps
 ```
+
+如果 Homebrew 詢問是否信任此 cask，請按 `y`。
 
 透過 Homebrew 安裝會移除 `FnCaps.app` 的 macOS 隔離（quarantine）屬性，因此不會出現「強制打開」提示。
 
