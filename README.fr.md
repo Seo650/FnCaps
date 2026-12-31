@@ -28,13 +28,13 @@ FnCaps répartit vos sources de saisie entre deux touches : fn (🌐) et Caps Lo
 
 ## Trois langues, toujours en un appui
 
-Dans FnCaps, placez deux langues sur fn et une sur Caps Lock. L'ordre ne change pas et, depuis chacune, les deux autres sont accessibles en un seul appui.
+Vous choisissez quelle langue va sur quelle touche : deux sur fn et une sur Caps Lock, ou l'inverse. Dans les deux cas, les deux autres langues sont toujours à un seul appui, et l'ordre reste celui que vous avez défini.
 
-<img src="docs/images/demo.gif" alt="FnCaps avec le coréen et le japonais sur fn et ABC sur Caps Lock, puis l'ukrainien, le russe et ABC, chaque langue étant accessible en un appui" width="100%">
+<img src="docs/images/demo.gif" alt="FnCaps avec le coréen et le japonais sur fn et ABC sur Caps Lock, puis ABC et le coréen sur Caps Lock et le japonais sur fn, chaque langue étant accessible en un appui dans les deux cas" width="100%">
 
 ## Quatre langues, deux appuis maximum
 
-Répartissez-les deux par deux. Attribuez le raccourci de votre choix à une langue fréquente pour y passer directement (⌥C dans l'exemple ci-dessous).
+Réparties deux par deux, toutes les langues sont accessibles en deux appuis au plus. Attribuez le raccourci de votre choix à une langue fréquente pour y passer directement (⌥C dans l'exemple ci-dessous).
 
 <img src="docs/images/demo-four.gif" alt="Quatre langues réparties entre fn (coréen et japonais) et Caps Lock (ABC et chinois pinyin) en deux pressions au maximum, puis le chinois est glissé sur le raccourci ⌥C pour atteindre chaque langue en une pression avec fn, Caps Lock et ⌥C" width="100%">
 

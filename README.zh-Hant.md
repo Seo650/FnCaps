@@ -28,13 +28,13 @@ FnCaps 將輸入方式分到 fn（🌐）與 Caps Lock 兩個按鍵上。
 
 ## 三種語言，始終按一次
 
-在 FnCaps 中，fn 放兩種語言，Caps Lock 放一種。順序固定不變，無論目前在哪種語言，切到另外兩種都只要按一次。
+哪種語言放在哪個按鍵上由您決定：fn 放兩種、Caps Lock 放一種可以，反過來也可以。無論哪種方式，切到另外兩種語言都只要按一次，設定好的順序也不會變。
 
-<img src="docs/images/demo.gif" alt="FnCaps 在 fn 上放韓文與日文、在 Caps Lock 上放 ABC，接著換成烏克蘭文、俄文與 ABC，每種語言都只按一次即可切到" width="100%">
+<img src="docs/images/demo.gif" alt="FnCaps 先在 fn 上放韓文與日文、在 Caps Lock 上放 ABC，再改為 Caps Lock 放 ABC 與韓文、fn 放日文，兩種配置下每種語言都只按一次即可切到" width="100%">
 
 ## 四種語言，最多按兩次
 
-兩個按鍵各放兩種。為常用的語言設定喜歡的快速鍵，就能直接切過去（下方以 ⌥C 為例）。
+兩個按鍵各放兩種，切到任何語言最多按兩次。為常用的語言設定喜歡的快速鍵，就能直接切過去（下方以 ⌥C 為例）。
 
 <img src="docs/images/demo-four.gif" alt="fn 放韓文和日文、Caps Lock 放 ABC 和中文拼音最多按兩次切換，接著將中文拖到指定快速鍵 ⌥C，用 fn、Caps Lock 與 ⌥C 各按一次切到四種語言" width="100%">
 

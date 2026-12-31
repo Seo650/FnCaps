@@ -28,13 +28,13 @@ FnCaps verteilt Ihre Eingabequellen auf zwei Tasten: fn (🌐) und Caps Lock.
 
 ## Drei Sprachen, immer ein Tastendruck
 
-Legen Sie in FnCaps zwei Sprachen auf fn und eine auf Caps Lock. Die Reihenfolge bleibt gleich, und von jeder Sprache erreichen Sie die beiden anderen mit einem einzigen Tastendruck.
+Sie entscheiden, welche Sprache auf welcher Taste liegt: zwei auf fn und eine auf Caps Lock oder umgekehrt. In beiden Fällen erreichen Sie die zwei anderen Sprachen immer mit einem einzigen Tastendruck, und die festgelegte Reihenfolge bleibt gleich.
 
-<img src="docs/images/demo.gif" alt="FnCaps mit Koreanisch und Japanisch auf fn und ABC auf Caps Lock, danach Ukrainisch, Russisch und ABC, wobei jede Sprache mit einem Tastendruck erreichbar ist" width="100%">
+<img src="docs/images/demo.gif" alt="FnCaps mit Koreanisch und Japanisch auf fn und ABC auf Caps Lock, danach ABC und Koreanisch auf Caps Lock und Japanisch auf fn, wobei jede Sprache in beiden Fällen mit einem Tastendruck erreichbar ist" width="100%">
 
 ## Vier Sprachen, höchstens zwei Tastendrücke
 
-Teilen Sie sie zwei zu zwei auf. Weisen Sie einer häufig genutzten Sprache einen beliebigen Kurzbefehl zu, um direkt dorthin zu springen (unten am Beispiel ⌥C).
+Zwei zu zwei aufgeteilt, erreichen Sie jede Sprache mit höchstens zwei Tastendrücken. Weisen Sie einer häufig genutzten Sprache einen beliebigen Kurzbefehl zu, um direkt dorthin zu springen (unten am Beispiel ⌥C).
 
 <img src="docs/images/demo-four.gif" alt="Vier Sprachen auf fn (Koreanisch, Japanisch) und Caps Lock (ABC, Chinesisch Pinyin) in höchstens zwei Tastendrücken, danach wird Chinesisch auf den Kurzbefehl ⌥C gezogen, sodass fn, Caps Lock und ⌥C jede Sprache mit einem Tastendruck erreichen" width="100%">
 

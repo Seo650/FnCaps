@@ -28,13 +28,13 @@ FnCaps reparte sus fuentes de entrada entre dos teclas: fn (🌐) y Caps Lock.
 
 ## Tres idiomas, siempre una pulsación
 
-En FnCaps, coloque dos idiomas en fn y uno en Caps Lock. El orden no cambia y, desde cualquiera de ellos, los otros dos quedan a una sola pulsación.
+Usted decide qué idioma va en cada tecla: dos en fn y uno en Caps Lock, o al revés. En ambos casos, los otros dos idiomas quedan siempre a una sola pulsación, y el orden que elija no cambia.
 
-<img src="docs/images/demo.gif" alt="FnCaps con coreano y japonés en fn y ABC en Caps Lock, y después ucraniano, ruso y ABC, con cada idioma a una sola pulsación" width="100%">
+<img src="docs/images/demo.gif" alt="FnCaps con coreano y japonés en fn y ABC en Caps Lock, y después ABC y coreano en Caps Lock y japonés en fn, con cada idioma a una sola pulsación en ambos casos" width="100%">
 
 ## Cuatro idiomas, como máximo dos pulsaciones
 
-Repártalos de dos en dos. Asigne el atajo que prefiera a un idioma habitual para pasar directamente a él (⌥C en el ejemplo de abajo).
+Repartidos de dos en dos, cualquier idioma queda como máximo a dos pulsaciones. Asigne el atajo que prefiera a un idioma habitual para pasar directamente a él (⌥C en el ejemplo de abajo).
 
 <img src="docs/images/demo-four.gif" alt="Cuatro idiomas repartidos entre fn (coreano y japonés) y Caps Lock (ABC y chino pinyin) en hasta dos pulsaciones, y luego se arrastra chino al atajo ⌥C para ir a cada uno en una pulsación con fn, Caps Lock y ⌥C" width="100%">
 

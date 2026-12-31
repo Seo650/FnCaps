@@ -28,13 +28,13 @@ FnCaps는 입력 소스를 fn(🌐)과 Caps Lock 두 키에 나눠 담습니다.
 
 ## 3개국어는 언제나 한 번
 
-FnCaps에서는 fn에 두 언어, Caps Lock에 한 언어를 둡니다. 순서는 바뀌지 않고, 어느 언어에서든 다른 두 언어로 한 번에 갑니다.
+어느 언어를 어느 키에 둘지는 직접 정합니다. fn에 두 개, Caps Lock에 한 개를 두어도 되고, 반대로 두어도 됩니다. 어느 쪽이든 다른 두 언어로 한 번에 가고, 정한 순서는 바뀌지 않습니다.
 
-<img src="docs/images/demo.gif" alt="FnCaps가 fn에 한국어·일본어, Caps Lock에 ABC를 두고, 이어서 우크라이나어·러시아어·ABC로 바꿔 모든 언어에 한 번에 가는 모습" width="100%">
+<img src="docs/images/demo.gif" alt="FnCaps가 fn에 한국어·일본어, Caps Lock에 ABC를 둔 배치와, Caps Lock에 ABC·한국어, fn에 일본어를 둔 배치에서 모두 한 번에 모든 언어로 가는 모습" width="100%">
 
 ## 4개국어는 최대 두 번
 
-두 키에 둘씩 나눕니다. 자주 쓰는 언어에 원하는 단축키를 지정하면 그 언어로 바로 갑니다(아래는 ⌥C로 정한 예).
+두 키에 둘씩 나눠 두면 어느 언어든 최대 두 번에 갑니다. 자주 쓰는 언어에 원하는 단축키를 지정하면 그 언어로 바로 갑니다(아래는 ⌥C로 정한 예).
 
 <img src="docs/images/demo-four.gif" alt="fn에 한국어·일본어, Caps Lock에 ABC·중국어 병음을 두어 최대 두 번에 전환한 뒤, 중국어를 지정 단축키 ⌥C에 놓아 fn·Caps Lock·⌥C로 네 언어에 각각 한 번에 가는 모습" width="100%">
 

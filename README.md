@@ -28,13 +28,13 @@ FnCaps splits your input sources between two keys, fn (🌐) and Caps Lock.
 
 ## Three languages, always one press
 
-In FnCaps, put two languages on fn and one on Caps Lock. The order stays put, and from any of them the other two are a single press away.
+You decide which language goes on which key: two on fn and one on Caps Lock, or the other way round. Either way, the other two languages are always a single press away, and the order stays as you set it.
 
-<img src="docs/images/demo.gif" alt="FnCaps with Korean and Japanese on fn and ABC on Caps Lock, then Ukrainian, Russian, and ABC, reaching every language in one press" width="100%">
+<img src="docs/images/demo.gif" alt="FnCaps with Korean and Japanese on fn and ABC on Caps Lock, then ABC and Korean on Caps Lock and Japanese on fn, reaching every language in one press both ways" width="100%">
 
 ## Four languages, two presses at most
 
-Split them two and two. Give the one you use often any shortcut you like and go straight to it (⌥C in this example).
+Split them two and two, and any language is at most two presses away. Give the one you use often any shortcut you like and go straight to it (⌥C in this example).
 
 <img src="docs/images/demo-four.gif" alt="Four languages split across fn for Korean and Japanese and Caps Lock for ABC and Chinese Pinyin in up to two presses, then dragging Chinese to Option-C so fn, Caps Lock, and Option-C each reach their language in one press" width="100%">
 
