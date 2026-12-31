@@ -18,11 +18,19 @@ FnCaps splits your input sources between two keys, fn (🌐) and Caps Lock.
 
 <img src="docs/images/readme/hero.png" alt="MacBook keyboard with ABC on Caps Lock and Korean and Japanese on fn" width="100%">
 
+## Why the macOS default is awkward
+
+- English is already on Caps Lock, yet it comes up on fn as well.
+- fn follows recent use, so the same press from the same language can take you somewhere different each time.
+- Go one language too far and you have to go all the way round.
+
+<img src="docs/images/demo-macos.gif" alt="Default macOS on four languages: ABC sits on both Caps Lock and fn, one fn press from Korean goes to Japanese and later to Chinese, and passing Korean once takes three more presses to get back" width="100%">
+
 ## Three languages, always one press
 
-macOS steps through every input source with one key. In FnCaps, put two languages on fn and one on Caps Lock. From any of them, the other two are a single press away.
+In FnCaps, put two languages on fn and one on Caps Lock. The order stays put, and from any of them the other two are a single press away.
 
-<img src="docs/images/demo.gif" alt="Default macOS steps through Korean, ABC, and Japanese on fn alone, while FnCaps puts Korean and Japanese on fn and ABC on Caps Lock to reach each in one press, then shows the same with Ukrainian, Russian, and ABC" width="100%">
+<img src="docs/images/demo.gif" alt="FnCaps with Korean and Japanese on fn and ABC on Caps Lock, then Ukrainian, Russian, and ABC, reaching every language in one press" width="100%">
 
 ## Four languages, two presses at most
 

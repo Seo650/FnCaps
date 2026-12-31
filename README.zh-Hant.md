@@ -18,11 +18,19 @@ FnCaps 將輸入方式分到 fn（🌐）與 Caps Lock 兩個按鍵上。
 
 <img src="docs/images/readme/hero.png" alt="MacBook 鍵盤示意圖，Caps Lock 放 ABC，fn 放韓文與日文" width="100%">
 
+## macOS 預設方式為何不便
+
+- Caps Lock 已能切到的英文，在 fn 上又出現一次。
+- fn 依最近使用的順序切換，從同一種語言按下，每次切到的語言卻不一樣。
+- 一旦多按一次，就得再繞一整圈。
+
+<img src="docs/images/demo-macos.gif" alt="在 macOS 預設方式下使用四種語言：ABC 同時在 Caps Lock 與 fn 上；從韓文按一次 fn，先是切到日文，之後卻切到中文；錯過韓文一次，還要再按三次才能回來" width="100%">
+
 ## 三種語言，始終按一次
 
-macOS 只用一個按鍵依序切換所有輸入方式。在 FnCaps 中，fn 放兩種語言，Caps Lock 放一種。無論目前在哪種語言，切到另外兩種都只要按一次。
+在 FnCaps 中，fn 放兩種語言，Caps Lock 放一種。順序固定不變，無論目前在哪種語言，切到另外兩種都只要按一次。
 
-<img src="docs/images/demo.gif" alt="macOS 預設按兩次 fn 依序切換韓文、ABC 與日文，而 FnCaps 用 fn 和 Caps Lock 一次切到任一種，並展示烏克蘭語、俄語與 ABC 的相同效果" width="100%">
+<img src="docs/images/demo.gif" alt="FnCaps 在 fn 上放韓文與日文、在 Caps Lock 上放 ABC，接著換成烏克蘭文、俄文與 ABC，每種語言都只按一次即可切到" width="100%">
 
 ## 四種語言，最多按兩次
 

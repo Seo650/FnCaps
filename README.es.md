@@ -18,11 +18,19 @@ FnCaps reparte sus fuentes de entrada entre dos teclas: fn (🌐) y Caps Lock.
 
 <img src="docs/images/readme/hero.png" alt="Teclado de MacBook con ABC en Caps Lock y coreano y japonés en fn" width="100%">
 
+## Por qué resulta incómodo macOS por defecto
+
+- El inglés ya está en Caps Lock, pero también aparece en fn.
+- fn sigue el orden de uso reciente, así que la misma pulsación desde el mismo idioma puede llevar cada vez a un sitio distinto.
+- Si se pasa de largo una vez, tiene que dar toda la vuelta.
+
+<img src="docs/images/demo-macos.gif" alt="macOS por defecto con cuatro idiomas: ABC está tanto en Caps Lock como en fn, una pulsación de fn desde el coreano lleva al japonés y más tarde al chino, y pasarse del coreano exige tres pulsaciones más para volver" width="100%">
+
 ## Tres idiomas, siempre una pulsación
 
-macOS recorre todas las fuentes de entrada con una sola tecla. En FnCaps, coloque dos idiomas en fn y uno en Caps Lock. Desde cualquiera de ellos, los otros dos quedan a una sola pulsación.
+En FnCaps, coloque dos idiomas en fn y uno en Caps Lock. El orden no cambia y, desde cualquiera de ellos, los otros dos quedan a una sola pulsación.
 
-<img src="docs/images/demo.gif" alt="macOS recorre coreano, ABC y japonés con dos pulsaciones de fn, mientras FnCaps pone coreano y japonés en fn y ABC en Caps Lock para llegar a cada uno en una pulsación, y repite lo mismo con ucraniano, ruso y ABC" width="100%">
+<img src="docs/images/demo.gif" alt="FnCaps con coreano y japonés en fn y ABC en Caps Lock, y después ucraniano, ruso y ABC, con cada idioma a una sola pulsación" width="100%">
 
 ## Cuatro idiomas, como máximo dos pulsaciones
 

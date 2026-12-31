@@ -18,11 +18,19 @@ FnCaps verteilt Ihre Eingabequellen auf zwei Tasten: fn (🌐) und Caps Lock.
 
 <img src="docs/images/readme/hero.png" alt="MacBook-Tastatur mit ABC auf Caps Lock sowie Koreanisch und Japanisch auf fn" width="100%">
 
+## Was am macOS-Standard stört
+
+- Englisch liegt schon auf Caps Lock, kommt aber auch auf fn vor.
+- fn folgt der zuletzt genutzten Reihenfolge, deshalb führt derselbe Tastendruck aus derselben Sprache jedes Mal woanders hin.
+- Einmal zu weit, und Sie müssen die ganze Runde drehen.
+
+<img src="docs/images/demo-macos.gif" alt="macOS-Standard mit vier Sprachen: ABC liegt auf Caps Lock und auf fn, ein Druck auf fn führt von Koreanisch zu Japanisch und später zu Chinesisch, und wer Koreanisch einmal verpasst, braucht drei weitere Tastendrücke zurück" width="100%">
+
 ## Drei Sprachen, immer ein Tastendruck
 
-macOS durchläuft alle Eingabequellen mit einer einzigen Taste. Legen Sie in FnCaps zwei Sprachen auf fn und eine auf Caps Lock. Von jeder Sprache erreichen Sie die beiden anderen mit einem einzigen Tastendruck.
+Legen Sie in FnCaps zwei Sprachen auf fn und eine auf Caps Lock. Die Reihenfolge bleibt gleich, und von jeder Sprache erreichen Sie die beiden anderen mit einem einzigen Tastendruck.
 
-<img src="docs/images/demo.gif" alt="Standard-macOS wechselt über fn in zwei Schritten durch Koreanisch, ABC und Japanisch, während FnCaps Koreanisch und Japanisch auf fn und ABC auf Caps Lock legt und jede Sprache sowie Ukrainisch, Russisch und ABC mit einem Tastendruck erreicht" width="100%">
+<img src="docs/images/demo.gif" alt="FnCaps mit Koreanisch und Japanisch auf fn und ABC auf Caps Lock, danach Ukrainisch, Russisch und ABC, wobei jede Sprache mit einem Tastendruck erreichbar ist" width="100%">
 
 ## Vier Sprachen, höchstens zwei Tastendrücke
 

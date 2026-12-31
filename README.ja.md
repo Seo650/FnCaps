@@ -18,11 +18,19 @@ FnCapsは入力ソースをfn(🌐)とCaps Lockの2つのキーに分けます�
 
 <img src="docs/images/readme/hero.png" alt="MacBookのキーボードでCaps LockにABC、fnに韓国語と日本語を割り当てた図" width="100%">
 
+## macOS標準が不便な理由
+
+- Caps Lockで行ける英語が、fnにも入っています。
+- fnは最近使った順に切り替わるため、同じ言語から押しても行き先が毎回変わります。
+- 1つ行き過ぎると、もう一周しなければなりません。
+
+<img src="docs/images/demo-macos.gif" alt="macOS標準で4言語を使う様子。ABCがCaps Lockとfnの両方にあり、韓国語からfnを1回押すと日本語へ、しばらく後には中国語へ移り、韓国語を1つ行き過ぎると戻るのにさらに3回かかる" width="100%">
+
 ## 3言語はいつでも1回
 
-macOSは1つのキーですべての入力ソースを順番に切り替えます。FnCapsでは、fnに2つの言語、Caps Lockに1つの言語を置きます。どの言語からでも、ほかの2つへ1回で切り替わります。
+FnCapsでは、fnに2つの言語、Caps Lockに1つの言語を置きます。順番は変わらず、どの言語からでも、ほかの2つへ1回で切り替わります。
 
-<img src="docs/images/demo.gif" alt="macOS標準ではfnを2回押して韓国語・ABC・日本語を巡るところを、FnCapsではfnとCaps Lockに分けて1回で切り替え、ウクライナ語・ロシア語・ABCでも同様に示すデモ" width="100%">
+<img src="docs/images/demo.gif" alt="FnCapsでfnに韓国語・日本語、Caps LockにABCを置き、続いてウクライナ語・ロシア語・ABCでも、どの言語へも1回で切り替わるデモ" width="100%">
 
 ## 4言語は最大2回
 

@@ -18,11 +18,19 @@ FnCaps는 입력 소스를 fn(🌐)과 Caps Lock 두 키에 나눠 담습니다.
 
 <img src="docs/images/readme/hero.png" alt="맥북 자판의 Caps Lock에 ABC, fn에 한국어와 일본어를 나눠 둔 그림" width="100%">
 
+## 기본 macOS가 불편한 이유
+
+- Caps Lock으로 갈 수 있는 영어가 fn에도 들어 있습니다.
+- fn은 최근에 쓴 순서를 따르므로, 같은 자리에서 눌러도 가는 언어가 매번 달라집니다.
+- 한 번 지나치면 한 바퀴를 다 돌아야 합니다.
+
+<img src="docs/images/demo-macos.gif" alt="기본 macOS에서 네 언어를 쓰는 모습. ABC가 Caps Lock과 fn에 모두 있고, 한국어에서 fn을 한 번 누르면 일본어로 갔다가 나중에는 중국어로 가며, 한국어를 한 번 지나치면 세 번을 더 눌러야 돌아온다" width="100%">
+
 ## 3개국어는 언제나 한 번
 
-macOS는 키 하나로 모든 입력 소스를 차례로 넘깁니다. FnCaps에서는 fn에 두 언어, Caps Lock에 한 언어를 둡니다. 어느 언어에서든 다른 두 언어로 한 번에 갑니다.
+FnCaps에서는 fn에 두 언어, Caps Lock에 한 언어를 둡니다. 순서는 바뀌지 않고, 어느 언어에서든 다른 두 언어로 한 번에 갑니다.
 
-<img src="docs/images/demo.gif" alt="기본 macOS는 fn 두 번으로 일본어에 가지만 FnCaps는 fn과 Caps Lock으로 한·일·ABC와 우·러·ABC를 모두 한 번에 전환하는 모습" width="100%">
+<img src="docs/images/demo.gif" alt="FnCaps가 fn에 한국어·일본어, Caps Lock에 ABC를 두고, 이어서 우크라이나어·러시아어·ABC로 바꿔 모든 언어에 한 번에 가는 모습" width="100%">
 
 ## 4개국어는 최대 두 번
 

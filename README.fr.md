@@ -18,11 +18,19 @@ FnCaps répartit vos sources de saisie entre deux touches : fn (🌐) et Caps Lo
 
 <img src="docs/images/readme/hero.png" alt="Clavier de MacBook avec ABC sur Caps Lock et le coréen et le japonais sur fn" width="100%">
 
+## Pourquoi le réglage par défaut de macOS est gênant
+
+- L'anglais est déjà sur Caps Lock, mais il revient aussi sur fn.
+- fn suit l'ordre d'utilisation récente : le même appui depuis la même langue ne mène pas toujours au même endroit.
+- Une langue de trop, et il faut refaire tout le tour.
+
+<img src="docs/images/demo-macos.gif" alt="macOS par défaut avec quatre langues : ABC est à la fois sur Caps Lock et sur fn, un appui sur fn depuis le coréen mène au japonais puis, plus tard, au chinois, et dépasser le coréen demande trois appuis de plus pour y revenir" width="100%">
+
 ## Trois langues, toujours en un appui
 
-macOS parcourt toutes les sources de saisie avec une seule touche. Dans FnCaps, placez deux langues sur fn et une sur Caps Lock. Depuis chacune, les deux autres sont accessibles en un seul appui.
+Dans FnCaps, placez deux langues sur fn et une sur Caps Lock. L'ordre ne change pas et, depuis chacune, les deux autres sont accessibles en un seul appui.
 
-<img src="docs/images/demo.gif" alt="macOS parcourt le coréen, ABC et le japonais en deux pressions sur fn, tandis que FnCaps place le coréen et le japonais sur fn et ABC sur Caps Lock pour atteindre chacun en une pression, puis montre la même chose avec l'ukrainien, le russe et ABC" width="100%">
+<img src="docs/images/demo.gif" alt="FnCaps avec le coréen et le japonais sur fn et ABC sur Caps Lock, puis l'ukrainien, le russe et ABC, chaque langue étant accessible en un appui" width="100%">
 
 ## Quatre langues, deux appuis maximum
 
