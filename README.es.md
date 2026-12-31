@@ -14,13 +14,13 @@ Una app de barra de menús para quien escribe con tres o más fuentes de entrada
 
 </div>
 
-<img src="docs/images/readme/hero.png" alt="Teclado de MacBook con ABC en Caps Lock y coreano y japonés en fn" width="100%">
+FnCaps reparte sus fuentes de entrada entre dos teclas: fn (🌐) y Caps Lock.
 
-macOS recorre todas las fuentes de entrada con una sola tecla. FnCaps reparte esa lista larga entre dos teclas: fn (🌐) y Caps Lock.
+<img src="docs/images/readme/hero.png" alt="Teclado de MacBook con ABC en Caps Lock y coreano y japonés en fn" width="100%">
 
 ## Tres idiomas, siempre una pulsación
 
-Coloque dos idiomas en fn y uno en Caps Lock. Desde cualquiera de ellos, los otros dos quedan a una sola pulsación.
+macOS recorre todas las fuentes de entrada con una sola tecla. En FnCaps, coloque dos idiomas en fn y uno en Caps Lock. Desde cualquiera de ellos, los otros dos quedan a una sola pulsación.
 
 <img src="docs/images/demo.gif" alt="macOS recorre coreano, ABC y japonés con dos pulsaciones de fn, mientras FnCaps pone coreano y japonés en fn y ABC en Caps Lock para llegar a cada uno en una pulsación, y repite lo mismo con ucraniano, ruso y ABC" width="100%">
 

@@ -14,13 +14,13 @@ Eine Menüleisten-App für alle, die drei oder mehr Eingabequellen nutzen. Koste
 
 </div>
 
-<img src="docs/images/readme/hero.png" alt="MacBook-Tastatur mit ABC auf Caps Lock sowie Koreanisch und Japanisch auf fn" width="100%">
+FnCaps verteilt Ihre Eingabequellen auf zwei Tasten: fn (🌐) und Caps Lock.
 
-macOS durchläuft alle Eingabequellen mit einer einzigen Taste. FnCaps verteilt diese lange Liste auf zwei Tasten: fn (🌐) und Caps Lock.
+<img src="docs/images/readme/hero.png" alt="MacBook-Tastatur mit ABC auf Caps Lock sowie Koreanisch und Japanisch auf fn" width="100%">
 
 ## Drei Sprachen, immer ein Tastendruck
 
-Legen Sie zwei Sprachen auf fn und eine auf Caps Lock. Von jeder Sprache erreichen Sie die beiden anderen mit einem einzigen Tastendruck.
+macOS durchläuft alle Eingabequellen mit einer einzigen Taste. Legen Sie in FnCaps zwei Sprachen auf fn und eine auf Caps Lock. Von jeder Sprache erreichen Sie die beiden anderen mit einem einzigen Tastendruck.
 
 <img src="docs/images/demo.gif" alt="Standard-macOS wechselt über fn in zwei Schritten durch Koreanisch, ABC und Japanisch, während FnCaps Koreanisch und Japanisch auf fn und ABC auf Caps Lock legt und jede Sprache sowie Ukrainisch, Russisch und ABC mit einem Tastendruck erreicht" width="100%">
 

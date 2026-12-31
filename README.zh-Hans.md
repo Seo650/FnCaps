@@ -14,13 +14,13 @@
 
 </div>
 
-<img src="docs/images/readme/hero.png" alt="MacBook 键盘示意图，Caps Lock 上放 ABC，fn 上放韩文和日文" width="100%">
+FnCaps 把输入法分到 fn（🌐）和 Caps Lock 两个按键上。
 
-macOS 用一个按键依次轮换所有输入法。FnCaps 把这个长列表分到 fn（🌐）和 Caps Lock 两个按键上。
+<img src="docs/images/readme/hero.png" alt="MacBook 键盘示意图，Caps Lock 上放 ABC，fn 上放韩文和日文" width="100%">
 
 ## 三种语言，始终按一次
 
-fn 放两种语言，Caps Lock 放一种。无论当前在哪种语言，切到另外两种都只需按一次。
+macOS 用一个按键依次轮换所有输入法。在 FnCaps 中，fn 放两种语言，Caps Lock 放一种。无论当前在哪种语言，切到另外两种都只需按一次。
 
 <img src="docs/images/demo.gif" alt="macOS 默认按两次 fn 依次切换韩文、ABC 和日文，而 FnCaps 用 fn 和 Caps Lock 一次切到任意一种，并演示乌克兰语、俄语和 ABC 的同样效果" width="100%">
 

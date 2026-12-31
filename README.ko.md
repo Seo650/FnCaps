@@ -14,13 +14,13 @@
 
 </div>
 
-<img src="docs/images/readme/hero.png" alt="맥북 자판의 Caps Lock에 ABC, fn에 한국어와 일본어를 나눠 둔 그림" width="100%">
+FnCaps는 입력 소스를 fn(🌐)과 Caps Lock 두 키에 나눠 담습니다.
 
-macOS는 키 하나로 모든 입력 소스를 차례로 넘깁니다. FnCaps는 이 긴 목록을 fn(🌐)과 Caps Lock 두 키에 나눠 담습니다.
+<img src="docs/images/readme/hero.png" alt="맥북 자판의 Caps Lock에 ABC, fn에 한국어와 일본어를 나눠 둔 그림" width="100%">
 
 ## 3개국어는 언제나 한 번
 
-fn에 두 언어, Caps Lock에 한 언어를 둡니다. 어느 언어에서든 다른 두 언어로 한 번에 갑니다.
+macOS는 키 하나로 모든 입력 소스를 차례로 넘깁니다. FnCaps에서는 fn에 두 언어, Caps Lock에 한 언어를 둡니다. 어느 언어에서든 다른 두 언어로 한 번에 갑니다.
 
 <img src="docs/images/demo.gif" alt="기본 macOS는 fn 두 번으로 일본어에 가지만 FnCaps는 fn과 Caps Lock으로 한·일·ABC와 우·러·ABC를 모두 한 번에 전환하는 모습" width="100%">
 

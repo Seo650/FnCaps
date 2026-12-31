@@ -14,13 +14,13 @@ Une application de barre des menus pour ceux qui écrivent avec trois sources de
 
 </div>
 
-<img src="docs/images/readme/hero.png" alt="Clavier de MacBook avec ABC sur Caps Lock et le coréen et le japonais sur fn" width="100%">
+FnCaps répartit vos sources de saisie entre deux touches : fn (🌐) et Caps Lock.
 
-macOS parcourt toutes les sources de saisie avec une seule touche. FnCaps répartit cette longue liste entre deux touches : fn (🌐) et Caps Lock.
+<img src="docs/images/readme/hero.png" alt="Clavier de MacBook avec ABC sur Caps Lock et le coréen et le japonais sur fn" width="100%">
 
 ## Trois langues, toujours en un appui
 
-Placez deux langues sur fn et une sur Caps Lock. Depuis chacune, les deux autres sont accessibles en un seul appui.
+macOS parcourt toutes les sources de saisie avec une seule touche. Dans FnCaps, placez deux langues sur fn et une sur Caps Lock. Depuis chacune, les deux autres sont accessibles en un seul appui.
 
 <img src="docs/images/demo.gif" alt="macOS parcourt le coréen, ABC et le japonais en deux pressions sur fn, tandis que FnCaps place le coréen et le japonais sur fn et ABC sur Caps Lock pour atteindre chacun en une pression, puis montre la même chose avec l'ukrainien, le russe et ABC" width="100%">
 

@@ -14,13 +14,13 @@ English | [한국어](README.ko.md) | [日本語](README.ja.md) | [简体中文]
 
 </div>
 
-<img src="docs/images/readme/hero.png" alt="MacBook keyboard with ABC on Caps Lock and Korean and Japanese on fn" width="100%">
+FnCaps splits your input sources between two keys, fn (🌐) and Caps Lock.
 
-macOS steps through every input source with one key. FnCaps splits that long list between two keys, fn (🌐) and Caps Lock.
+<img src="docs/images/readme/hero.png" alt="MacBook keyboard with ABC on Caps Lock and Korean and Japanese on fn" width="100%">
 
 ## Three languages, always one press
 
-Put two languages on fn and one on Caps Lock. From any of them, the other two are a single press away.
+macOS steps through every input source with one key. In FnCaps, put two languages on fn and one on Caps Lock. From any of them, the other two are a single press away.
 
 <img src="docs/images/demo.gif" alt="Default macOS steps through Korean, ABC, and Japanese on fn alone, while FnCaps puts Korean and Japanese on fn and ABC on Caps Lock to reach each in one press, then shows the same with Ukrainian, Russian, and ABC" width="100%">
 

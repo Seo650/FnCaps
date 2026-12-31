@@ -14,13 +14,13 @@
 
 </div>
 
-<img src="docs/images/readme/hero.png" alt="MacBookのキーボードでCaps LockにABC、fnに韓国語と日本語を割り当てた図" width="100%">
+FnCapsは入力ソースをfn(🌐)とCaps Lockの2つのキーに分けます。
 
-macOSは1つのキーですべての入力ソースを順番に切り替えます。FnCapsはこの長いリストをfn(🌐)とCaps Lockの2つのキーに分けます。
+<img src="docs/images/readme/hero.png" alt="MacBookのキーボードでCaps LockにABC、fnに韓国語と日本語を割り当てた図" width="100%">
 
 ## 3言語はいつでも1回
 
-fnに2つの言語、Caps Lockに1つの言語を置きます。どの言語からでも、ほかの2つへ1回で切り替わります。
+macOSは1つのキーですべての入力ソースを順番に切り替えます。FnCapsでは、fnに2つの言語、Caps Lockに1つの言語を置きます。どの言語からでも、ほかの2つへ1回で切り替わります。
 
 <img src="docs/images/demo.gif" alt="macOS標準ではfnを2回押して韓国語・ABC・日本語を巡るところを、FnCapsではfnとCaps Lockに分けて1回で切り替え、ウクライナ語・ロシア語・ABCでも同様に示すデモ" width="100%">
 
