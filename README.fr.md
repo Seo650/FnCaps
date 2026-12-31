@@ -1,51 +1,65 @@
+<div align="center">
+
+<img src="docs/images/readme/icon.png" alt="FnCaps" width="128">
+
 # FnCaps
+
+**Changez de langue sur Mac avec deux touches, fn et Caps Lock**
+
+Une application de barre des menus pour ceux qui écrivent avec trois sources de saisie ou plus. Gratuite et open source, macOS 14 ou ultérieur.
+
+<a href="https://github.com/Seo650/FnCaps/releases/latest"><img src="docs/images/readme/btn-download.png" alt="Télécharger pour Mac" height="48"></a>&nbsp;&nbsp;<a href="#homebrew"><img src="docs/images/readme/btn-brew.png" alt="Homebrew" height="48"></a>
 
 [English](README.md) | [한국어](README.ko.md) | [日本語](README.ja.md) | [简体中文](README.zh-Hans.md) | [繁體中文](README.zh-Hant.md) | [Українська](README.uk.md) | [Русский](README.ru.md) | Français | [Español](README.es.md) | [Deutsch](README.de.md)
 
-FnCaps est une application de barre des menus pour macOS destinée à ceux qui utilisent trois sources de saisie ou plus et trouvent le passage de l'une à l'autre lent.
+</div>
 
-<img src="docs/images/demo.gif" alt="macOS parcourt le coréen, ABC et le japonais en deux pressions sur fn, tandis que FnCaps place le coréen et le japonais sur fn et ABC sur Caps Lock pour atteindre chacun en une pression, puis montre la même chose avec l'ukrainien, le russe et ABC" width="760">
+<img src="docs/images/readme/hero.png" alt="Clavier de MacBook avec ABC sur Caps Lock et le coréen et le japonais sur fn" width="100%">
 
-Cela fonctionne aussi avec quatre langues : à raison de deux par touche, il faut au plus deux pressions, et si vous attribuez un raccourci à une langue, vous y accédez directement.
+macOS parcourt toutes les sources de saisie avec une seule touche. FnCaps répartit cette longue liste entre deux touches : fn (🌐) et Caps Lock.
 
-<img src="docs/images/demo-four.gif" alt="Quatre langues réparties entre fn (coréen et japonais) et Caps Lock (ABC et chinois pinyin) en deux pressions au maximum, puis le chinois est glissé sur le raccourci ⌥C pour atteindre chaque langue en une pression avec fn, Caps Lock et ⌥C" width="760">
+## Trois langues, toujours en un appui
 
-Vous pouvez placer jusqu'à 6 sources de saisie sur fn, 6 sur Caps Lock et 6 sur des raccourcis attribués, soit jusqu'à 18 au total.
+Placez deux langues sur fn et une sur Caps Lock. Depuis chacune, les deux autres sont accessibles en un seul appui.
 
-```sh
-brew install --cask Seo650/tap/fncaps
-```
+<img src="docs/images/demo.gif" alt="macOS parcourt le coréen, ABC et le japonais en deux pressions sur fn, tandis que FnCaps place le coréen et le japonais sur fn et ABC sur Caps Lock pour atteindre chacun en une pression, puis montre la même chose avec l'ukrainien, le russe et ABC" width="100%">
 
-Ou téléchargez `FnCaps-x.y.z.dmg` depuis [GitHub Releases](https://github.com/Seo650/FnCaps/releases/latest) (voir [Installation](#installation) et [Premier lancement](#premier-lancement) ci-dessous).
+## Quatre langues, deux appuis maximum
 
-macOS offre une seule touche qui parcourt toutes les sources de saisie l'une après l'autre. Avec trois sources ou plus, il faut appuyer encore et encore jusqu'à ce que la langue voulue apparaisse, et si vous la dépassez d'un cran, il faut refaire tout le tour.
+Répartissez-les deux par deux. Attribuez le raccourci de votre choix à une langue fréquente pour y passer directement (⌥C dans l'exemple ci-dessous).
 
-FnCaps répartit vos sources de saisie entre deux touches : fn (🌐) et Caps Lock.
+<img src="docs/images/demo-four.gif" alt="Quatre langues réparties entre fn (coréen et japonais) et Caps Lock (ABC et chinois pinyin) en deux pressions au maximum, puis le chinois est glissé sur le raccourci ⌥C pour atteindre chaque langue en une pression avec fn, Caps Lock et ⌥C" width="100%">
 
-- Chaque touche a sa propre liste et ne change qu'à l'intérieur de celle-ci.
-- Vous décidez quelle langue va sur quelle touche. Par exemple, le coréen et le japonais sur fn et l'anglais sur Caps Lock.
-- Une longue liste devient deux listes courtes. Avec les dispositions que FnCaps recommande, toute langue est à une pression si vous en utilisez trois, et à deux au maximum si vous en utilisez quatre, et votre frappe n'est pas interrompue.
-- Avec plus de langues, vous pouvez attribuer son propre raccourci à une source de saisie et y accéder directement.
-- Caps Lock change sans délai. Maintenez-la pour activer ou désactiver Caps Lock comme d'habitude.
+## Jusqu'à 18 sources de saisie
+
+Placez jusqu'à 6 sources de saisie sur fn, 6 sur Caps Lock et 6 dans les raccourcis attribués. Un raccourci associe une ou plusieurs touches parmi ⌃ ⌥ ⇧ ⌘ à une autre touche.
+
+<img src="docs/images/readme/slots.png" alt="Six sources de saisie sur Caps Lock, fn et les raccourcis attribués avec ⌃ ⌥ ⇧ ⌘" width="100%">
+
+## Glissez pour organiser
+
+Glissez chaque langue vers la touche et l'ordre voulus dans les réglages. FnCaps propose aussi des dispositions recommandées.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/settings-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="docs/images/settings-light.png">
-  <img alt="Réglages « Touches et langues » de FnCaps" src="docs/images/settings-light.png" width="760">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/settings-dark.png">
+  <img src="docs/images/readme/settings-light.png" alt="Réglages « Touches et langues » de FnCaps" width="100%">
 </picture>
 
-> **Premier lancement :** l'installation avec Homebrew n'affiche pas « Ouvrir quand même ». Si vous téléchargez le DMG directement, macOS demande « Ouvrir quand même » au premier lancement car FnCaps n'est pas notariée par Apple. Ouvrez Réglages Système > Confidentialité et sécurité, puis cliquez sur Ouvrir quand même. Les étapes sont dans [Ouvrir quand même](#open-anyway).
+## Vos touches gardent leur rôle
 
-> FnCaps est en développement précoce jusqu'à la version 1.0.
-
-## Configuration requise
-
-- macOS 14 Sonoma ou version ultérieure, Apple silicon ou Intel. Testée sous macOS 27. FnCaps devrait aussi fonctionner sous macOS 14 à 26, mais ces versions ne sont pas testées. Si quelque chose ne fonctionne pas, ouvrez une [issue](https://github.com/Seo650/FnCaps/issues) ou utilisez « Signaler un bug » dans FnCaps.
-- L'autorisation Accessibilité. FnCaps en a besoin pour détecter les pressions sur fn et Caps Lock. Sous macOS 27.3 ou ultérieur, ouvrez Réglages Système > Confidentialité et sécurité > Ignorer les protections du système et des apps, cliquez sur +, ajoutez FnCaps et choisissez « Ignorer les protections système ».
+<table>
+  <tr>
+    <td width="33%" align="center" valign="top"><img src="docs/images/readme/tile-hold.png" alt="Touche Caps Lock avec son voyant vert allumé" width="100%"><br><b>Maintenir pour Caps Lock</b><br>Maintenez la touche pour activer ou désactiver Caps Lock.</td>
+    <td width="33%" align="center" valign="top"><img src="docs/images/readme/tile-fkeys.png" alt="Touche fn et touche F5" width="100%"><br><b>Les raccourcis fn fonctionnent toujours</b><br>fn+F1 à F12 réagissent comme d'habitude.</td>
+    <td width="33%" align="center" valign="top"><img src="docs/images/readme/tile-private.png" alt="Touche ornée d'un cadenas" width="100%"><br><b>Votre frappe n'est pas enregistrée</b><br>Tout le code source est public.</td>
+  </tr>
+</table>
 
 ## Installation
 
-### Homebrew (recommandé)
+<a id="homebrew"></a>
+
+### Homebrew
 
 ```sh
 brew install --cask Seo650/tap/fncaps
@@ -61,11 +75,27 @@ L'installation avec Homebrew supprime l'attribut de quarantaine (quarantine) mac
 2. Ouvrez-le.
 3. Glissez `FnCaps.app` dans le dossier `Applications`.
 
+> **Premier lancement :** l'installation avec Homebrew n'affiche pas « Ouvrir quand même ». Si vous téléchargez le DMG directement, macOS demande « Ouvrir quand même » au premier lancement car FnCaps n'est pas notariée par Apple. Ouvrez Réglages Système > Confidentialité et sécurité, puis cliquez sur Ouvrir quand même. Les étapes sont dans [Ouvrir quand même](#open-anyway).
+
+> FnCaps est en développement précoce jusqu'à la version 1.0.
+
 ## Premier lancement
+
+Au premier lancement, FnCaps vous guide dans l'autorisation Accessibilité et la disposition des touches. FnCaps a besoin de cette autorisation pour détecter les pressions sur fn et Caps Lock. Vous pouvez tout modifier plus tard dans les réglages de FnCaps.
+
+Sous macOS 27.3 ou ultérieur, FnCaps n'apparaît pas d'elle-même dans la liste. Ouvrez Réglages Système > Confidentialité et sécurité > Ignorer les protections du système et des apps, cliquez sur +, choisissez FnCaps dans « Demande récente », puis choisissez à gauche « Ignorer les protections système » (et non « Choisir des apps »). Dans la feuille développée, cliquez sur « OK » sur chaque ligne, puis sur « Permettre d’ignorer les protections du système et des apps » (mot de passe ou Touch ID). Sous macOS 14 à 27.2, activez FnCaps dans la liste Accessibilité.
+
+## Configuration requise
+
+- macOS 14 Sonoma ou version ultérieure, Apple silicon ou Intel. Testée sous macOS 27. FnCaps devrait aussi fonctionner sous macOS 14 à 26, mais ces versions ne sont pas testées. Si quelque chose ne fonctionne pas, ouvrez une [issue](https://github.com/Seo650/FnCaps/issues) ou utilisez « Signaler un bug » dans FnCaps.
+- L'autorisation Accessibilité. FnCaps en a besoin pour détecter les pressions sur fn et Caps Lock. Sous macOS 27.3 ou ultérieur, ouvrez Réglages Système > Confidentialité et sécurité > Ignorer les protections du système et des apps, cliquez sur +, ajoutez FnCaps et choisissez « Ignorer les protections système ».
+
+## En savoir plus
 
 <a id="open-anyway"></a>
 
-### Ouvrir quand même
+<details>
+<summary><b>Ouvrir quand même</b></summary>
 
 Si vous avez installé FnCaps avec Homebrew, vous pouvez ignorer cette section. Si vous avez téléchargé le DMG directement, FnCaps est signée avec son propre certificat et n'est pas notariée par Apple : macOS demande donc « Ouvrir quand même » au premier lancement. Ensuite, FnCaps s'ouvre normalement.
 
@@ -80,19 +110,19 @@ Le bouton Ouvrir quand même n'apparaît qu'après un lancement bloqué et reste
 xattr -dr com.apple.quarantine /Applications/FnCaps.app
 ```
 
-### Configuration
+</details>
 
-Au premier lancement, FnCaps vous guide dans l'autorisation Accessibilité et la disposition des touches. FnCaps a besoin de cette autorisation pour détecter les pressions sur fn et Caps Lock. Vous pouvez tout modifier plus tard dans les réglages de FnCaps.
-
-Sous macOS 27.3 ou ultérieur, FnCaps n'apparaît pas d'elle-même dans la liste. Ouvrez Réglages Système > Confidentialité et sécurité > Ignorer les protections du système et des apps, cliquez sur +, choisissez FnCaps dans « Demande récente », puis choisissez à gauche « Ignorer les protections système » (et non « Choisir des apps »). Dans la feuille développée, cliquez sur « OK » sur chaque ligne, puis sur « Permettre d’ignorer les protections du système et des apps » (mot de passe ou Touch ID). Sous macOS 14 à 27.2, activez FnCaps dans la liste Accessibilité.
-
-## Mises à jour
+<details>
+<summary><b>Mises à jour</b></summary>
 
 FnCaps vérifie l'existence d'une nouvelle version une fois par jour. Pour l'installer, ouvrez les réglages de FnCaps, allez dans À propos de FnCaps et cliquez sur Mettre à jour. Rien n'est installé tant que vous n'avez pas cliqué sur Mettre à jour. Les utilisateurs de Homebrew mettent à jour de la même façon.
 
 Les mises à jour conservent l'autorisation Accessibilité, car chaque version est signée avec le même certificat.
 
-## Ce que FnCaps envoie
+</details>
+
+<details>
+<summary><b>Ce que FnCaps envoie</b></summary>
 
 FnCaps n'enregistre pas ce que vous tapez. Elle se connecte à internet dans deux cas.
 
@@ -100,7 +130,10 @@ FnCaps n'enregistre pas ce que vous tapez. Elle se connecte à internet dans deu
 - Signaler un bug : rien n'est envoyé tant que vous n'avez pas cliqué sur Envoyer. Un rapport contient votre message, votre adresse e-mail si vous en saisissez une, les versions de l'application et de macOS, le modèle de Mac, le type de clavier, vos réglages FnCaps, vos sources de saisie, le journal d'activité récent et un numéro d'installation aléatoire utilisé uniquement pour la limite quotidienne. Il ne contient pas ce que vous tapez, ni les numéros de série, ni d'autres identifiants d'appareil. Vous pouvez tout lire avant l'envoi. Les rapports sont stockés dans un dépôt privé que seul le développeur peut lire.
 - Limites des rapports : cinq rapports par jour pour chaque installation, et cinq par minute depuis une même adresse réseau.
 
-## Limitations connues
+</details>
+
+<details>
+<summary><b>Limitations connues</b></summary>
 
 - Champs de mot de passe : macOS conserve les champs de mot de passe en anglais, FnCaps ne change donc pas de langue dans ces champs, et maintenir Caps Lock n'active pas Caps Lock.
 - Control+Space : ne change pas de source de saisie tant que FnCaps est active. Cela fonctionne à nouveau lorsque FnCaps est désactivée ou quittée.
@@ -109,7 +142,10 @@ FnCaps n'enregistre pas ce que vous tapez. Elle se connecte à internet dans deu
 - Karabiner-Elements et gksdud : ces applications modifient les mêmes touches. Une règle Karabiner qui utilise `caps_lock` prend la touche avant que FnCaps ne la voie. FnCaps affiche un avertissement tant que l'une d'elles est en cours d'exécution.
 - Non testé, censé fonctionner : débrancher et rebrancher un clavier externe, macOS 14 à 26, et des Macs autres qu'un MacBook Air Apple silicon.
 
-## Récupération
+</details>
+
+<details>
+<summary><b>Récupération</b></summary>
 
 Si Caps Lock cesse de fonctionner :
 
@@ -128,7 +164,10 @@ Si Caps Lock cesse de fonctionner :
 
 Si Control+Space ne change toujours pas de source de saisie après avoir quitté FnCaps, vérifiez Réglages Système > Clavier > Raccourcis clavier > Méthodes de saisie > « Sélectionner la méthode de saisie précédente ». Rétablir les touches la remet dans l'état où elle était avant FnCaps.
 
-## Désinstallation
+</details>
+
+<details>
+<summary><b>Désinstallation</b></summary>
 
 Quittez d'abord FnCaps. La fermeture remet Caps Lock et le raccourci de source de saisie dans leur état précédent. Exécutez ensuite :
 
@@ -138,7 +177,10 @@ brew uninstall --cask fncaps
 
 Ou placez `FnCaps.app` de `/Applications` dans la corbeille. Pour supprimer aussi les réglages, utilisez `brew uninstall --zap --cask fncaps`.
 
-## Compiler depuis la source
+</details>
+
+<details>
+<summary><b>Compiler depuis la source</b></summary>
 
 ```sh
 swift build
@@ -147,9 +189,21 @@ scripts/build-app.sh
 
 `scripts/build-app.sh` crée `build/FnCaps.app`. Il signe avec le certificat « FnCaps Dev Local » lorsqu'il existe, et avec une signature ad hoc sinon. Avec une signature ad hoc, macOS redemande l'autorisation Accessibilité après chaque compilation. `scripts/make-local-identity.sh` crée le certificat local.
 
+</details>
+
 ## Contribution
 
-Les signalements et les demandes de fusion sont les bienvenus. L'application et ce README sont traduits en dix langues. La plupart des traductions n'ont pas été relues par des locuteurs natifs, les corrections de traduction sont donc particulièrement bienvenues.
+Les signalements et les demandes de fusion sont les bienvenus.
+
+- **Signaler un bug :** ouvrez une [issue](https://github.com/Seo650/FnCaps/issues) ou utilisez « Signaler un bug » dans les réglages de FnCaps.
+- **Corriger une traduction :** L'application et ce README sont traduits en dix langues. La plupart des traductions n'ont pas été relues par des locuteurs natifs, les corrections de traduction sont donc particulièrement bienvenues.
+- **Ajouter une étoile :** une [étoile sur GitHub](https://github.com/Seo650/FnCaps) aide d'autres personnes à trouver FnCaps.
+
+## Offrir un café
+
+FnCaps est gratuite. Elle n'existerait pas sans l'IA, et mes abonnements IA dépassent depuis longtemps mon budget café. Un café aide à régler la facture.
+
+<a href="https://buymeacoffee.com/seo650"><img src="docs/images/readme/btn-coffee.png" alt="Buy Me a Coffee" height="48"></a>
 
 ## Licence
 

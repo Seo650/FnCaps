@@ -1,51 +1,65 @@
+<div align="center">
+
+<img src="docs/images/readme/icon.png" alt="FnCaps" width="128">
+
 # FnCaps
+
+**fnとCaps Lockの2つのキーで言語を切り替えるMacメニューバーアプリ**
+
+入力ソースを3つ以上使う人のためのアプリです。無料のオープンソース、macOS 14以降対応。
+
+<a href="https://github.com/Seo650/FnCaps/releases/latest"><img src="docs/images/readme/btn-download.png" alt="Mac用にダウンロード" height="48"></a>&nbsp;&nbsp;<a href="#homebrew"><img src="docs/images/readme/btn-brew.png" alt="Homebrew" height="48"></a>
 
 [English](README.md) | [한국어](README.ko.md) | 日本語 | [简体中文](README.zh-Hans.md) | [繁體中文](README.zh-Hant.md) | [Українська](README.uk.md) | [Русский](README.ru.md) | [Français](README.fr.md) | [Español](README.es.md) | [Deutsch](README.de.md)
 
-FnCapsは、入力ソースを3つ以上使い、その切り替えが遅いと感じる方のためのmacOS用メニューバーアプリです。
+</div>
 
-<img src="docs/images/demo.gif" alt="macOS標準ではfnを2回押して韓国語・ABC・日本語を巡るところを、FnCapsではfnとCaps Lockに分けて1回で切り替え、ウクライナ語・ロシア語・ABCでも同様に示すデモ" width="760">
+<img src="docs/images/readme/hero.png" alt="MacBookのキーボードでCaps LockにABC、fnに韓国語と日本語を割り当てた図" width="100%">
 
-4言語にも対応します。2つのキーに2言語ずつ分ければ最大2回で切り替わり、1つの言語に指定ショートカットを割り当てればその言語へ直接移れます。
+macOSは1つのキーですべての入力ソースを順番に切り替えます。FnCapsはこの長いリストをfn(🌐)とCaps Lockの2つのキーに分けます。
 
-<img src="docs/images/demo-four.gif" alt="fnに韓国語・日本語、Caps LockにABC・中国語ピンインを置いて最大2回で切り替え、設定で中国語を指定ショートカット⌥Cに割り当ててfn・Caps Lock・⌥Cで4言語をそれぞれ1回で切り替えるデモ" width="760">
+## 3言語はいつでも1回
 
-fn、Caps Lock、指定ショートカットにそれぞれ最大6個ずつ、合計で最大18個の入力ソースを置けます。
+fnに2つの言語、Caps Lockに1つの言語を置きます。どの言語からでも、ほかの2つへ1回で切り替わります。
 
-```sh
-brew install --cask Seo650/tap/fncaps
-```
+<img src="docs/images/demo.gif" alt="macOS標準ではfnを2回押して韓国語・ABC・日本語を巡るところを、FnCapsではfnとCaps Lockに分けて1回で切り替え、ウクライナ語・ロシア語・ABCでも同様に示すデモ" width="100%">
 
-または [GitHub Releases](https://github.com/Seo650/FnCaps/releases/latest) から `FnCaps-x.y.z.dmg` をダウンロードできます（詳しくは下の[インストール](#インストール)と[初回起動](#初回起動)を参照）。
+## 4言語は最大2回
 
-macOSには、入力ソースを1つずつ順番に切り替えるキーが1つ用意されています。入力ソースが3つ以上あると、目的の言語になるまで何度も押す必要があり、1つ行き過ぎるとまた一周させなければなりません。
+2つのキーに2言語ずつ分けます。よく使う言語に好きなショートカットを割り当てれば、その言語へ直接切り替わります（下の例では⌥C）。
 
-FnCapsは入力ソースをfn(🌐)とCaps Lockの2つのキーに分けます。
+<img src="docs/images/demo-four.gif" alt="fnに韓国語・日本語、Caps LockにABC・中国語ピンインを置いて最大2回で切り替え、設定で中国語を指定ショートカット⌥Cに割り当ててfn・Caps Lock・⌥Cで4言語をそれぞれ1回で切り替えるデモ" width="100%">
 
-- それぞれのキーには独立したリストがあり、そのリストの中だけで切り替わります。
-- どの言語をどちらのキーに置くかは自分で決めます。たとえば韓国語と日本語をfnに、英語をCaps Lockに置きます。
-- 1つの長いリストが、2つの短いリストになります。FnCapsがおすすめする配置では、3言語ならどの言語も1回、4言語でも最大2回のキー操作で届くため、入力が中断されません。
-- 言語が多い場合は、入力ソースに専用のショートカットを割り当てて、直接切り替えられます。
-- Caps Lockは遅延なく切り替わります。長押しすると、これまでどおりCaps Lockのオン/オフになります。
+## 入力ソースは18個まで
+
+fn、Caps Lock、指定ショートカットにそれぞれ最大6個ずつ置けます。指定ショートカットは⌃ ⌥ ⇧ ⌘の1つ以上と別のキーを組み合わせて自分で決めます。
+
+<img src="docs/images/readme/slots.png" alt="Caps Lock、fn、指定ショートカット（⌃ ⌥ ⇧ ⌘の組み合わせ）にそれぞれ6個ずつ入力ソースを置いた図" width="100%">
+
+## ドラッグして配置
+
+どの言語をどのキーに置くか、どの順番で切り替えるかを「設定」でドラッグして並べ替えます。推奨配置も提案します。
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/settings-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="docs/images/settings-light.png">
-  <img alt="FnCapsの「キーと言語」設定画面" src="docs/images/settings-light.png" width="760">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/settings-dark.png">
+  <img src="docs/images/readme/settings-light.png" alt="FnCapsの「キーと言語」設定画面" width="100%">
 </picture>
 
-> **初回起動時:** Homebrewでインストールした場合、「このまま開く」は表示されません。DMGを直接ダウンロードした場合は、FnCapsがAppleによる公証を受けていないため、初回起動時にmacOSが「このまま開く」を求めます。システム設定 > プライバシーとセキュリティを開き、「このまま開く」をクリックします。手順は[このまま開く](#open-anyway)にあります。
+## キー本来の働きはそのまま
 
-> FnCapsは1.0まで初期開発の段階です。
-
-## 動作環境
-
-- macOS 14 Sonoma以降、Apple siliconまたはIntel。macOS 27で動作確認しています。macOS 14〜26でも動作するはずですが、確認はしていません。問題があれば、[Issue](https://github.com/Seo650/FnCaps/issues)を作成するか、FnCapsの「問題を報告」から知らせてください。
-- アクセシビリティの権限。FnCapsがfnとCaps Lockの押下を検知するために必要です。macOS 27.3以降では、システム設定 > プライバシーとセキュリティ > システムとアプリの保護の上書きで + を押してFnCapsを追加し、「システム保護を上書き」を選択します。
+<table>
+  <tr>
+    <td width="33%" align="center" valign="top"><img src="docs/images/readme/tile-hold.png" alt="緑色のランプが点いたCaps Lockキー" width="100%"><br><b>長押しでCaps Lock</b><br>長押しすると通常どおりCaps Lockをオン・オフできます。</td>
+    <td width="33%" align="center" valign="top"><img src="docs/images/readme/tile-fkeys.png" alt="fnキーとF5キー" width="100%"><br><b>fnの組み合わせもそのまま</b><br>fn+F1〜F12はいつもどおり動作します。</td>
+    <td width="33%" align="center" valign="top"><img src="docs/images/readme/tile-private.png" alt="鍵アイコンの付いたキー" width="100%"><br><b>入力した文字は記録しません</b><br>ソースコードはすべて公開しています。</td>
+  </tr>
+</table>
 
 ## インストール
 
-### Homebrew（推奨）
+<a id="homebrew"></a>
+
+### Homebrew
 
 ```sh
 brew install --cask Seo650/tap/fncaps
@@ -61,11 +75,27 @@ Homebrewでインストールすると、`FnCaps.app`のmacOS隔離（quarantine
 2. 開きます。
 3. `FnCaps.app`を`Applications`フォルダにドラッグします。
 
+> **初回起動時:** Homebrewでインストールした場合、「このまま開く」は表示されません。DMGを直接ダウンロードした場合は、FnCapsがAppleによる公証を受けていないため、初回起動時にmacOSが「このまま開く」を求めます。システム設定 > プライバシーとセキュリティを開き、「このまま開く」をクリックします。手順は[このまま開く](#open-anyway)にあります。
+
+> FnCapsは1.0まで初期開発の段階です。
+
 ## 初回起動
+
+FnCapsを開くと、アクセシビリティの権限とキーの配置を順に案内します。FnCapsはfnとCaps Lockの押下を検知するためにこの権限を必要とします。すべての設定は、あとからFnCapsの設定で変更できます。
+
+macOS 27.3以降では、FnCapsはリストに自動では表示されません。システム設定 > プライバシーとセキュリティ > システムとアプリの保護の上書きで + を押し、「最近の要求」からFnCapsを選んでから、左側の「システム保護を上書き」を選択します（「アプリを選択」ではありません）。開いたシートで各行の「OK」を押し、次に「システムとアプリの保護の上書きを許可」を押します（パスワードまたは Touch ID）。macOS 14〜27.2では、アクセシビリティのリストでFnCapsをオンにします。
+
+## 動作環境
+
+- macOS 14 Sonoma以降、Apple siliconまたはIntel。macOS 27で動作確認しています。macOS 14〜26でも動作するはずですが、確認はしていません。問題があれば、[Issue](https://github.com/Seo650/FnCaps/issues)を作成するか、FnCapsの「問題を報告」から知らせてください。
+- アクセシビリティの権限。FnCapsがfnとCaps Lockの押下を検知するために必要です。macOS 27.3以降では、システム設定 > プライバシーとセキュリティ > システムとアプリの保護の上書きで + を押してFnCapsを追加し、「システム保護を上書き」を選択します。
+
+## 詳しく見る
 
 <a id="open-anyway"></a>
 
-### このまま開く
+<details>
+<summary><b>このまま開く</b></summary>
 
 Homebrewでインストールした場合は、このセクションを飛ばせます。DMGを直接ダウンロードした場合、FnCapsは独自の証明書で署名されておりAppleによる公証を受けていないため、初回起動時にmacOSが「このまま開く」を求めます。その後は表示されません。
 
@@ -80,19 +110,19 @@ Homebrewでインストールした場合は、このセクションを飛ばせ
 xattr -dr com.apple.quarantine /Applications/FnCaps.app
 ```
 
-### セットアップ
+</details>
 
-FnCapsを開くと、アクセシビリティの権限とキーの配置を順に案内します。FnCapsはfnとCaps Lockの押下を検知するためにこの権限を必要とします。すべての設定は、あとからFnCapsの設定で変更できます。
-
-macOS 27.3以降では、FnCapsはリストに自動では表示されません。システム設定 > プライバシーとセキュリティ > システムとアプリの保護の上書きで + を押し、「最近の要求」からFnCapsを選んでから、左側の「システム保護を上書き」を選択します（「アプリを選択」ではありません）。開いたシートで各行の「OK」を押し、次に「システムとアプリの保護の上書きを許可」を押します（パスワードまたは Touch ID）。macOS 14〜27.2では、アクセシビリティのリストでFnCapsをオンにします。
-
-## アップデート
+<details>
+<summary><b>アップデート</b></summary>
 
 FnCapsは1日に1回、新しいバージョンがあるか確認します。インストールするには、FnCapsの設定を開き、「FnCapsについて」で「アップデート」をクリックします。「アップデート」をクリックするまで何もインストールされません。Homebrewでインストールした場合も同じ方法で更新できます。
 
 アップデート後もアクセシビリティの権限は保持されます。すべてのリリースが同じ証明書で署名されているためです。
 
-## FnCapsが送信する情報
+</details>
+
+<details>
+<summary><b>FnCapsが送信する情報</b></summary>
 
 FnCapsは入力した内容を記録しません。インターネットに接続するのは次の2つの場合です。
 
@@ -100,7 +130,10 @@ FnCapsは入力した内容を記録しません。インターネットに接�
 - 問題を報告: 「送信」をクリックするまで何も送信されません。報告には、入力したメッセージ、入力した場合のメールアドレス、アプリとmacOSのバージョン、Macの機種、キーボードの種類、FnCapsの設定、入力ソース、最近の動作記録、および1日の上限にだけ使われるランダムなインストール番号が含まれます。入力した内容、シリアル番号、その他のデバイスIDは含まれません。送信前にすべての内容を確認できます。報告は、開発者だけが読める非公開のリポジトリに保存されます。
 - 報告の上限: インストールごとに1日5件、1つのネットワークアドレスからは1分間に5件です。
 
-## 既知の制限
+</details>
+
+<details>
+<summary><b>既知の制限</b></summary>
 
 - パスワード欄: macOSはパスワード欄を英語のまま扱うため、FnCapsはそこで言語を切り替えません。また、Caps Lockを長押ししてもCaps Lockはオンになりません。
 - Control+Space: FnCapsがオンの間は入力ソースを切り替えません。FnCapsをオフにするか終了すると、再び動作します。
@@ -109,7 +142,10 @@ FnCapsは入力した内容を記録しません。インターネットに接�
 - Karabiner-Elementsとgksdud: これらのアプリは同じキーを変更します。`caps_lock`を使うKarabinerのルールがあると、FnCapsがキーを認識する前にそのルールがキーを取得します。どちらかが動作している間は、FnCapsが警告を表示します。
 - 未検証(動作する見込み): 外付けキーボードの抜き差し、macOS 14から26、Apple siliconのMacBook Air以外のMac。
 
-## 復元
+</details>
+
+<details>
+<summary><b>復元</b></summary>
 
 Caps Lockが動作しなくなった場合:
 
@@ -128,7 +164,10 @@ Caps Lockが動作しなくなった場合:
 
 FnCapsを終了してもControl+Spaceで入力ソースが切り替わらない場合は、システム設定 > キーボード > キーボードショートカット > 入力ソース >「前の入力ソースを選択」を確認します。「キーを復元」はこれをFnCapsを使う前の状態に戻します。
 
-## アンインストール
+</details>
+
+<details>
+<summary><b>アンインストール</b></summary>
 
 先にFnCapsを終了します。終了すると、Caps Lockと入力ソースのショートカットが元の状態に戻ります。そのあと次を実行します:
 
@@ -138,7 +177,10 @@ brew uninstall --cask fncaps
 
 または、`FnCaps.app`を`/Applications`からゴミ箱に移動します。設定も削除する場合は、`brew uninstall --zap --cask fncaps`を使います。
 
-## ソースからビルド
+</details>
+
+<details>
+<summary><b>ソースからビルド</b></summary>
 
 ```sh
 swift build
@@ -147,9 +189,21 @@ scripts/build-app.sh
 
 `scripts/build-app.sh`は`build/FnCaps.app`を作成します。「FnCaps Dev Local」証明書がある場合はそれで署名し、ない場合はアドホック署名で署名します。アドホック署名の場合、ビルドのたびにmacOSがアクセシビリティの権限を再度求めます。`scripts/make-local-identity.sh`はローカル証明書を作成します。
 
+</details>
+
 ## コントリビューション
 
-Issueとプルリクエストを歓迎します。アプリとこのREADMEは10言語に翻訳されています。ほとんどの翻訳はネイティブスピーカーによる確認を受けていないため、翻訳の修正は特に歓迎します。
+Issueとプルリクエストを歓迎します。
+
+- **問題を報告:** [Issue](https://github.com/Seo650/FnCaps/issues)を作成するか、FnCapsの設定にある「問題を報告」から送れます。
+- **翻訳を修正:** アプリとこのREADMEは10言語に翻訳されています。ほとんどの翻訳はネイティブスピーカーによる確認を受けていないため、翻訳の修正は特に歓迎します。
+- **スターを付ける:** [GitHubスター](https://github.com/Seo650/FnCaps)が増えると、ほかの人がFnCapsを見つけやすくなります。
+
+## コーヒーを1杯
+
+FnCapsは無料です。AIなしでは作れなかったアプリですが、AIのサブスクリプション代はとっくにコーヒー代を上回っています。コーヒー1杯のご支援は、その支払いの足しにします。
+
+<a href="https://buymeacoffee.com/seo650"><img src="docs/images/readme/btn-coffee.png" alt="Buy Me a Coffee" height="48"></a>
 
 ## ライセンス
 
