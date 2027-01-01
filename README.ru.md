@@ -48,10 +48,7 @@ FnCaps делит источники ввода между двумя клави
 
 В настройках перетащите каждый язык на нужную клавишу и нужное место. FnCaps также предлагает рекомендуемые раскладки.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/settings-dark.png">
-  <img src="docs/images/readme/settings-light.png" alt="Настройки FnCaps «Клавиши и языки»" width="100%">
-</picture>
+<img src="docs/images/demo-settings.gif" alt="Перетаскивание языков между Caps Lock и fn и изменение их порядка в настройках FnCaps" width="100%">
 
 ## Клавиши сохраняют свои функции
 

@@ -48,10 +48,7 @@ fn、Caps Lock、指定ショートカットにそれぞれ最大6個ずつ置�
 
 どの言語をどのキーに置くか、どの順番で切り替えるかを「設定」でドラッグして並べ替えます。推奨配置も提案します。
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/settings-dark.png">
-  <img src="docs/images/readme/settings-light.png" alt="FnCapsの「キーと言語」設定画面" width="100%">
-</picture>
+<img src="docs/images/demo-settings.gif" alt="FnCapsの設定で、言語をCaps Lockとfnの間でドラッグして移し、順番を変える様子" width="100%">
 
 ## キー本来の働きはそのまま
 

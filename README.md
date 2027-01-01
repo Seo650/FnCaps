@@ -48,10 +48,7 @@ Keep up to 6 each on fn, on Caps Lock and in assigned shortcuts. A shortcut can 
 
 Drag each language to the key and position you want in Settings. FnCaps suggests layouts too.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/settings-dark.png">
-  <img src="docs/images/readme/settings-light.png" alt="FnCaps Keys & Languages settings" width="100%">
-</picture>
+<img src="docs/images/demo-settings.gif" alt="Dragging languages between Caps Lock and fn and changing their order in FnCaps settings" width="100%">
 
 ## Your keys keep their jobs
 

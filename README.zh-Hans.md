@@ -48,10 +48,7 @@ fn、Caps Lock 和指定快捷键各自最多可放 6 个输入法。指定快�
 
 在设置中拖动语言就能调整所在按键和切换顺序。应用也会给出推荐的布局。
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/settings-dark.png">
-  <img src="docs/images/readme/settings-light.png" alt="FnCaps「按键与语言」设置界面" width="100%">
-</picture>
+<img src="docs/images/demo-settings.gif" alt="在 FnCaps 设置中，在 Caps Lock 与 fn 之间拖动语言并调整顺序" width="100%">
 
 ## 按键原有功能不变
 

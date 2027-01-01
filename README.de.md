@@ -48,10 +48,7 @@ Auf fn, Caps Lock und zugewiesenen Kurzbefehlen lassen sich jeweils bis zu 6 Ein
 
 Ziehen Sie jede Sprache in den Einstellungen auf die gewünschte Taste und Position. FnCaps schlägt auch empfohlene Belegungen vor.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/settings-dark.png">
-  <img src="docs/images/readme/settings-light.png" alt="FnCaps-Einstellungen „Tasten & Sprachen“" width="100%">
-</picture>
+<img src="docs/images/demo-settings.gif" alt="Sprachen werden in den FnCaps-Einstellungen zwischen Caps Lock und fn gezogen und neu geordnet" width="100%">
 
 ## Ihre Tasten behalten ihre Aufgaben
 

@@ -48,10 +48,7 @@ fn, Caps Lock, 지정 단축키에 각각 최대 6개씩 둘 수 있습니다. �
 
 어느 언어를 어느 키에 둘지, 어떤 순서로 넘길지 설정에서 끌어 옮깁니다. 앱이 권장 배치도 보여 줍니다.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/settings-dark.png">
-  <img src="docs/images/readme/settings-light.png" alt="FnCaps 키와 언어 설정 화면" width="100%">
-</picture>
+<img src="docs/images/demo-settings.gif" alt="FnCaps 설정에서 언어를 Caps Lock과 fn 사이로 끌어 옮기고 순서를 바꾸는 모습" width="100%">
 
 ## 키의 원래 기능은 그대로
 

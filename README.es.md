@@ -48,10 +48,7 @@ Puede poner hasta 6 fuentes de entrada en fn, 6 en Caps Lock y 6 en atajos asign
 
 Arrastre cada idioma a la tecla y al orden que quiera en Ajustes. FnCaps también sugiere distribuciones recomendadas.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/settings-dark.png">
-  <img src="docs/images/readme/settings-light.png" alt="Ajustes de «Teclas e idiomas» de FnCaps" width="100%">
-</picture>
+<img src="docs/images/demo-settings.gif" alt="Idiomas que se arrastran entre Caps Lock y fn y cambian de orden en los ajustes de FnCaps" width="100%">
 
 ## Sus teclas mantienen su función
 

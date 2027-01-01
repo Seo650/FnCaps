@@ -48,10 +48,7 @@ fn、Caps Lock 與指定快速鍵各自最多可放 6 種輸入方式。指定�
 
 在設定中拖曳語言即可決定所屬按鍵與順序。應用程式也會提供建議的配置。
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/settings-dark.png">
-  <img src="docs/images/readme/settings-light.png" alt="FnCaps「按鍵與語言」設定畫面" width="100%">
-</picture>
+<img src="docs/images/demo-settings.gif" alt="在 FnCaps 設定中，在 Caps Lock 與 fn 之間拖曳語言並調整順序" width="100%">
 
 ## 按鍵原有功能不變
 

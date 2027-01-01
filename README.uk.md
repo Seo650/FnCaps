@@ -48,10 +48,7 @@ FnCaps розділяє джерела вводу між двома клавіш
 
 Перетягніть кожну мову на потрібну клавішу та позицію в налаштуваннях. FnCaps також підказує рекомендовані розкладки.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/settings-dark.png">
-  <img src="docs/images/readme/settings-light.png" alt="Налаштування FnCaps «Клавіші й мови»" width="100%">
-</picture>
+<img src="docs/images/demo-settings.gif" alt="Перетягування мов між Caps Lock і fn та зміна їхнього порядку в налаштуваннях FnCaps" width="100%">
 
 ## Звичні функції клавіш зберігаються
 

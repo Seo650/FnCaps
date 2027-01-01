@@ -48,10 +48,7 @@ Placez jusqu'à 6 sources de saisie sur fn, 6 sur Caps Lock et 6 dans les raccou
 
 Glissez chaque langue vers la touche et l'ordre voulus dans les réglages. FnCaps propose aussi des dispositions recommandées.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/settings-dark.png">
-  <img src="docs/images/readme/settings-light.png" alt="Réglages « Touches et langues » de FnCaps" width="100%">
-</picture>
+<img src="docs/images/demo-settings.gif" alt="Déplacement des langues entre Caps Lock et fn et changement de leur ordre dans les réglages de FnCaps" width="100%">
 
 ## Vos touches gardent leur rôle
 
