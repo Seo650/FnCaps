@@ -141,7 +141,7 @@ FnCaps n'enregistre pas ce que vous tapez. Elle se connecte à internet dans deu
 <summary><b>Limitations connues</b></summary>
 
 - Champs de mot de passe : macOS conserve les champs de mot de passe en anglais, FnCaps ne change donc pas de langue dans ces champs, et maintenir Caps Lock n'active pas Caps Lock.
-- Control+Space : ne change pas de source de saisie tant que FnCaps est active. Cela fonctionne à nouveau lorsque FnCaps est désactivée ou quittée.
+- Raccourci « Sélectionner la méthode de saisie précédente » (Control+Space par défaut) : temporairement réattribué tant que le changement par Caps Lock est actif, y compris dans les apps exclues. Il revient en désactivant ou quittant FnCaps, ou en vidant la liste Caps Lock.
 - Indicateur de langue : lorsque vous appuyez vite sur les touches, le petit indicateur que macOS affiche près du curseur peut indiquer une autre langue que celle en cours. La barre des menus indique la bonne.
 - Disposition anglaise : FnCaps traite ABC et U.S. comme de l'anglais. ABC – AZERTY et ABC – QWERTZ comptent comme du français et de l'allemand.
 - Karabiner-Elements et gksdud : ces applications modifient les mêmes touches. Une règle Karabiner qui utilise `caps_lock` prend la touche avant que FnCaps ne la voie. FnCaps affiche un avertissement tant que l'une d'elles est en cours d'exécution.
@@ -154,7 +154,7 @@ FnCaps n'enregistre pas ce que vous tapez. Elle se connecte à internet dans deu
 
 Si Caps Lock cesse de fonctionner :
 
-- Dans FnCaps, choisissez Rétablir les touches dans le menu de l'icône de la barre des menus, ou cliquez sur Rétablir maintenant dans Réglages > Général. Cela remet Caps Lock et le raccourci de source de saisie dans l'état où ils étaient avant FnCaps.
+- Dans FnCaps, choisissez Désactiver et rétablir les touches dans le menu de l'icône de la barre des menus, ou cliquez sur Rétablir maintenant dans Réglages > Général. Cela désactive FnCaps et remet Caps Lock et le raccourci de méthode de saisie dans leur état initial ; réactivez FnCaps pour l'utiliser de nouveau.
 - Si FnCaps n'est pas en cours d'exécution, par exemple après un plantage, Caps Lock peut rester remappée et ne rien faire. Effacez le remappage dans Terminal, puis ouvrez FnCaps à nouveau :
 
   ```sh
@@ -167,7 +167,7 @@ Si Caps Lock cesse de fonctionner :
   scripts/caps-recover.sh --restore
   ```
 
-Si Control+Space ne change toujours pas de source de saisie après avoir quitté FnCaps, vérifiez Réglages Système > Clavier > Raccourcis clavier > Méthodes de saisie > « Sélectionner la méthode de saisie précédente ». Rétablir les touches la remet dans l'état où elle était avant FnCaps.
+Si Control+Space ne change toujours pas de source de saisie après avoir quitté FnCaps, vérifiez Réglages Système > Clavier > Raccourcis clavier > Méthodes de saisie > « Sélectionner la méthode de saisie précédente ». Désactiver et rétablir les touches la remet dans l'état où elle était avant FnCaps.
 
 </details>
 

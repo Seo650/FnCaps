@@ -37,6 +37,10 @@ if let i = CommandLine.arguments.firstIndex(of: "--render-settings"),
 if CommandLine.arguments.contains(ImportantUpdateDebug.argument) {
     exit(ImportantUpdateDebug.run(CommandLine.arguments))
 }
+// debug 전용: 업데이트 완료 팝업만 띄운다(0.9.6 배포 전 화면 검증). AppModel을 만들지 않는다.
+if CommandLine.arguments.contains(UpdateCompletionWindowController.debugArgument) {
+    exit(UpdateCompletionWindowController.runDebugPreview(CommandLine.arguments))
+}
 // debug 전용: 되돌리기 실패 복구 대화상자만 띄운다. 중복 실행 검사보다 앞이라 앱이 떠 있어도 돈다.
 if CommandLine.arguments.contains(UpdateHelper.debugRecoveryArgument) {
     exit(UpdateHelper.runRecoveryPreview(CommandLine.arguments))

@@ -134,6 +134,30 @@ public enum DiagnosticsReport {
         }.joined(separator: " ")
     }
 
+    /// 시스템 언어와 무관한 macOS 버전 문자열(예: `27.3 (26C62)`, `27.3.1 (26C62)`, `27.3`).
+    /// `ProcessInfo`의 버전 문자열은 시스템 언어로 번역되므로 쓰지 않는다.
+    /// patch가 0이면 `major.minor`, 0보다 크면 `major.minor.patch`로 적고,
+    /// build가 nil이거나 공백뿐이면 괄호 없이 버전만 적는다. 개행은 진단 줄을 나누므로 지운다(T-Q270102-m0h-02).
+    public static func formatOSVersion(major: Int, minor: Int, patch: Int, build: String?) -> String {
+        let version = patch > 0 ? "\(major).\(minor).\(patch)" : "\(major).\(minor)"
+        let cleanBuild = (build ?? "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .filter { !$0.isNewline }
+        return cleanBuild.isEmpty ? version : "\(version) (\(cleanBuild))"
+    }
+
+    /// 「보낼 정보 보기」 미리보기 문자열(D-10, D-41, A4-02).
+    /// `diagnostics` 원문은 건드리지 않고, 함께 전송하는 `email`(있을 때만)과 `installID`를
+    /// 번역하지 않는 영어 고정 줄로 맨 위에 붙인다.
+    public static func previewText(diagnostics: String, installID: String, email: String) -> String {
+        let trimmedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
+        var lines: [String] = []
+        if !trimmedEmail.isEmpty { lines.append("email \(trimmedEmail)") }
+        lines.append("installID \(installID)")
+        lines.append(diagnostics)
+        return lines.joined(separator: "\n")
+    }
+
     public static func text(_ input: DiagnosticsInput) -> String {
         var logs = safeLogLines(input.logLines)
         var text = assemble(input, logs)

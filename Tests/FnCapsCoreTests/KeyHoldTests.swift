@@ -98,6 +98,44 @@ import Testing
         #expect(h.expire(now: 0.2) == true)
     }
 
+    // MARK: A1-10 앞 재게시의 에코가 새 보호와 겹침
+
+    /// 앞 전환의 키 1개를 재게시한 직후 새 전환이 시작돼 키 1개를 붙잡고, 앞 에코가 돌아온 상태.
+    private func echoedDuringNewHold() -> KeyHold {
+        var h = KeyHold(maxMs: 200, capacity: 32)
+        h.begin(now: 0)
+        #expect(h.classify(isKey: true, now: 0.02) == .capture)
+        h.flushed(posted: 1, now: 0.03)
+        h.begin(now: 0.031)
+        #expect(h.classify(isKey: true, now: 0.032) == .capture)
+        #expect(h.echoSeen() == false)
+        return h
+    }
+
+    @Test func echoDuringNewHoldDoesNotReleaseNewKeys() {
+        let h = echoedDuringNewHold()
+        #expect(h.inFlight == 0)
+        #expect(h.isHolding)
+        #expect(h.count == 1)
+    }
+
+    @Test func keysHeldPastEchoAreReleasedByExpire() {
+        // 에코가 풀어 주지 않아도 새 보호의 maxMs에서 반드시 풀린다.
+        var h = echoedDuringNewHold()
+        #expect(h.expire(now: 0.230) == false)
+        #expect(h.expire(now: 0.231) == true)
+        h.flushed(posted: 1, now: 0.231)
+        #expect(h.echoSeen() == false)
+        #expect(!h.isBusy)
+        #expect(h.count == 0)
+    }
+
+    @Test func keysHeldPastEchoAreReleasedByNextKeyAtTimeLimit() {
+        var h = echoedDuringNewHold()
+        #expect(h.classify(isKey: true, now: 0.231) == .captureThenFlush)
+        #expect(h.count == 2)
+    }
+
     @Test func resetClearsEverything() {
         var h = KeyHold(maxMs: 200, capacity: 32)
         h.begin(now: 0)

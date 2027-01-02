@@ -141,7 +141,7 @@ FnCaps does not record what you type. It connects to the internet in two cases.
 <summary><b>Known limitations</b></summary>
 
 - Password fields: macOS keeps password fields in English, so FnCaps does not switch languages there, and holding Caps Lock does not turn on Caps Lock.
-- Control+Space: does not switch input sources while FnCaps is on. It works again when FnCaps is turned off or quit.
+- Select the previous input source shortcut (Control+Space by default): temporarily reassigned while Caps Lock switching is active, including in excluded apps. It returns when FnCaps is turned off or quit, or when the Caps Lock list is emptied.
 - Language indicator: when you press the keys quickly, the small indicator macOS shows next to the cursor can show a different language from the one in use. The menu bar shows the right one.
 - English layout: FnCaps treats ABC and U.S. as English. ABC – AZERTY and ABC – QWERTZ count as French and German.
 - Karabiner-Elements and gksdud: these apps change the same keys. A Karabiner rule that uses `caps_lock` takes the key before FnCaps sees it. FnCaps shows a warning while one of them is running.
@@ -154,7 +154,7 @@ FnCaps does not record what you type. It connects to the internet in two cases.
 
 If Caps Lock stops working:
 
-- In FnCaps, choose Restore Keys from the menu bar icon, or click Restore Now in Settings > General. This returns Caps Lock and the input source shortcut to how they were before FnCaps.
+- In FnCaps, choose Turn Off & Restore Keys from the menu bar icon, or click Restore Now in Settings > General. This turns off FnCaps and returns Caps Lock and the input source shortcut to how they were before FnCaps; turn FnCaps back on to use it again.
 - If FnCaps is not running, for example after a crash, Caps Lock can stay remapped and do nothing. Clear the remap in Terminal, then open FnCaps again:
 
   ```sh
@@ -167,7 +167,7 @@ If Caps Lock stops working:
   scripts/caps-recover.sh --restore
   ```
 
-If Control+Space still does not switch input sources after you quit FnCaps, check System Settings > Keyboard > Keyboard Shortcuts > Input Sources > "Select the previous input source". Restore Keys puts it back to how it was before FnCaps.
+If Control+Space still does not switch input sources after you quit FnCaps, check System Settings > Keyboard > Keyboard Shortcuts > Input Sources > "Select the previous input source". Turn Off & Restore Keys puts it back to how it was before FnCaps.
 
 </details>
 

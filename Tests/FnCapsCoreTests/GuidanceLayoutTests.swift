@@ -266,6 +266,104 @@ private enum GFx {
         }
     }
 
+    // MARK: - A3-06: 한 키 상한과 적용 결과 일치
+
+    /// 서로 다른 언어 `count`개. 영어를 넣으면 첫 소스가 영어다. 중심 언어는 늘 한국어다.
+    private static func manySources(_ count: Int, english: Bool) -> [SourceInfo] {
+        let foreign = ["ko", "ja", "zh-Hans", "zh-Hant", "ru", "uk", "vi", "th", "ar", "he",
+                       "hi", "el", "tr", "pl", "cs", "hu", "bg", "ka", "hy", "sr"]
+        let codes = (english ? ["en"] : []) + foreign
+        return codes.prefix(count).map { makeSource("org.example." + $0, [$0]) }
+    }
+
+    /// 카드의 배치·숫자가 상한을 지키고, 적용한 결과와 그 뒤의 「사용 중」이 카드와 같은지 본다.
+    /// 적용한 뒤의 배치 안내를 후보마다 돌려준다.
+    private static func checkApply(
+        _ count: Int, english: Bool, omitted: Int
+    ) throws -> [(plan: GuidancePlan, lists: KeyLists, after: GuidanceLayout.Ready)] {
+        let note: Comment = "\(count) languages, english \(english)"
+        let sources = manySources(count, english: english)
+        let ids = sources.map(\.id)
+        let live = Set(ids)
+        let base = KeyLists(caps: [ids[0]], fn: [], excluded: Array(ids.dropFirst()))
+        let before = try #require(ready(GFx.input(
+            sources: sources, caps: base.caps, fn: base.fn, system: "ko-KR")), note)
+        #expect(before.languageCount == count, note)
+        #expect(!before.candidates.isEmpty, note)
+
+        return try before.candidates.enumerated().map { index, plan in
+            #expect(plan.caps.count <= KeyLists.maxPerKey, note)
+            #expect(plan.fn.count <= KeyLists.maxPerKey, note)
+            #expect(plan.assigned.count <= KeyLists.maxPerKey, note)
+            #expect(plan.omittedCount == omitted, note)
+            #expect(Set(plan.caps + plan.fn + plan.assigned).count == count - omitted, note)
+
+            let measured = PressReach.measure(KeyLayout(
+                caps: plan.caps, fn: plan.fn, assigned: plan.assigned,
+                sources: sources, entry: plan.entry))
+            #expect(plan.maxPresses == measured?.maxPresses, note)
+            #expect(plan.onePressPercent == measured?.onePressPercent, note)
+            #expect(measured?.unreachable == 0, note)
+
+            let lists = base.applying(plan, live: live)
+            #expect(lists.caps == plan.caps, note)
+            #expect(lists.fn == plan.fn, note)
+            #expect(lists.assigned == plan.assigned, note)
+            #expect(lists.entry == plan.entry, note)
+            #expect(lists.excluded.count == omitted, note)
+
+            let after = try #require(ready(GFx.input(
+                sources: sources, caps: lists.caps, fn: lists.fn, assigned: lists.assigned,
+                entry: lists.entry, system: "ko-KR")), note)
+            #expect(after.candidates.indices.contains(index) && after.inUse[index], note)
+            return (plan, lists, after)
+        }
+    }
+
+    /// 세 목록에 다 들어가는 18개까지는 카드가 켜 둔 언어를 모두 담고, 적용 결과가 카드와 같다.
+    /// 11개부터는 세 목록에 고르게 나눈 후보 하나이고 지정 단축키는 6개를 넘지 않는다.
+    /// (15~17개는 14개·18개와 같은 갈래라 시험 시간을 줄이려고 뺐다.)
+    @Test func cardsMatchAppliedListsUpToEighteenLanguages() throws {
+        let balancedMax = [11: 3, 12: 3, 13: 4, 14: 4, 18: 6]
+        for count in Array(2...14) + [18] {
+            for english in [true, false] {
+                let checked = try Self.checkApply(count, english: english, omitted: 0)
+                guard let maxPresses = balancedMax[count] else { continue }
+                #expect(checked.count == 1)
+                let plan = try #require(checked.first).plan
+                #expect(plan.assigned.count == KeyLists.maxPerKey)
+                #expect(plan.maxPresses == maxPresses, "\(count) languages")
+                #expect(plan.onePressPercent > 0)
+                #expect(plan.entry == EntryChoices())
+            }
+        }
+    }
+
+    /// 18개를 넘으면 앞의 18개만 담고, 나머지는 「사용 안 함」으로 가며 카드가 그 수를 안다.
+    @Test func overEighteenLanguagesReportsOmitted() throws {
+        for count in 19...20 {
+            for english in [true, false] {
+                let checked = try Self.checkApply(count, english: english, omitted: count - 18)
+                #expect(checked.count == 1)
+                let first = try #require(checked.first)
+                #expect(first.after.inUse == [true])
+                let tail = Self.manySources(count, english: english).map(\.id).suffix(count - 18)
+                #expect(Set(first.lists.excluded) == Set(tail))
+            }
+        }
+    }
+
+    /// 사용자의 진입 언어 선택은 폴백 후보도 바꾸지 않는다(D-14).
+    @Test func userEntryDoesNotChangeBalancedCandidate() throws {
+        let sources = Self.manySources(14, english: true)
+        let caps = [sources[0].id]
+        let plain = try #require(Self.ready(GFx.input(
+            sources: sources, caps: caps, fn: [], system: "ko-KR")))
+        let last = try #require(Self.ready(GFx.input(
+            sources: sources, caps: caps, fn: [], entry: .both(.last), system: "ko-KR")))
+        #expect(plain.candidates == last.candidates)
+    }
+
     @Test func noEnglishStillHasCandidatesAndSingleStaysSingle() throws {
         let noEnglish = try #require(Self.ready(GFx.input(
             sources: [GFx.ko2, GFx.ja], caps: [GFx.ko2.id], fn: [GFx.ko2.id, GFx.ja.id])))

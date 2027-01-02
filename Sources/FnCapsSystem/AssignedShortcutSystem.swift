@@ -27,13 +27,17 @@ public enum SystemHotkeys {
         return out
     }
 
-    /// FnCaps가 #60을 F18로 바꿔 둔 동안 시스템 목록에는 원래 조합이 없다. 백업해 둔 원래 #60
-    /// (읽기만, 없으면 ⌃Space)과 #61 기본값 ⌃⌥Space를 더한다(W5, 연구 §3-3).
+    /// FnCaps가 #60을 F18로 바꿔 둔 동안 시스템 목록에는 원래 조합이 없다. 백업해 둔 원래 #60과
+    /// 실제 #60·#61 설정을 읽어 살아 있는 조합만 더한다(W5, 연구 §3-3). 사용자가 macOS에서 꺼 둔
+    /// 조합은 겹침이 아니다. 판정은 FnCapsCore가 하고 여기서는 읽기만 한다(T-04-69).
     private static func extraChords() -> [KeyChord] {
-        let original =
-            ShortcutManager.originalChord(defaults: .standard)
-            ?? KeyChord(keyCode: 49, modifiers: 0x40000)
-        return [original, KeyChord(keyCode: 49, modifiers: 0x40000 | 0x80000)]
+        let domain = "com.apple.symbolichotkeys" as CFString
+        CFPreferencesAppSynchronize(domain)
+        let all = ShortcutPreferences.interpret(
+            raw: CFPreferencesCopyAppValue("AppleSymbolicHotKeys" as CFString, domain))
+        return SystemChordSet.inputSourceExtraChords(
+            backup60: ShortcutManager.originalBackup(defaults: .standard),
+            live60: all?["60"] as? [String: Any], live61: all?["61"] as? [String: Any])
     }
 }
 

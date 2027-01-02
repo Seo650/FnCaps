@@ -389,3 +389,48 @@ private struct Ledger {
         #expect(SwitchPipeline().previewAssigned(ko2, actual: nil, layout: c) == .noop)
     }
 }
+
+/// 아스트라 부분 1의 재현(A1-08, A1-09, A3-04)을 파이프라인 경로로 본다.
+@Suite struct SwitchPipelineListChangeTests {
+    private func layout(_ caps: [SourceID], _ fn: [SourceID], _ entry: EntryLanguage = .next) -> KeyLayout {
+        let sources = [
+            makeSource("E", ["en"]), makeSource("K", ["ko"]), makeSource("J", ["ja"]), makeSource("X", ["fr"]),
+        ]
+        return KeyLayout(caps: caps, fn: fn, sources: sources, entry: .both(entry))
+    }
+
+    @Test func noPreviousStartsFromFreshInstallLayout() {
+        var p = SwitchPipeline()
+        let fresh = layout(["E"], ["K", "J", "E"])
+        p.seed(current: "E", history: [], layout: fresh)
+        #expect(p.preview(.caps, actual: "E", layout: fresh) == .switchTo("K"))
+        let mirror = layout(["E", "J"], ["E"])
+        p.seed(current: "E", history: [], layout: mirror)
+        #expect(p.preview(.fn, actual: "E", layout: mirror) == .switchTo("J"))
+    }
+
+    @Test(arguments: [(EntryLanguage.last, "K"), (EntryLanguage.next, "J")])
+    func copiedCurrentIsLastUsedInNewList(entry: EntryLanguage, expected: SourceID) {
+        var p = SwitchPipeline()
+        p.seed(current: "K", history: ["K", "J"], layout: layout(["E", "K"], ["J", "X"], entry))
+        let copied = layout(["E", "K"], ["J", "X", "K"], entry)
+        p.reconcile(layout: copied)
+        p.observeUser(selected: "K", layout: copied)
+        p.observeUser(selected: "E", layout: copied)
+        #expect(p.preview(.fn, actual: "E", layout: copied) == .switchTo(expected))
+    }
+
+    @Test func movedCurrentAdvancesPastItselfInNewList() {
+        // A3-04: Caps [E, K]에서 쓰던 K를 fn으로 옮긴 뒤, Caps로 영어에 갔다가 fn을 누르면 K 다음인 J로 간다.
+        var p = SwitchPipeline()
+        p.seed(current: "K", history: ["K", "J"], layout: layout(["E", "K"], ["J"]))
+        let moved = layout(["E"], ["K", "J"])
+        p.reconcile(layout: moved)
+        let caps = p.press(.caps, actual: "K", layout: moved)
+        #expect(caps.decision == .switchTo("E"))
+        #expect(p.done("E", moved) == nil)
+        #expect(p.tracker.previous == "K")
+        #expect(p.preview(.fn, actual: "E", layout: moved) == .switchTo("J"))
+        #expect(p.preview(.caps, actual: "E", layout: moved) == .switchTo("K"))
+    }
+}

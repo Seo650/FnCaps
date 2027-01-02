@@ -360,6 +360,43 @@ private func equal(_ a: [String: Any]?, _ b: [String: Any]?) -> Bool {
         #expect(p.entry60 == nil)
     }
 
+    /// A1-16: macOS는 기본 조합을 켜거나 끌 때 `value` 없이 `enabled`만 저장한다. 지우지 않고 그대로 되쓴다.
+    @Test(arguments: [false, true])
+    func enabledOnlyOriginalIsWrittenBackAsIs(enabled: Bool) {
+        let p = FakePrefs(hotkey60: ["enabled": enabled])
+        let m = make(p)
+        #expect(sync { m.apply(keyCode: 79, completion: $0) })
+        #expect(ShortcutOwnership.isOurs(entry: p.entry60, keyCode: 79))
+        #expect(sync { m.restore(force: true, completion: $0) })
+        #expect(equal(p.entry60, ["enabled": enabled]))
+        #expect(m.hasStoredState == false)
+    }
+
+    /// A1-16: 정말 깨진 백업은 계속 항목 삭제로 돌아간다.
+    @Test func malformedBackupsStillDeleteEntry() {
+        func plist(_ value: Any) -> Data {
+            try! PropertyListSerialization.data(fromPropertyList: value, format: .binary, options: 0)
+        }
+        let broken: [(String, Data)] = [
+            ("plist 아님", Data("not a plist".utf8)),
+            ("사전 아님", plist(["enabled"])),
+            ("enabled 없음", plist(["value": ["type": "standard", "parameters": [32, 49, 262144]] as [String: Any]])),
+            ("빈 사전", plist([String: Any]())),
+            ("enabled가 숫자 아님", plist(["enabled": "yes"])),
+            ("value가 사전 아님", plist(["enabled": true, "value": "x"] as [String: Any])),
+            ("parameters 없음", plist(["enabled": true, "value": ["type": "standard"]] as [String: Any])),
+        ]
+        for (name, data) in broken {
+            let p = FakePrefs(hotkey60: userEntry())
+            let d = MemoryDefaults()
+            let m = make(p, d)
+            #expect(sync { m.apply(keyCode: 79, completion: $0) })
+            d.set(data, forKey: ShortcutManager.originalKey)
+            #expect(sync { m.restore(force: true, completion: $0) })
+            #expect(p.entry60 == nil, "\(name)")
+        }
+    }
+
     @Test func noBackupAndOurValueRestoreDeletesEntry() {
         let p = FakePrefs(hotkey60: ours(79))
         let d = MemoryDefaults()
@@ -459,15 +496,57 @@ private func equal(_ a: [String: Any]?, _ b: [String: Any]?) -> Bool {
         let bad = MemoryDefaults()
         bad.set(Data("not a plist".utf8), forKey: ShortcutManager.originalKey)
         #expect(ShortcutManager.originalChord(defaults: bad) == nil)
-        // value가 없다.
-        let noValue = stored(["enabled": true])
-        #expect(ShortcutManager.originalChord(defaults: noValue) == nil)
+        // value가 사전이 아니다.
+        let badValue = stored(["enabled": true, "value": "x"])
+        #expect(ShortcutManager.originalChord(defaults: badValue) == nil)
+    }
+
+    /// `value` 없이 켜기만 한 원본은 macOS 기본 조합 ⌃Space가 살아 있다는 뜻이다.
+    @Test func enabledOriginalWithoutValueIsDefaultChord() {
+        let d = stored(["enabled": true])
+        #expect(ShortcutManager.originalBackup(defaults: d) == .enabled(SystemChordSet.defaultPreviousInputSource))
+        #expect(ShortcutManager.originalChord(defaults: d) == SystemChordSet.defaultPreviousInputSource)
     }
 
     @Test func normalizesNonModifierBits() {
         // 8650752 = 0x840000: fn 비트(0x800000)와 ⌃(0x40000)이 섞인 값은 ⌃만 남긴다.
         let d = stored(["enabled": true, "value": ["type": "standard", "parameters": [32, 123, 8650752]] as [String: Any]])
         #expect(ShortcutManager.originalChord(defaults: d) == KeyChord(keyCode: 123, modifiers: 0x40000))
+    }
+
+    // MARK: originalBackup
+
+    @Test func backupStateWithoutStoredEntry() {
+        #expect(ShortcutManager.originalBackup(defaults: MemoryDefaults()) == .notBackedUp)
+        // 백업했는데 원래 항목이 없었다: macOS 기본값을 쓰던 계정이다.
+        let d = MemoryDefaults()
+        d.set(true, forKey: ShortcutManager.backedUpKey)
+        #expect(ShortcutManager.originalBackup(defaults: d) == .absent)
+    }
+
+    @Test func backupStateDisabled() {
+        // macOS가 기본 조합을 끌 때 쓰는 모양(value 없음)도 꺼짐이다.
+        #expect(ShortcutManager.originalBackup(defaults: stored(["enabled": false])) == .disabled)
+        let full = stored(["enabled": false, "value": ["type": "standard", "parameters": [32, 49, 262144]] as [String: Any]])
+        #expect(ShortcutManager.originalBackup(defaults: full) == .disabled)
+    }
+
+    @Test func backupStateEnabled() {
+        let d = stored(["enabled": true, "value": ["type": "standard", "parameters": [32, 49, 262144]] as [String: Any]])
+        #expect(ShortcutManager.originalBackup(defaults: d) == .enabled(KeyChord(keyCode: 49, modifiers: 0x40000)))
+    }
+
+    @Test func backupStateMalformed() {
+        // 65535는 「지정 안 함」이다. 범위 밖·누락·손상도 조합으로 쓰지 않는다(T-04-76).
+        for parameters in [[65535, 65535, 0], [65535, 128, 0], [65535, -1, 0], [32, 49]] as [[Int]] {
+            let d = stored(["enabled": true, "value": ["type": "standard", "parameters": parameters] as [String: Any]])
+            #expect(ShortcutManager.originalBackup(defaults: d) == .malformed, "\(parameters)")
+        }
+        #expect(ShortcutManager.originalBackup(defaults: stored(["enabled": "yes"])) == .malformed)
+        #expect(ShortcutManager.originalBackup(defaults: stored([:])) == .malformed)
+        let bad = MemoryDefaults()
+        bad.set(Data("not a plist".utf8), forKey: ShortcutManager.originalKey)
+        #expect(ShortcutManager.originalBackup(defaults: bad) == .malformed)
     }
 }
 
@@ -545,6 +624,73 @@ private func equal(_ a: [String: Any]?, _ b: [String: Any]?) -> Bool {
         #expect(sync { make(p, d).restore(force: true, completion: $0) })
         #expect(equal(p.entry60, ours(79)))
         #expect(make(p, d).hasStoredState == false)
+    }
+
+    // MARK: A1-03 반영을 마치지 못한 앱 값 위에서 다시 시도하다 실패
+
+    /// `apply(79)`가 쓰기까지 하고 반영(activate) 중에 죽은 상태. #60은 앱 값이고 managed 기록은 없다.
+    private func killedDuringActivate(original: [String: Any]?) -> (FakePrefs, MemoryDefaults) {
+        let p = FakePrefs(hotkey60: original)
+        let d = MemoryDefaults()
+        ShortcutManager(defaults: d, prefs: hanging(p), now: { 0 }).apply(keyCode: 79) { _ in
+            Issue.record("unexpected completion")
+        }
+        #expect(ShortcutOwnership.isOurs(entry: p.entry60, keyCode: 79))
+        #expect(d.object(forKey: ShortcutManager.managedKey) == nil)
+        return (p, d)
+    }
+
+    private func expectOriginalRestored(_ m: ShortcutManager, _ p: FakePrefs, original: [String: Any]?) {
+        #expect(sync { m.restore(force: true, completion: $0) })
+        #expect(equal(p.entry60, original))
+        #expect(m.hasStoredState == false)
+    }
+
+    @Test(arguments: [false, true], [79, 80])
+    func activateFailureOverUnfinishedValueKeepsOwnership(hasOriginal: Bool, retryKeyCode: Int) {
+        let original = hasOriginal ? userEntry() : nil
+        let (p, d) = killedDuringActivate(original: original)
+        let m = make(p, d)
+        p.activateOK = false
+        #expect(sync { m.apply(keyCode: retryKeyCode, completion: $0) } == false)
+        // 79로 되돌아갔고, 그 값이 앱 것이라는 표시가 남아 있다.
+        #expect(ShortcutOwnership.isOurs(entry: p.entry60, keyCode: 79))
+        #expect(d.object(forKey: ShortcutManager.pendingKeyCodeKey) as? Int == 79)
+        p.activateOK = true
+        expectOriginalRestored(m, p, original: original)
+    }
+
+    @Test(arguments: [false, true])
+    func writeFailureOverUnfinishedValueKeepsOwnership(hasOriginal: Bool) {
+        // 다른 키로 바꾸는 쓰기가 실패하고 되돌리기는 성공하는 경로.
+        let original = hasOriginal ? userEntry() : nil
+        let (p, d) = killedDuringActivate(original: original)
+        let base = p.prefs
+        let rejects80 = ShortcutPreferences(
+            read: base.read,
+            write: { new in
+                ShortcutOwnership.isOurs(entry: new["60"] as? [String: Any], keyCode: 80) ? false : base.write(new)
+            },
+            canActivate: base.canActivate, activate: base.activate)
+        let m = ShortcutManager(defaults: d, prefs: rejects80, now: { 0 })
+        #expect(sync { m.apply(keyCode: 80, completion: $0) } == false)
+        #expect(ShortcutOwnership.isOurs(entry: p.entry60, keyCode: 79))
+        #expect(d.object(forKey: ShortcutManager.pendingKeyCodeKey) as? Int == 79)
+        expectOriginalRestored(m, p, original: original)
+    }
+
+    @Test func activateFailureOverManagedValueClearsPending() {
+        // managed 기록이 이미 덮는 앱 값으로 되돌렸으면 pending은 남기지 않는다.
+        let p = FakePrefs(hotkey60: userEntry())
+        let d = MemoryDefaults()
+        let m = make(p, d)
+        #expect(sync { m.apply(keyCode: 79, completion: $0) })
+        p.activateOK = false
+        #expect(sync { m.apply(keyCode: 80, completion: $0) } == false)
+        #expect(d.object(forKey: ShortcutManager.managedKey) as? Int == 79)
+        #expect(d.object(forKey: ShortcutManager.pendingKeyCodeKey) == nil)
+        p.activateOK = true
+        expectOriginalRestored(m, p, original: userEntry())
     }
 
     @Test func crashAfterApplyCompleteKeepsOriginalAppShapedValue() {

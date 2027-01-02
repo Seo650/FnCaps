@@ -71,6 +71,23 @@ private let cmd: UInt64 = 0x100000
         #expect(result == .accepted(chord, takenFrom: nil))
     }
 
+    @Test func usableShortcutNeedsModifierAndOrdinaryKey() {
+        // A1-11: 녹화를 거치지 않고 저장소에서 온 조합도 같은 기준으로 거른다.
+        for flags in [ctrl, opt, shift, cmd, ctrl | opt] {
+            #expect(ChordValidation.isUsableShortcut(KeyChord(keyCode: 0, modifiers: flags)))
+        }
+        #expect(ChordValidation.isUsableShortcut(KeyChord(keyCode: 122, modifiers: ctrl)))  // F1
+        #expect(!ChordValidation.isUsableShortcut(KeyChord(keyCode: 0, modifiers: 0)))
+        // ⇪·fn 비트는 KeyChord가 버리므로 수정 키 없음과 같다.
+        #expect(!ChordValidation.isUsableShortcut(KeyChord(keyCode: 0, modifiers: 0x10000 | 0x800000)))
+        for keyCode in ChordValidation.modifierKeyCodes {
+            #expect(!ChordValidation.isUsableShortcut(KeyChord(keyCode: keyCode, modifiers: ctrl)), "keyCode \(keyCode)")
+        }
+        for keyCode in CapsKey.candidates.map({ UInt16($0.keyCode) }) {
+            #expect(!ChordValidation.isUsableShortcut(KeyChord(keyCode: keyCode, modifiers: ctrl)), "keyCode \(keyCode)")
+        }
+    }
+
     @Test func blocksTypingForShiftAndOptionAlone() {
         #expect(ChordValidation.blocksTyping(KeyChord(keyCode: 38, modifiers: shift)))
         // IN-04: ⌥ 하나뿐인 조합도 ⌥로 치는 특수 문자·죽은 키를 가로챈다.
@@ -95,6 +112,35 @@ private let cmd: UInt64 = 0x100000
         }
         // Space는 ⌥로 줄 바꿈 없는 공백을 내므로 알린다.
         #expect(ChordValidation.blocksTyping(KeyChord(keyCode: 49, modifiers: opt)))
+    }
+
+    // MARK: TypingImpact
+
+    @Test func typingImpactShiftedForShiftAlone() {
+        #expect(ChordValidation.typingImpact(KeyChord(keyCode: 38, modifiers: shift)) == .shifted)
+        // ⇧1처럼 숫자 키도 기호(「!」)를 내므로 같은 경고다.
+        #expect(ChordValidation.typingImpact(KeyChord(keyCode: 18, modifiers: shift)) == .shifted)
+    }
+
+    @Test func typingImpactSpecialCharacterForOption() {
+        #expect(ChordValidation.typingImpact(KeyChord(keyCode: 38, modifiers: opt)) == .specialCharacter)
+        #expect(ChordValidation.typingImpact(KeyChord(keyCode: 38, modifiers: opt | shift)) == .specialCharacter)
+        #expect(ChordValidation.typingImpact(KeyChord(keyCode: 49, modifiers: opt)) == .specialCharacter)
+    }
+
+    @Test func typingImpactNilForKeysThatTypeNothing() {
+        for keyCode in ChordValidation.nonCharacterKeyCodes {
+            for flags in [shift, opt, opt | shift] {
+                #expect(ChordValidation.typingImpact(KeyChord(keyCode: keyCode, modifiers: flags)) == nil,
+                        "keyCode \(keyCode)")
+            }
+        }
+    }
+
+    @Test func typingImpactNilForOtherModifiers() {
+        for flags in [0, ctrl, cmd, ctrl | shift, ctrl | opt, opt | cmd, shift | cmd, ctrl | opt | shift] {
+            #expect(ChordValidation.typingImpact(KeyChord(keyCode: 38, modifiers: flags)) == nil, "flags \(flags)")
+        }
     }
 
     // MARK: AssignedShortcutPolicy
@@ -146,6 +192,109 @@ private let cmd: UInt64 = 0x100000
         #expect(set.contains(KeyChord(keyCode: 49, modifiers: cmd)))
     }
 
+    // MARK: #60·#61 추가 조합
+
+    private let ctrlSpace = KeyChord(keyCode: 49, modifiers: ctrl)
+    private let ctrlOptSpace = KeyChord(keyCode: 49, modifiers: ctrl | opt)
+
+    /// `AppleSymbolicHotKeys` 항목 하나. 숫자는 시스템이 주는 것처럼 NSNumber로 들어간다.
+    private func entry(enabled: Any, _ parameters: [Any]? = nil) -> [String: Any] {
+        var out: [String: Any] = ["enabled": enabled]
+        if let parameters { out["value"] = ["type": "standard", "parameters": parameters] as [String: Any] }
+        return out
+    }
+
+    @Test func inputSourceDefaultsMatchMacOS() {
+        #expect(SystemChordSet.defaultPreviousInputSource == ctrlSpace)
+        #expect(SystemChordSet.defaultNextInputSource == ctrlOptSpace)
+    }
+
+    @Test func resolveMissingEntryUsesDefault() {
+        #expect(SystemChordSet.resolveSymbolicEntry(nil, defaultChord: ctrlSpace) == ctrlSpace)
+    }
+
+    @Test func resolveDisabledEntryIsNil() {
+        // macOS는 기본 조합을 끌 때 value 없이 enabled만 저장한다.
+        #expect(SystemChordSet.resolveSymbolicEntry(entry(enabled: false), defaultChord: ctrlSpace) == nil)
+        #expect(SystemChordSet.resolveSymbolicEntry(
+            entry(enabled: false, [32, 49, 262144]), defaultChord: ctrlSpace) == nil)
+    }
+
+    @Test func resolveEnabledEntryUsesItsChord() {
+        #expect(SystemChordSet.resolveSymbolicEntry(
+            entry(enabled: true, [65535, 38, 0x140000]), defaultChord: ctrlSpace)
+            == KeyChord(keyCode: 38, modifiers: ctrl | cmd))
+        // 경계값 0과 127은 받는다.
+        #expect(SystemChordSet.resolveSymbolicEntry(
+            entry(enabled: true, [97, 0, 0x40000]), defaultChord: ctrlSpace) == KeyChord(keyCode: 0, modifiers: ctrl))
+        #expect(SystemChordSet.resolveSymbolicEntry(
+            entry(enabled: true, [65535, 127, 0x40000]), defaultChord: ctrlSpace)
+            == KeyChord(keyCode: 127, modifiers: ctrl))
+    }
+
+    /// macOS가 기본 조합을 켜기만 해 `value` 없이 저장한 모양은 기본값이 살아 있는 것이다.
+    @Test func resolveEnabledWithoutValueUsesDefault() {
+        #expect(SystemChordSet.resolveSymbolicEntry(["enabled": true], defaultChord: ctrlSpace) == ctrlSpace)
+        #expect(SystemChordSet.resolveSymbolicEntry(["enabled": false], defaultChord: ctrlSpace) == nil)
+    }
+
+    @Test func resolveUnassignedOrBrokenEntryIsNil() {
+        // T-04-76: 미지정(65535)·범위 밖·손상 값은 겹침으로 세지 않는다.
+        let broken: [[String: Any]] = [
+            entry(enabled: true, [65535, 65535, 0]),
+            entry(enabled: true, [65535, 128, 0x40000]),
+            entry(enabled: true, [65535, -1, 0x40000]),
+            entry(enabled: true, [32, 49]),
+            entry(enabled: true, [32, "49", 262144]),
+            entry(enabled: true, [32, 49, "x"]),
+            entry(enabled: "yes", [32, 49, 262144]),
+            ["value": ["parameters": [32, 49, 262144]] as [String: Any]],
+            ["enabled": true, "value": "x"],
+            [:],
+        ]
+        for (i, e) in broken.enumerated() {
+            #expect(SystemChordSet.resolveSymbolicEntry(e, defaultChord: ctrlSpace) == nil, "case \(i)")
+        }
+    }
+
+    @Test func extraChordsFollowBackupFor60() {
+        let custom = KeyChord(keyCode: 38, modifiers: ctrl | cmd)
+        let off = entry(enabled: false)
+        // 백업이 있으면 실제 #60(FnCaps가 바꿔 둔 F18)은 보지 않는다.
+        let live = entry(enabled: true, [65535, 79, 0])
+        func chords(_ backup: ShortcutManager.OriginalBackup) -> [KeyChord] {
+            SystemChordSet.inputSourceExtraChords(backup60: backup, live60: live, live61: off)
+        }
+        #expect(chords(.enabled(custom)) == [custom])
+        #expect(chords(.absent) == [ctrlSpace])
+        #expect(chords(.disabled) == [])
+        #expect(chords(.malformed) == [])
+    }
+
+    @Test func extraChordsReadLive60WithoutBackup() {
+        let off = entry(enabled: false)
+        func chords(_ live60: [String: Any]?) -> [KeyChord] {
+            SystemChordSet.inputSourceExtraChords(backup60: .notBackedUp, live60: live60, live61: off)
+        }
+        #expect(chords(nil) == [ctrlSpace])
+        #expect(chords(off) == [])
+        #expect(chords(entry(enabled: true, [65535, 38, 0x40000])) == [KeyChord(keyCode: 38, modifiers: ctrl)])
+    }
+
+    @Test func extraChordsReadLive61() {
+        func chords(_ live61: [String: Any]?) -> [KeyChord] {
+            SystemChordSet.inputSourceExtraChords(backup60: .disabled, live60: nil, live61: live61)
+        }
+        #expect(chords(nil) == [ctrlOptSpace])
+        #expect(chords(entry(enabled: false)) == [])
+        #expect(chords(entry(enabled: false, [32, 49, 786432])) == [])
+        #expect(chords(entry(enabled: true, [32, 49, 786432])) == [ctrlOptSpace])
+        #expect(chords(entry(enabled: true, [65535, 38, 0x40000])) == [KeyChord(keyCode: 38, modifiers: ctrl)])
+        // 둘 다 없으면 macOS 기본값 두 개다.
+        #expect(SystemChordSet.inputSourceExtraChords(backup60: .notBackedUp, live60: nil, live61: nil)
+            == [ctrlSpace, ctrlOptSpace])
+    }
+
     // MARK: ShortcutMatcher
 
     private let jChord = KeyChord(keyCode: 38, modifiers: ctrl | opt)
@@ -183,11 +332,74 @@ private let cmd: UInt64 = 0x100000
         #expect(m.handle(isDown: true, keyCode: 38, flags: ctrl | opt, autorepeat: true) == .swallow)
     }
 
+    @Test func matcherNeverSwallowsKeyWithoutModifier() {
+        // A1-11: 수정 키 없는 조합이 표에 직접 들어와도 일반 글쇠를 삼키지 않는다.
+        var m = ShortcutMatcher(table: [KeyChord(keyCode: 0, modifiers: 0): "K"])
+        #expect(m.handle(isDown: true, keyCode: 0, flags: 0, autorepeat: false) == .pass)
+        #expect(m.handle(isDown: true, keyCode: 0, flags: 0, autorepeat: true) == .pass)
+        #expect(m.handle(isDown: false, keyCode: 0, flags: 0, autorepeat: false) == .pass)
+        #expect(m.handle(isDown: true, keyCode: 0, flags: 0x10000, autorepeat: false) == .pass)
+    }
+
     @Test func matcherResetForgetsSwallowedKey() {
         var m = ShortcutMatcher(table: [jChord: "R"])
         _ = m.handle(isDown: true, keyCode: 38, flags: ctrl | opt, autorepeat: false)
         m.reset()
         #expect(m.handle(isDown: false, keyCode: 38, flags: ctrl | opt, autorepeat: false) == .pass)
+    }
+
+    /// 겹친 단축키 시험용 표와 두 키를 누른 상태(⌃A → ko, ⌃S → ja). 수정 키 ⌃는 먼저 뗀 것으로 본다(A3-02).
+    private func overlappedMatcher() -> ShortcutMatcher {
+        var m = ShortcutMatcher(table: [
+            KeyChord(keyCode: 0, modifiers: ctrl): "ko",
+            KeyChord(keyCode: 1, modifiers: ctrl): "ja",
+        ])
+        #expect(m.handle(isDown: true, keyCode: 0, flags: ctrl, autorepeat: false) == .switchTo("ko"))
+        #expect(m.handle(isDown: true, keyCode: 1, flags: ctrl, autorepeat: false) == .switchTo("ja"))
+        return m
+    }
+
+    @Test func matcherSwallowsOverlappedKeysInAnyReleaseOrder() {
+        // A3-02: 떼는 순서와 상관없이 두 키의 자동 반복과 뗌을 모두 삼킨다.
+        for order: [UInt16] in [[0, 1], [1, 0]] {
+            var m = overlappedMatcher()
+            for key in order {
+                #expect(m.handle(isDown: true, keyCode: key, flags: 0, autorepeat: true) == .swallow)
+                #expect(m.handle(isDown: false, keyCode: key, flags: 0, autorepeat: false) == .swallow)
+            }
+            for key in order {
+                #expect(m.handle(isDown: true, keyCode: key, flags: 0, autorepeat: false) == .pass)
+                #expect(m.handle(isDown: false, keyCode: key, flags: 0, autorepeat: false) == .pass)
+            }
+        }
+    }
+
+    @Test func matcherPausedStillSwallowsOverlappedKeyUps() {
+        var m = overlappedMatcher()
+        m.paused = true
+        #expect(m.handle(isDown: false, keyCode: 0, flags: 0, autorepeat: false) == .swallow)
+        #expect(m.handle(isDown: false, keyCode: 1, flags: 0, autorepeat: false) == .swallow)
+        #expect(m.handle(isDown: true, keyCode: 0, flags: ctrl, autorepeat: false) == .pass)
+        #expect(m.handle(isDown: true, keyCode: 1, flags: ctrl, autorepeat: false) == .pass)
+    }
+
+    @Test func matcherResetForgetsOverlappedKeys() {
+        var m = overlappedMatcher()
+        m.reset()
+        #expect(m.handle(isDown: false, keyCode: 0, flags: 0, autorepeat: false) == .pass)
+        #expect(m.handle(isDown: false, keyCode: 1, flags: 0, autorepeat: false) == .pass)
+    }
+
+    @Test func matcherRecoversFromMissedKeyUp() {
+        // A3-02: 짝 keyUp을 놓쳐도 같은 키의 새 누름은 새로 판정한다.
+        var m = ShortcutMatcher(table: [KeyChord(keyCode: 0, modifiers: ctrl): "ko"])
+        #expect(m.handle(isDown: true, keyCode: 0, flags: ctrl, autorepeat: false) == .switchTo("ko"))
+        #expect(m.handle(isDown: true, keyCode: 0, flags: 0, autorepeat: false) == .pass)
+        #expect(m.handle(isDown: false, keyCode: 0, flags: 0, autorepeat: false) == .pass)
+        #expect(m.handle(isDown: true, keyCode: 0, flags: ctrl, autorepeat: false) == .switchTo("ko"))
+        // 이번에도 뗌을 놓친 채 같은 단축키를 다시 누르면 다시 전환한다.
+        #expect(m.handle(isDown: true, keyCode: 0, flags: ctrl, autorepeat: false) == .switchTo("ko"))
+        #expect(m.handle(isDown: false, keyCode: 0, flags: 0, autorepeat: false) == .swallow)
     }
 
     // MARK: ChordFormatter

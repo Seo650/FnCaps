@@ -64,11 +64,14 @@ struct CandidateList<Host: CandidateRequesting>: View {
     /// D-07: 순번만 굵게(`DS.bodyEmphasis`), 나머지 사실은 `DS.rowTitle` + `.secondary`.
     /// `help.cand.head` 키는 만들지 않는다 — 두 `Text`로 나눠 굵기를 다르게 그린다.
     private func header(_ index: Int) -> some View {
-        HStack(spacing: DS.s(4)) {
+        let maxPresses = ready.candidates[index].maxPresses
+        // 1번이면 복수형이 맞지 않는 언어가 있어 숫자 없는 전용 문장을 쓴다(A4-15).
+        let pressText = maxPresses == 1
+            ? L("help.cand.maxPress.one") : LF("help.cand.maxPress", maxPresses)
+        return HStack(spacing: DS.s(4)) {
             Text(verbatim: rankText(index))
                 .font(DS.bodyEmphasis)
-            Text(verbatim: " · " + shortcutText(index)
-                 + LF("help.cand.maxPress", ready.candidates[index].maxPresses))
+            Text(verbatim: " · " + shortcutText(index) + pressText)
                 .font(DS.rowTitle)
                 .foregroundStyle(.secondary)
         }
@@ -92,6 +95,8 @@ struct CandidateList<Host: CandidateRequesting>: View {
 
     /// 배치 개요 + 장점 한 줄(UAT U-2·U-4). 모양마다 문구가 하나다.
     private func whyText(_ plan: GuidancePlan) -> String {
+        // 세 목록의 상한을 넘어 빠진 언어가 있으면 「모든 언어에 갑니다」 대신 그 수를 알린다(A3-06).
+        if plan.omittedCount > 0 { return LF("help.cand.why.partial", plan.omittedCount) }
         switch plan.kind {
         case .capsOnly: return L("help.cand.why.capsOnly")
         case .macOSCaps: return L("help.cand.why.macOSCaps")
@@ -184,7 +189,7 @@ struct CandidatePicture: View {
                 ? LF("help.cand.caps.back", key, tiles.row(first).name)
                 : LF("help.cand.press.one", key, tiles.row(first).name)
         }
-        // 진입 언어가 「다음 언어」인 2개 이상 목록: 누를 때마다 다음 칸으로 간다.
+        // 루프 진입 언어가 「마지막 사용의 다음」(.next)인 2개 이상 목록: 누를 때마다 다음 칸으로 간다.
         return LF("help.cand.fn.cycle", key)
     }
 
@@ -209,7 +214,7 @@ struct CandidatePicture: View {
     var fnCaption: String? {
         guard let first = plan.fn.first else { return nil }
         let key = "fn"
-        // 두 칸 + 다음 언어: 목록 밖에서 와도 「지금 안 쓰는 쪽」으로 가므로 역시 오가는 표기다.
+        // 두 칸 + 「마지막 사용의 다음」(.next): 목록 밖에서 와도 「지금 안 쓰는 쪽」으로 가므로 역시 오가는 표기다.
         if plan.fn.count == 2, coversAll(plan.fn) || plan.entry.fn == .next {
             return LF("help.cand.toggle", key,
                       tiles.row(plan.fn[0]).name, tiles.row(plan.fn[1]).name)

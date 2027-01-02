@@ -141,7 +141,7 @@ FnCaps 不會記錄你輸入的內容。它只在兩種情況下連上網際網�
 <summary><b>已知限制</b></summary>
 
 - 密碼欄位：macOS 讓密碼欄位保持英文，因此 FnCaps 不會在其中切換語言，按住 Caps Lock 也不會開啟 Caps Lock。
-- Control+Space：FnCaps 開啟時不會切換輸入方式。關閉或結束 FnCaps 後會恢復正常。
+- 「選擇上一個輸入方式」快速鍵（預設 Control+Space）：使用 Caps Lock 切換期間會暫時變更，在已排除的 App 中也維持不變。關閉、結束 FnCaps 或清空 Caps Lock 列表後恢復。
 - 語言指示器：快速按下按鍵時，macOS 在游標旁顯示的小指示器可能與實際使用的語言不同。選單列顯示的才是正確的。
 - 英文配置：FnCaps 將 ABC 和 U.S. 視為英文。ABC – AZERTY 和 ABC – QWERTZ 分別計為法文和德文。
 - Karabiner-Elements 和 gksdud：這些應用程式會變更相同的按鍵。使用 `caps_lock` 的 Karabiner 規則會在 FnCaps 看到按鍵之前先取走它。其中一個應用程式執行時，FnCaps 會顯示警告。
@@ -154,7 +154,7 @@ FnCaps 不會記錄你輸入的內容。它只在兩種情況下連上網際網�
 
 如果 Caps Lock 無法使用：
 
-- 在 FnCaps 中，從選單列圖示選擇「還原按鍵」，或在「設定 > 一般」中按「立即還原」。這會將 Caps Lock 與輸入方式快速鍵還原成 FnCaps 之前的狀態。
+- 在 FnCaps 中，從選單列圖示選擇「關閉 FnCaps 並還原按鍵」，或在「設定 > 一般」中按「立即還原」。這會關閉 FnCaps 並將 Caps Lock 與輸入方式快速鍵還原為使用前的狀態；再次使用時重新開啟 FnCaps。
 - 如果 FnCaps 未執行，例如當機之後，Caps Lock 可能仍維持重新對應而沒有作用。在終端機中清除重新對應，然後再次打開 FnCaps：
 
   ```sh
@@ -167,7 +167,7 @@ FnCaps 不會記錄你輸入的內容。它只在兩種情況下連上網際網�
   scripts/caps-recover.sh --restore
   ```
 
-結束 FnCaps 後，如果 Control+Space 仍無法切換輸入方式，請檢查系統設定 > 鍵盤 > 鍵盤快速鍵 > 輸入方式 >「選擇上一個輸入方式」。「還原按鍵」會將其還原成 FnCaps 之前的狀態。
+結束 FnCaps 後，如果 Control+Space 仍無法切換輸入方式，請檢查系統設定 > 鍵盤 > 鍵盤快速鍵 > 輸入方式 >「選擇上一個輸入方式」。「關閉 FnCaps 並還原按鍵」會將其還原成 FnCaps 之前的狀態。
 
 </details>
 

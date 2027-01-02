@@ -9,6 +9,27 @@ struct TileKey: Hashable {
     let id: SourceID
 }
 
+/// 단축키를 지정한 직후 한 번만 보이는 안내(2027-01-01 사용자 승인). 지워지면 다시 나오지 않는다.
+enum PostAssignNotice: Equatable, Identifiable {
+    /// 시스템 단축키와 겹침. 지워진 뒤에는 단축키 앞 주황 경고 아이콘만 남는다.
+    case conflict(sourceID: SourceID, text: String)
+    /// ⌥·⌥⇧ 조합이 특수 문자 입력을 가로챔.
+    case optionTyping(sourceID: SourceID, text: String)
+
+    var id: String {
+        switch self {
+        case let .conflict(sourceID, _): return "conflict." + sourceID
+        case let .optionTyping(sourceID, _): return "optionTyping." + sourceID
+        }
+    }
+
+    var text: String {
+        switch self {
+        case let .conflict(_, text), let .optionTyping(_, text): return text
+        }
+    }
+}
+
 /// 키와 언어 쪽의 화면 상태 계약. 설정값은 넣지 않는다.
 /// 04-16이 쓰고 04-17이 끌기 상태를 더한다. 이 파일은 모델을 부르지 않는다(모델 반영은 KeysPage의 놓기 한 곳).
 final class KeysPageState: ObservableObject {
@@ -26,6 +47,8 @@ final class KeysPageState: ObservableObject {
     @Published var zoneFrames: [SourceList: CGRect] = [:]
     /// 진입 언어 ⓘ 팝오버. 한 번에 하나(04.4 D-21).
     @Published var entryInfoOpen: SourceList?
+    /// 지정 단축키 겹침 경고 팝오버. 한 번에 하나.
+    @Published var conflictInfoOpen: SourceID?
     /// Caps·fn 고리 중심(좌표계 "keys"). 포인터 각도를 잴 때 쓴다.
     @Published var ringCenters: [SourceList: CGPoint] = [:]
 
@@ -40,6 +63,8 @@ final class KeysPageState: ObservableObject {
     @Published private(set) var recordingMessage: String?
     /// 빼앗기 알림(「%@에서 옮김」). 다음 녹화 시작·쪽 이동 때 지운다.
     @Published private(set) var lastNotice: String?
+    /// 지정 직후 1회 안내. 빼앗기 알림과 같은 때 지우고, 그 소스의 사정이 바뀌면 먼저 지운다.
+    @Published private(set) var transientNotices: [PostAssignNotice] = []
 
     /// 녹화 처리 묶음. KeysPage가 만들어 넘긴다. 이 파일은 모델을 직접 부르지 않는다.
     struct RecordHandlers {
@@ -51,6 +76,8 @@ final class KeysPageState: ObservableObject {
         let message: (ChordValidation.Refusal) -> String
         let format: (KeyChord) -> String
         let takenNotice: (SourceID) -> String
+        /// 저장을 마친 조합의 지정 직후 안내. commit 뒤에 불러야 겹침 판정이 새 값이다.
+        let postAssignNotices: (SourceID, KeyChord) -> [PostAssignNotice]
         /// 접근성 알림에 넣을 소스 이름.
         let sourceName: (SourceID) -> String
     }
@@ -107,10 +134,11 @@ final class KeysPageState: ObservableObject {
     func startRecording(_ id: SourceID, handlers: RecordHandlers, interactive: Bool = true) {
         if recordingID != nil { endRecording() }
         guard drag == nil else { return }
+        conflictInfoOpen = nil
         recordingID = id
         recordingModifiers = 0
         recordingMessage = nil
-        lastNotice = nil
+        clearNotice()
         self.handlers = handlers
         handlers.began()
         guard interactive else { return }
@@ -118,12 +146,41 @@ final class KeysPageState: ObservableObject {
         recordMonitor = NSEvent.addLocalMonitorForEvents(
             matching: [.keyDown, .flagsChanged, .leftMouseDown, .rightMouseDown]
         ) { [weak self] event in
-            self?.handleRecordEvent(event) ?? event
+            // 처리기가 nil을 돌려준 키는 그대로 소비한다. `?? event`로 되살리면 설정 창으로 샌다(A3-05).
+            guard let self else { return event }
+            return self.handleRecordEvent(event)
         }
     }
 
-    /// 빼앗기 알림을 지운다. 쪽 이동·창 닫기에서 부른다.
-    func clearNotice() { lastNotice = nil }
+    /// 지정 직후 알림(빼앗기·1회 안내)을 지운다. 새 녹화·단축키 지우기·쪽 이동·창 닫기에서 부른다.
+    func clearNotice() {
+        lastNotice = nil
+        transientNotices = []
+    }
+
+    /// 지정 목록에서 빠졌거나 단축키가 지워졌거나 겹침이 풀린 소스의 1회 안내만 지운다.
+    func pruneTransientNotices(assignedIDs: Set<SourceID>, chordIDs: Set<SourceID>,
+                               conflictIDs: Set<SourceID>) {
+        let kept = transientNotices.filter { notice in
+            switch notice {
+            case let .conflict(id, _):
+                return assignedIDs.contains(id) && chordIDs.contains(id) && conflictIDs.contains(id)
+            case let .optionTyping(id, _):
+                return assignedIDs.contains(id) && chordIDs.contains(id)
+            }
+        }
+        // 스냅숏마다 부르므로 바뀐 때만 알린다.
+        if kept != transientNotices { transientNotices = kept }
+    }
+
+    /// 열린 겹침 설명 팝오버의 소스가 지정 목록에서 빠졌거나 단축키가 지워졌거나 겹침이 풀렸으면 닫는다.
+    func pruneConflictInfo(assignedIDs: Set<SourceID>, chordIDs: Set<SourceID>,
+                           conflictIDs: Set<SourceID>) {
+        guard let id = conflictInfoOpen else { return }
+        if !(assignedIDs.contains(id) && chordIDs.contains(id) && conflictIDs.contains(id)) {
+            conflictInfoOpen = nil
+        }
+    }
 
     #if DEBUG
     /// 렌더 전용: 녹화 값만 넣는다. 감시·처리 묶음·탭 멈춤은 건드리지 않는다(T-04-75).
@@ -135,6 +192,9 @@ final class KeysPageState: ObservableObject {
 
     /// 렌더 전용: 빼앗기 알림만 넣는다.
     func debugNotice(_ text: String?) { lastNotice = text }
+
+    /// 렌더 전용: 지정 직후 1회 안내만 넣는다.
+    func debugTransientNotices(_ notices: [PostAssignNotice]) { transientNotices = notices }
     #endif
 
     /// 녹화를 끝낸다. 감시 제거와 탭 멈춤 해제는 이 한 곳에서만 한다(T-04-72). 멱등.
@@ -199,7 +259,16 @@ final class KeysPageState: ObservableObject {
             if let takenFrom {
                 let notice = handlers.takenNotice(takenFrom)
                 lastNotice = notice
+                transientNotices = []
                 handlers.announce(notice)
+            } else {
+                let post = handlers.postAssignNotices(id, chord)
+                transientNotices = post
+                post.forEach { handlers.announce($0.text) }
+                // ⇧ 경고는 상자에 계속 보이므로 여기서는 소리로만 알린다.
+                if ChordValidation.typingImpact(chord) == .shifted {
+                    handlers.announce(LF("keys.assigned.typing", handlers.format(chord)))
+                }
             }
             endRecording()
             return nil
@@ -249,6 +318,7 @@ final class KeysPageState: ObservableObject {
                interactive: Bool = true) {
         if recordingID != nil { endRecording() }
         guard drag == nil else { return }
+        conflictInfoOpen = nil
         gestureStarted = true
         lastCounts = counts
         hoveredID = nil

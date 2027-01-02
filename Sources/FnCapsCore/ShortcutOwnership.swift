@@ -62,10 +62,19 @@ public enum ShortcutOwnership {
         return true
     }
 
-    /// 복원에 쓸 수 있는 모양인가: `enabled`와 `value.parameters` 3개.
+    /// 단축키 항목의 가상 키코드(`parameters[1]`). 표준 모양이 아니면 nil.
+    static func keyCode(of entry: [String: Any]?) -> Int? {
+        guard let params = (entry?["value"] as? [String: Any])?["parameters"] as? [Any], params.count == 3
+        else { return nil }
+        return (params[1] as? NSNumber)?.intValue
+    }
+
+    /// 복원에 쓸 수 있는 모양인가: `enabled`가 있어야 하고, `value`가 있으면 `value.parameters`가 3개여야 한다.
+    /// macOS는 기본 조합을 켜거나 끌 때 `value` 없이 `enabled`만 저장하므로 그 모양도 받는다(A1-16).
     public static func isWellFormed(_ entry: [String: Any]) -> Bool {
-        guard entry["enabled"] is NSNumber,
-            let params = (entry["value"] as? [String: Any])?["parameters"] as? [Any], params.count == 3
+        guard entry["enabled"] is NSNumber else { return false }
+        guard let value = entry["value"] else { return true }
+        guard let params = (value as? [String: Any])?["parameters"] as? [Any], params.count == 3
         else { return false }
         return true
     }
@@ -148,18 +157,41 @@ public final class ShortcutManager {
         (try? PropertyListSerialization.propertyList(from: data, options: [], format: nil)) as? [String: Any]
     }
 
-    /// W5: 백업해 둔 #60 원래 조합을 읽기만 한다. 손상 값·꺼진 값은 nil(T-04-76).
-    /// 04-21이 겹침 집합의 extraChords로 쓴다.
-    public static func originalChord(defaults: UserDefaults) -> KeyChord? {
-        guard let data = defaults.data(forKey: originalKey),
-            let entry = Self.decodeEntry(data),
-            ShortcutOwnership.isWellFormed(entry),
-            (entry["enabled"] as? NSNumber)?.boolValue == true,
-            let params = (entry["value"] as? [String: Any])?["parameters"] as? [Any], params.count == 3,
-            let keyCode = (params[1] as? NSNumber)?.uint16Value,
+    /// 백업해 둔 #60 원래 값의 상태. 겹침 판정(`SystemChordSet.inputSourceExtraChords`)만 쓰고
+    /// 복원 판단에는 쓰지 않는다.
+    public enum OriginalBackup: Equatable, Sendable {
+        /// 백업이 없다(FnCaps가 #60을 바꾸지 않음). 실제 #60 설정을 봐야 한다.
+        case notBackedUp
+        /// 백업 시점에 #60 항목이 없었다(macOS 기본값 사용).
+        case absent
+        /// 백업 원본이 꺼져 있었다(`{enabled: false}`만 있는 모양 포함).
+        case disabled
+        /// 백업 원본이 켜져 있었고 조합이 유효하다.
+        case enabled(KeyChord)
+        /// 백업 데이터가 손상되었거나 형식이 맞지 않는다(T-04-76).
+        case malformed
+    }
+
+    /// W5: 백업해 둔 #60 원래 값을 읽기만 한다. 키코드는 0~127만 받고 65535(미지정)는 `.malformed`다.
+    public static func originalBackup(defaults: UserDefaults) -> OriginalBackup {
+        guard let data = defaults.data(forKey: originalKey) else {
+            return defaults.bool(forKey: backedUpKey) ? .absent : .notBackedUp
+        }
+        guard let entry = decodeEntry(data), let enabled = entry["enabled"] as? NSNumber else { return .malformed }
+        guard enabled.boolValue else { return .disabled }
+        // `value` 없이 켜기만 한 모양은 macOS 기본 조합이 살아 있다는 뜻이다.
+        guard entry["value"] != nil else { return .enabled(SystemChordSet.defaultPreviousInputSource) }
+        guard let params = (entry["value"] as? [String: Any])?["parameters"] as? [Any], params.count == 3,
+            let keyCode = (params[1] as? NSNumber)?.intValue, (0...127).contains(keyCode),
             let modifiers = (params[2] as? NSNumber)?.uint64Value
-        else { return nil }
-        return KeyChord(keyCode: keyCode, modifiers: modifiers)
+        else { return .malformed }
+        return .enabled(KeyChord(keyCode: UInt16(keyCode), modifiers: modifiers))
+    }
+
+    /// 백업해 둔 #60 원래 조합. 켜져 있고 유효한 값만 돌려주고 나머지는 nil이다(T-04-76).
+    public static func originalChord(defaults: UserDefaults) -> KeyChord? {
+        guard case .enabled(let chord) = originalBackup(defaults: defaults) else { return nil }
+        return chord
     }
 
     private func same(_ a: [String: Any]?, _ b: [String: Any]?) -> Bool {
@@ -253,7 +285,9 @@ public final class ShortcutManager {
             if !writeEntry(ShortcutOwnership.entry(keyCode: keyCode), base: all) {
                 // 쓰기 직전 값으로 되돌린다.
                 // 되돌리기가 확인됐을 때만 키코드 표시를 지운다(WR-03). 실패하면 표시를 남겨 복원이 우리 값으로 판정하게 한다.
-                if writeEntry(entry, base: prefs.read() ?? all) { rollbackKeys() }
+                if writeEntry(entry, base: prefs.read() ?? all) {
+                    rollbackKeys(revertedEntry: entry, revertedWasOurs: ours)
+                }
                 failApply()
                 completion(false)
                 return
@@ -269,7 +303,9 @@ public final class ShortcutManager {
                 self.nextApplyAt = nil
                 completion(true)
             } else {
-                if self.writeEntry(entry, base: self.prefs.read() ?? all) { self.rollbackKeys() }
+                if self.writeEntry(entry, base: self.prefs.read() ?? all) {
+                    self.rollbackKeys(revertedEntry: entry, revertedWasOurs: ours)
+                }
                 self.failApply()
                 completion(false)
             }
@@ -281,9 +317,18 @@ public final class ShortcutManager {
         activatedKeyCode = nil
     }
 
-    /// 쓰기를 되돌렸으니 이번 시도에서 만든 키코드 표시를 지운다. 직전 managed는 그대로 둔다.
-    private func rollbackKeys() {
-        defaults.removeObject(forKey: Self.pendingKeyCodeKey)
+    /// 쓰기를 되돌렸으니 이번 시도에서 만든 키코드 표시를 정리한다. 직전 managed는 그대로 둔다.
+    /// 되돌린 값이 앱 값인데 managed가 덮지 않으면(앞 실행이 반영을 마치지 못한 값) 그 키코드를 표시로 남긴다.
+    /// 지우면 복원이 사용자의 값으로 잘못 보고 백업을 버린다(A1-03).
+    private func rollbackKeys(revertedEntry: [String: Any]?, revertedWasOurs: Bool) {
+        let coveredByManaged = managedKeyCode.map {
+            ShortcutOwnership.isOurs(entry: revertedEntry, keyCode: $0)
+        } ?? false
+        if revertedWasOurs, !coveredByManaged, let keyCode = ShortcutOwnership.keyCode(of: revertedEntry) {
+            defaults.set(keyCode, forKey: Self.pendingKeyCodeKey)
+        } else {
+            defaults.removeObject(forKey: Self.pendingKeyCodeKey)
+        }
         defaults.synchronize()
     }
 

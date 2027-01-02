@@ -45,7 +45,8 @@ public struct FnGesture: Equatable {
     public static let cancelOnLongPressTurnOnKey = "cancelOnLongPressTurnedOn.v095"
 
     /// 0.9.5로 올린 뒤 처음 켤 때 한 번만, 꺼짐으로 저장된 설정을 켠다(사용자 결정 2026-12-23).
-    /// 표시를 먼저 남기고 저장을 확인한 뒤에만 바꾼다. 그래야 뒤에 사용자가 끈 값을 다시 켜지 않는다.
+    /// 표시를 먼저 남기고 메모리에서 읽히는지 확인한 뒤 바꾼다(디스크 플러시 보장이 아니라 저장소 쓰기 거부
+    /// 테스트·방어용 가드, 09-REVIEW IN-05). 그래야 뒤에 사용자가 끈 값을 다시 켜지 않는다.
     /// 값을 바꿨으면 true를 돌려준다.
     @discardableResult
     public static func turnOnCancelOnLongPressOnce(defaults: UserDefaults, key: String) -> Bool {

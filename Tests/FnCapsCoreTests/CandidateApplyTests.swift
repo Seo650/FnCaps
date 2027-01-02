@@ -217,4 +217,67 @@ private enum CFx {
         #expect(preview.unusedCount == ids.count - KeyLists.maxPerKey)
         #expect(Set(result.excluded) == Set(ids.suffix(ids.count - KeyLists.maxPerKey)))
     }
+
+    // MARK: - A4-03: 확인 창이 지워지는 지정 단축키를 알린다
+
+    /// 지정에서 빠지는 소스는 Caps·fn·사용 안 함 어디로 가든 조합이 지워진다. 순서는 지금 지정 목록 순서다.
+    @Test func droppedChordsCountSourcesLeavingAssigned() {
+        let live: Set<SourceID> = [CFx.e, CFx.ko, CFx.ko2, CFx.ja, CFx.zh]
+        let base = KeyLists(
+            caps: [CFx.e], fn: [CFx.zh], assigned: [CFx.ja, CFx.ko, CFx.ko2], excluded: [],
+            chords: [
+                CFx.ja: CFx.chordC,
+                CFx.ko: KeyChord(keyCode: 40, modifiers: 0x40000),
+                CFx.ko2: KeyChord(keyCode: 37, modifiers: 0x40000),
+            ])
+        // ja는 fn, ko는 Caps, ko2는 「사용 안 함」으로 간다.
+        let plan = CFx.plan(caps: [CFx.e, CFx.ko], fn: [CFx.zh, CFx.ja])
+
+        let preview = base.candidatePreview(plan, live: live)
+
+        #expect(preview.droppedChordIDs == [CFx.ja, CFx.ko, CFx.ko2])
+        #expect(base.applying(plan, live: live).chords.isEmpty)
+    }
+
+    @Test func keptAndEmptyChordsAreNotCountedAsDropped() {
+        let live: Set<SourceID> = [CFx.e, CFx.ko, CFx.ja, CFx.zh]
+        let base = KeyLists(
+            caps: [CFx.e], fn: [CFx.ko], assigned: [CFx.zh, CFx.ja], excluded: [],
+            chords: [CFx.zh: CFx.chordC])
+        // zh는 지정에 남고, ja는 지정에서 빠지지만 조합이 비어 있다.
+        let plan = CFx.plan(caps: [CFx.e], fn: [CFx.ko, CFx.ja], assigned: [CFx.zh])
+
+        let preview = base.candidatePreview(plan, live: live)
+
+        #expect(preview.droppedChordIDs.isEmpty)
+        #expect(base.applying(plan, live: live).chords == [CFx.zh: CFx.chordC])
+    }
+
+    /// 시스템에서 끈 소스의 숨은 조합은 화면에 없으므로 세지 않는다.
+    @Test func disabledSourceChordIsNotCountedAsDropped() {
+        let live: Set<SourceID> = [CFx.e, CFx.ko, CFx.ja]
+        let base = KeyLists(
+            caps: [CFx.e], fn: [CFx.ko], assigned: [CFx.zh, CFx.ja], excluded: [],
+            chords: [CFx.zh: CFx.chordC, CFx.ja: KeyChord(keyCode: 40, modifiers: 0x40000)])
+        let plan = CFx.plan(caps: [CFx.e], fn: [CFx.ko, CFx.ja])
+
+        #expect(base.candidatePreview(plan, live: live).droppedChordIDs == [CFx.ja])
+    }
+
+    /// 상한에서 잘려 지정에 못 들어간 소스의 조합도 지워지므로 센다.
+    @Test func chordDroppedByTruncationIsCounted() {
+        let ids = ["a", "b", "c", "d", "e", "f", "g"]
+        let live = Set<SourceID>(ids)
+        let base = KeyLists(
+            caps: [], fn: [], assigned: ["g", "a"], excluded: [],
+            chords: ["g": CFx.chordC, "a": KeyChord(keyCode: 40, modifiers: 0x40000)])
+        let plan = GuidancePlan(
+            caps: [], fn: [], assigned: ids, entry: EntryChoices(),
+            maxPresses: 1, languageCount: 7)
+
+        let preview = base.candidatePreview(plan, live: live)
+
+        #expect(preview.droppedChordIDs == ["g"])
+        #expect(base.applying(plan, live: live).chords["g"] == nil)
+    }
 }

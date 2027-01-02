@@ -65,6 +65,10 @@ enum AuxiliaryWindow {
     static func candidateAlert(preview: CandidatePreview?) -> NSAlert {
         var lines: [String] = []
         if let preview {
+            // 지워지는 것을 맨 앞에 둔다(A4-03).
+            if !preview.droppedChordIDs.isEmpty {
+                lines.append(LF("help.cand.confirm.droppedChords", preview.droppedChordIDs.count))
+            }
             if !preview.emptyChordIDs.isEmpty { lines.append(L("help.cand.confirm.chord")) }
             if preview.unusedCount >= 1 { lines.append(LF("help.cand.confirm.unused", preview.unusedCount)) }
         }

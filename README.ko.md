@@ -141,7 +141,7 @@ FnCaps는 입력한 글자를 기록하지 않습니다. 인터넷에 접속하�
 <summary><b>알려진 한계</b></summary>
 
 - 암호 입력란: macOS가 암호 입력란을 영어로 고정하므로 FnCaps가 언어를 전환하지 않고, Caps Lock을 길게 눌러도 Caps Lock이 켜지지 않습니다.
-- Control+Space: FnCaps가 켜져 있는 동안 입력 소스를 전환하지 않습니다. FnCaps를 끄거나 종료하면 다시 동작합니다.
+- 이전 입력 소스 선택 단축키(기본값 Control+Space): Caps Lock 전환을 쓰는 동안 임시로 바뀌며, 앱별 설정으로 제외한 앱에서도 유지됩니다. FnCaps를 끄거나 종료하거나 Caps Lock 목록을 비우면 돌아옵니다.
 - 언어 표시: 키를 빠르게 누르면 macOS가 커서 옆에 보여 주는 작은 표시가 실제 언어와 다를 수 있습니다. 메뉴 막대 표시는 맞습니다.
 - 영어 자판: FnCaps는 ABC와 U.S.를 영어로 봅니다. ABC – AZERTY와 ABC – QWERTZ는 프랑스어와 독일어로 봅니다.
 - Karabiner-Elements와 gksdud: 같은 키를 바꾸는 앱입니다. `caps_lock`을 쓰는 Karabiner 규칙은 FnCaps보다 먼저 키를 가져갑니다. 둘 중 하나가 실행 중이면 FnCaps가 경고를 보여 줍니다.
@@ -154,7 +154,7 @@ FnCaps는 입력한 글자를 기록하지 않습니다. 인터넷에 접속하�
 
 Caps Lock이 동작하지 않을 때:
 
-- FnCaps 메뉴 막대 아이콘에서 「키 복구」를 고르거나, 설정 > 일반에서 「지금 복구」를 클릭합니다. Caps Lock과 입력 소스 단축키가 FnCaps를 쓰기 전 상태로 돌아갑니다.
+- FnCaps 메뉴 막대 아이콘에서 「FnCaps 끄고 키 복구」를 고르거나, 설정 > 일반에서 「지금 복구」를 클릭합니다. FnCaps가 꺼지고 Caps Lock과 입력 소스 단축키가 쓰기 전 상태로 돌아갑니다. 다시 쓰려면 FnCaps를 켭니다.
 - 충돌 등으로 FnCaps가 실행 중이 아니면 Caps Lock이 바뀐 채 남아 아무 동작도 하지 않을 수 있습니다. 터미널에서 아래를 실행한 뒤 FnCaps를 다시 엽니다.
 
   ```sh
@@ -167,7 +167,7 @@ Caps Lock이 동작하지 않을 때:
   scripts/caps-recover.sh --restore
   ```
 
-FnCaps를 종료한 뒤에도 Control+Space가 입력 소스를 전환하지 않으면 시스템 설정 > 키보드 > 키보드 단축키 > 입력 소스 > 「이전 입력 소스 선택」을 확인합니다. 「키 복구」가 이것을 FnCaps를 쓰기 전 상태로 되돌립니다.
+FnCaps를 종료한 뒤에도 Control+Space가 입력 소스를 전환하지 않으면 시스템 설정 > 키보드 > 키보드 단축키 > 입력 소스 > 「이전 입력 소스 선택」을 확인합니다. 「FnCaps 끄고 키 복구」가 이것을 FnCaps를 쓰기 전 상태로 되돌립니다.
 
 </details>
 

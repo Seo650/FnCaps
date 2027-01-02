@@ -90,7 +90,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
             guard let self else { return }
             self.ui.pendingCandidate = nil
             let apply = response == .alertFirstButtonReturn
-            AppLog.info("candidate alert result=\(apply ? "apply" : "cancel") unused=\(preview?.unusedCount ?? 0) emptyChords=\(emptyIDs.count) window=settings")
+            AppLog.info("candidate alert result=\(apply ? "apply" : "cancel") unused=\(preview?.unusedCount ?? 0) emptyChords=\(emptyIDs.count) droppedChords=\(preview?.droppedChordIDs.count ?? 0) window=settings")
             guard apply else { return }
             // WR-05: 적용되지 않았으면(목록을 아직 못 읽음) 이동도 하지 않는다.
             guard self.model.applyCandidate(plan) else { return }
@@ -185,6 +185,11 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         ui.keysChordHighlight = []
         ui.pendingCandidate = nil
         ui.newTagIDs = []
+        // 창은 닫아도 남아 있어(isReleasedWhenClosed = false) onDisappear에 기대지 않고 직접 지운다.
+        // 다시 열었을 때 지정 직후 1회 안내가 보이면 안 된다.
+        ui.keys.endRecording()
+        ui.keys.clearNotice()
+        ui.keys.conflictInfoOpen = nil
         // 다른 창이 열려 있으면 WindowPresence가 setWindowOpen(false)를 부르지 않으므로 녹화를 직접 끝낸다(T-04-68).
         model.endShortcutRecording()
         // 마지막 창이 닫힐 때만 .accessory로 돌아간다(08.1 D-03).

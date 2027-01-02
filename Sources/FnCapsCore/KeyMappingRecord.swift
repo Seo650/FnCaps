@@ -21,7 +21,7 @@ public protocol KeyboardDevice: AnyObject {
 
 /// 되돌림 기록. 쓰기 전에 저장한다.
 /// - original: Caps가 원래 내던 값(항목이 없었으면 nil)
-/// - target: 우리가 넣은 값
+/// - target: 우리가 넣은 값. 다른 값으로 바꾸는 중에는 바꾸기 전 값이다.
 /// - pendingTarget: 쓰기를 시작했으나 다시 읽어 확인하기 전인 값
 public struct KeyMappingRecord: Equatable, Codable, Sendable {
     public var original: UInt64?
@@ -231,8 +231,17 @@ public final class KeyMappingManager {
             return .unchanged
         }
 
-        // 쓰기보다 먼저 저장한다.
-        save(KeyMappingRecord(original: original, target: target, pendingTarget: target, away: false), id: id)
+        // 쓰기 전 기록의 target은 지금 장치에 있는 우리 값이다. 장치에 우리 값이 없으면 기존 기록의 값을 잇는다.
+        let preWriteTarget: UInt64
+        if let record, let capsDst, record.isOurs(capsDst) {
+            preWriteTarget = capsDst
+        } else {
+            preWriteTarget = record?.target ?? target
+        }
+        // 쓰기보다 먼저 저장한다. 기존 target과 away를 지키고 pendingTarget에만 새 값을 넣어,
+        // 쓰기 전·후 어느 시점에 강제 종료돼도 다음 실행이 우리 값으로 판정하고 복원한다(A1-02).
+        save(KeyMappingRecord(original: original, target: preWriteTarget,
+                              pendingTarget: target, away: record?.away ?? false), id: id)
         let expected = KeyMappingOps.merged(current: before, target: target)
         do {
             try device.writeMappings(expected)

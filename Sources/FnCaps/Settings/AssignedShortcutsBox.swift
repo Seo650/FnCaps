@@ -141,9 +141,48 @@ struct AssignedShortcutsBox: View {
 
     /// 타일 아래 단축키 칸. 누르면 그 소스를 다시 녹화한다.
     /// 조합이 있으면 글자, 없으면 「단축키 없음」, 녹화 중이면 알약 안에 누르는 수정 키를 보인다.
+    /// 겹침 경고 아이콘은 버튼 밖 형제 뷰다. 누르면 녹화가 아니라 설명 팝오버가 열린다.
     private func chordCell(_ id: SourceID) -> some View {
         let recording = keys.recordingID == id
-        return Button {
+        return HStack(spacing: 0) {
+            // 경고를 먼저 보이게 단축키 앞에 둔다(2027-01-02 사용자 요청).
+            if !recording, let text = chordText[id], conflictIDs.contains(id) {
+                conflictInfoButton(id: id, chord: text)
+            }
+            chordButton(id, recording: recording)
+        }
+    }
+
+    /// 평소의 겹침 표시. 누르는 자리를 단축키 줄 높이에 맞추고 음수 여백을 두지 않아
+    /// 줄 높이가 그대로이고 단축키 버튼과 겹치지 않는다.
+    private func conflictInfoButton(id: SourceID, chord: String) -> some View {
+        let title = L("keys.assigned.conflict.help")
+        let body = LF("keys.assigned.conflict.body", chord)
+        return InfoButton(
+            title: title,
+            items: [.init(name: title, text: body)],
+            footnote: nil,
+            isPresented: Binding(
+                get: { keys.conflictInfoOpen == id },
+                set: { open in
+                    if open {
+                        ui.openInfoID = nil
+                        keys.entryInfoOpen = nil
+                        keys.conflictInfoOpen = id
+                    } else if keys.conflictInfoOpen == id {
+                        // 다른 타일의 팝오버가 이미 열렸으면 늦게 온 닫힘이 그것을 닫지 않게 한다.
+                        keys.conflictInfoOpen = nil
+                    }
+                }),
+            symbol: "exclamationmark.triangle.fill",
+            iconSize: DS.s(11),
+            color: AnyShapeStyle(DS.warn),
+            hitSize: Self.chordLineHeight,
+            leadingInset: 0)
+    }
+
+    private func chordButton(_ id: SourceID, recording: Bool) -> some View {
+        Button {
             onChordTap(id)
         } label: {
             HStack(spacing: DS.s(3)) {
@@ -158,10 +197,6 @@ struct AssignedShortcutsBox: View {
                 } else if let text = chordText[id] {
                     Text(verbatim: text)
                         .foregroundStyle(Color.primary)
-                    if conflictIDs.contains(id) {
-                        // 주황 점은 겹침을 알리는 표시다. 뜻은 아래 알림 줄이 설명한다.
-                        Circle().fill(DS.warn).frame(width: DS.s(6), height: DS.s(6))
-                    }
                 } else {
                     Text(verbatim: L("keys.assigned.noShortcut"))
                         .foregroundStyle(.tertiary)
@@ -192,29 +227,35 @@ struct AssignedShortcutsBox: View {
 
     private func accessibilityValue(_ id: SourceID, recording: Bool) -> String {
         if recording { return L("keys.assigned.recording") }
-        if let text = chordText[id] { return LF("keys.assigned.value", text) }
+        if let text = chordText[id] {
+            let value = LF("keys.assigned.value", text)
+            return conflictIDs.contains(id) ? value + ", " + L("keys.assigned.conflict.help") : value
+        }
         return L("keys.assigned.noShortcut")
     }
 
-    /// 상자 안 맨 아래 알림 줄. 거절 문구 > 빼앗기 알림 > 겹침·입력 막힘 순서로 하나만 둔다.
-    /// 겹침과 입력 막힘은 함께 있을 수 있어 두 줄이 된다.
+    /// 상자 안 맨 아래 알림 줄. 거절 문구 > 빼앗기 알림 > 지정 직후 1회 안내와 ⇧ 경고 순서로 하나만 둔다.
+    /// 1회 안내와 계속 남는 ⇧ 경고는 함께 있을 수 있어 여러 줄이 된다.
     @ViewBuilder
     private var noticeLine: some View {
         if let message = keys.recordingMessage {
             notice(message, color: AnyShapeStyle(DS.warn))
         } else if let last = keys.lastNotice {
             notice(last, color: AnyShapeStyle(.secondary))
-        } else if !conflictNotices.isEmpty || !typingNotices.isEmpty {
+        } else if !keys.transientNotices.isEmpty || !typingNotices.isEmpty {
             VStack(alignment: .leading, spacing: DS.s(2)) {
-                ForEach(conflictNotices) { notice($0.text, color: AnyShapeStyle(DS.warn)) }
+                ForEach(keys.transientNotices) { notice($0.text, color: transientColor($0)) }
                 ForEach(typingNotices) { notice($0.text, color: AnyShapeStyle(DS.warn)) }
             }
         }
     }
 
-    private var conflictNotices: [AssignedNotice] {
-        rows.filter { conflictIDs.contains($0.id) }
-            .map { AssignedNotice(id: $0.id, text: LF("keys.assigned.conflict", $0.name)) }
+    /// 겹침은 단축키 앞 경고 아이콘과 같은 주황, 특수 문자 안내는 회색.
+    private func transientColor(_ notice: PostAssignNotice) -> AnyShapeStyle {
+        switch notice {
+        case .conflict: return AnyShapeStyle(DS.warn)
+        case .optionTyping: return AnyShapeStyle(.secondary)
+        }
     }
 
     private var typingNotices: [AssignedNotice] {

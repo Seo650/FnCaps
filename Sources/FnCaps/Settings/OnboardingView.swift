@@ -12,7 +12,7 @@ import SwiftUI
 /// 값이 다를 때는 그 옆에 [무시하고 계속]을 두고, 누르면 짧은 경고를 거쳐 4단계로 간다(2026-12-23 사용자 결정).
 /// 5단계 후보 목록은 아래 줄에 [이전]만 두고, 화면 안 [이 설정 사용하기]·[직접 설정]이 마무리 경로다.
 /// 어디서든 Esc·창 닫기로 나가면 사이드바에 「처음 설정 n/5」가 남는다(D-16).
-/// 강조·Return·[이전]·[마침] 확인 여부는 Core의 `OnboardingButtonRule` 한 곳이 정한다(D-07, D-08).
+/// 강조·Return·[이전]·[마침] 규칙은 Core의 `OnboardingButtonRule` 한 곳이 정한다(D-07, D-08).
 struct OnboardingView: View {
     @ObservedObject var model: AppModel
     @ObservedObject var ui: OnboardingUIState
@@ -135,7 +135,7 @@ struct OnboardingView: View {
             .buttonStyle(PillButtonStyle())
     }
 
-    /// 하단 가운데 trailing 버튼 자리(스케치 001 결정 4, 2026-12-20 조정). 강조·Return·확인 여부는 `footerRule`만 따른다.
+    /// 하단 가운데 trailing 버튼 자리(스케치 001 결정 4, 2026-12-20 조정). 강조·Return은 `footerRule`만 따른다.
     /// 5단계 후보 목록은 trailing이 nil이라 이 자리가 비고 [이전]만 남는다.
     @ViewBuilder
     private var trailingButton: some View {
@@ -166,11 +166,11 @@ struct OnboardingView: View {
             case .finish:
                 if footerRule.prominent == .finish {
                     // 「직접 설정」 쪽·빈 상태의 [마침]은 강조 + Return이다(D-08, UI-SPEC O-5a).
-                    Button(L("setup.finish")) { finishAction() }
+                    Button(L("setup.finish")) { finish() }
                         .buttonStyle(ProminentButtonStyle())
                         .keyboardShortcut(defaultAction(.finish))
                 } else {
-                    Button(L("setup.finish")) { finishAction() }
+                    Button(L("setup.finish")) { finish() }
                         .buttonStyle(PillButtonStyle())
                 }
             }
@@ -180,15 +180,6 @@ struct OnboardingView: View {
     /// Return에 묶을 버튼이면 `.defaultAction`, 아니면 nil.
     private func defaultAction(_ button: OnboardingButton) -> KeyboardShortcut? {
         footerRule.defaultAction == button ? .defaultAction : nil
-    }
-
-    /// [마침] 동작: 확인 시트를 거치는 화면이면 요청만 남기고, 아니면 바로 끝낸다(D-07, D-08).
-    private func finishAction() {
-        if footerRule.finishConfirms {
-            ui.finishPromptRequested = true
-        } else {
-            finish()
-        }
     }
 
     /// [이전]: 5단계 「직접 설정」 분기 쪽에서는 4단계가 아니라 5단계 목록으로 돌아간다(UI-SPEC S-17).

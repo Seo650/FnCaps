@@ -141,7 +141,7 @@ FnCaps 不会记录你输入的内容。它只在两种情况下连接互联网�
 <summary><b>已知限制</b></summary>
 
 - 密码栏：macOS 会让密码栏保持英文，因此 FnCaps 不会在那里切换语言，按住 Caps Lock 也不会打开 Caps Lock。
-- Control+Space：在 FnCaps 开启时不切换输入法。关闭或退出 FnCaps 后它会恢复工作。
+- 「选择上一个输入法」快捷键（默认 Control+Space）：使用 Caps Lock 切换期间会临时更改，在已排除的应用中也保持不变。关闭、退出 FnCaps 或清空 Caps Lock 列表后恢复。
 - 语言指示器：快速按键时，macOS 在光标旁显示的小指示器可能与正在使用的语言不同。菜单栏显示的才是正确的。
 - 英文布局：FnCaps 把 ABC 和 U.S. 视为英文。ABC – AZERTY 和 ABC – QWERTZ 分别视为法文和德文。
 - Karabiner-Elements 和 gksdud：这些应用会更改相同的按键。使用 `caps_lock` 的 Karabiner 规则会在 FnCaps 看到按键之前将其取走。在其中一个应用运行时，FnCaps 会显示警告。
@@ -154,7 +154,7 @@ FnCaps 不会记录你输入的内容。它只在两种情况下连接互联网�
 
 如果 Caps Lock 停止工作：
 
-- 在 FnCaps 中，从菜单栏图标选择「恢复按键」，或者在「设置」>「通用」中点按「立即恢复」。这会把 Caps Lock 和输入法快捷键恢复到 FnCaps 之前的状态。
+- 在 FnCaps 中，从菜单栏图标选择「关闭 FnCaps 并恢复按键」，或在「设置」>「通用」中点按「立即恢复」。这会关闭 FnCaps 并将 Caps Lock 和输入法快捷键恢复到使用前的状态；再次使用时重新开启 FnCaps。
 - 如果 FnCaps 没有运行，例如崩溃之后，Caps Lock 可能仍处于重新映射状态而什么都不做。在「终端」中清除映射，然后再次打开 FnCaps：
 
   ```sh
@@ -167,7 +167,7 @@ FnCaps 不会记录你输入的内容。它只在两种情况下连接互联网�
   scripts/caps-recover.sh --restore
   ```
 
-如果你退出 FnCaps 后 Control+Space 仍不切换输入法，请检查「系统设置」>「键盘」>「键盘快捷键」>「输入法」>「选择上一个输入法」。「恢复按键」会把它恢复到 FnCaps 之前的状态。
+如果你退出 FnCaps 后 Control+Space 仍不切换输入法，请检查「系统设置」>「键盘」>「键盘快捷键」>「输入法」>「选择上一个输入法」。「关闭 FnCaps 并恢复按键」会把它恢复到 FnCaps 之前的状态。
 
 </details>
 

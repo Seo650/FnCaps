@@ -63,12 +63,39 @@ public enum ChordValidation {
         return .accepted(chord, takenFrom: owner)
     }
 
+    /// 전환 단축키로 쓸 수 있는 조합인가. 녹화를 거치지 않고 저장소에서 온 값을 거르는 데 쓴다(A1-11).
+    /// 수정 키(⌃⌥⇧⌘)가 하나 이상 있어야 하고, 수정 키 자체·🌐·Caps 후보 F 키는 거절한다.
+    /// `KeyChord` 디코더에서 예외를 던지면 목록 전체가 손상으로 처리되므로 여기서 조합만 거른다.
+    public static func isUsableShortcut(_ chord: KeyChord) -> Bool {
+        chord.modifiers != 0
+            && !modifierKeyCodes.contains(chord.keyCode)
+            && !CapsKey.candidates.contains(where: { $0.keyCode == Int(chord.keyCode) })
+    }
+
+    /// 조합이 가로채는 입력의 종류. 화면 알림의 길이와 색을 가른다(2027-01-01 사용자 승인).
+    public enum TypingImpact: Equatable, Sendable {
+        /// ⇧ 하나와 글자 키(숫자·기호 키 포함): 대문자·기호 입력을 가로챈다(지속 주황 경고).
+        case shifted
+        /// ⌥ 또는 ⌥⇧와 글자 키: 특수 문자·죽은 키를 가로챈다(지정 직후 1회 회색 안내).
+        case specialCharacter
+    }
+
     /// ⇧ 하나뿐인 조합은 대문자 입력을 가로챈다(연구 §3-3). ⌥ 단독·⌥⇧는 특수 문자·죽은 키를
-    /// 가로챈다(IN-04, 권장안 채택 — user away, review at UAT). 저장·맞춤에는 영향이 없고
-    /// 화면 알림(04-22)만 쓴다. 사용자가 허용했으므로 거절하지 않는다(T-04-65, D-46).
+    /// 가로챈다(IN-04). 저장·맞춤에는 영향이 없고 화면 알림(04-22)만 쓴다.
+    /// 사용자가 허용했으므로 거절하지 않는다(T-04-65, D-46).
     /// 방향키·기능 키처럼 글자를 내지 않는 키는 알리지 않는다(05 2차 검토 IN-05, 05-11 UAT 사용자 결정).
+    public static func typingImpact(_ chord: KeyChord) -> TypingImpact? {
+        guard !nonCharacterKeyCodes.contains(chord.keyCode) else { return nil }
+        switch chord.modifiers {
+        case 0x20000: return .shifted
+        case 0x80000, 0xA0000: return .specialCharacter
+        default: return nil
+        }
+    }
+
+    /// 종류와 관계없이 글자 입력을 가로채는 조합인가.
     public static func blocksTyping(_ chord: KeyChord) -> Bool {
-        [0x20000, 0x80000, 0xA0000].contains(chord.modifiers) && !nonCharacterKeyCodes.contains(chord.keyCode)
+        typingImpact(chord) != nil
     }
 
     /// 글자를 내지 않는 키의 가상 키 코드(ANSI): Return, Tab, Delete, Escape, 키패드 Clear·Enter,
@@ -95,7 +122,8 @@ public struct SystemChordSet: Sendable {
 
     /// - Parameters:
     ///   - carbonEntries: (keyCode, carbonModifiers, enabled). 꺼진 항목은 넣지 않는다.
-    ///   - extraChords: 시스템 목록에 없는 입력 소스 조합(원래 #60, ⌃⌥Space, 연구 §3-3).
+    ///   - extraChords: 시스템 목록에 없는 입력 소스 조합(원래 #60과 #61, 연구 §3-3).
+    ///     `inputSourceExtraChords`가 만든다.
     public init(
         carbonEntries: [(keyCode: Int, carbonModifiers: Int, enabled: Bool)],
         extraChords: [KeyChord] = []
@@ -113,10 +141,48 @@ public struct SystemChordSet: Sendable {
     }
 
     public func contains(_ chord: KeyChord) -> Bool { chords.contains(chord) }
+
+    /// macOS 기본값 #60 「이전 입력 소스 선택」: ⌃Space.
+    public static let defaultPreviousInputSource = KeyChord(keyCode: 49, modifiers: 0x40000)
+    /// macOS 기본값 #61 「입력 메뉴에서 다음 소스 선택」: ⌃⌥Space.
+    public static let defaultNextInputSource = KeyChord(keyCode: 49, modifiers: 0x40000 | 0x80000)
+
+    /// `AppleSymbolicHotKeys` 항목 하나가 지금 쓰는 조합. 쓰지 않으면 nil.
+    /// 항목이 없으면 macOS 기본값이 살아 있다. 꺼 둔 항목(`value` 없이 `enabled`만 있는 모양 포함),
+    /// 미지정(65535)·범위 밖 키코드, 손상 값은 겹침으로 세지 않는다(T-04-76).
+    public static func resolveSymbolicEntry(_ entry: [String: Any]?, defaultChord: KeyChord) -> KeyChord? {
+        guard let entry else { return defaultChord }
+        guard (entry["enabled"] as? NSNumber)?.boolValue == true else { return nil }
+        // macOS는 기본 조합을 켤 때 `value` 없이 `enabled`만 저장하기도 한다. 그때는 기본값이 살아 있다.
+        guard entry["value"] != nil else { return defaultChord }
+        guard let params = (entry["value"] as? [String: Any])?["parameters"] as? [Any], params.count >= 3,
+            let keyCode = (params[1] as? NSNumber)?.intValue, (0...127).contains(keyCode),
+            let modifiers = (params[2] as? NSNumber)?.uint64Value
+        else { return nil }
+        return KeyChord(keyCode: UInt16(keyCode), modifiers: modifiers)
+    }
+
+    /// 겹침 집합에 더할 입력 소스 조합 #60·#61. 사용자가 macOS에서 꺼 둔 조합은 넣지 않는다.
+    /// FnCaps가 #60을 F 키로 바꿔 둔 동안에는 실제 값 대신 백업 원본을 본다(W5).
+    /// #61은 FnCaps가 바꾸지 않으므로 늘 실제 값을 본다.
+    public static func inputSourceExtraChords(
+        backup60: ShortcutManager.OriginalBackup, live60: [String: Any]?, live61: [String: Any]?
+    ) -> [KeyChord] {
+        let previous: KeyChord?
+        switch backup60 {
+        case .enabled(let chord): previous = chord
+        case .absent: previous = defaultPreviousInputSource
+        case .disabled, .malformed: previous = nil
+        case .notBackedUp: previous = resolveSymbolicEntry(live60, defaultChord: defaultPreviousInputSource)
+        }
+        let next = resolveSymbolicEntry(live61, defaultChord: defaultNextInputSource)
+        return [previous, next].compactMap { $0 }
+    }
 }
 
 /// 탭 콜백의 맞춤 상태 기계(연구 §1-3). 표와 비교만 하고 친 키 내용을 남기지 않는다(T-04-63).
-/// 삼킨 keyDown의 keyCode 하나만 기억해 짝 keyUp·자동 반복을 삼킨다. 다음 keyUp·reset에 지운다.
+/// 삼킨 keyDown의 keyCode를 모두 기억해, 단축키를 겹쳐 눌러도 떼는 순서와 상관없이 각 키의 자동 반복과
+/// 짝 keyUp을 삼킨다. 짝 keyUp·같은 키의 새 누름·reset에 지운다(A3-02).
 public struct ShortcutMatcher: Sendable {
     public enum Action: Equatable, Sendable {
         case pass, swallow, switchTo(SourceID)
@@ -125,7 +191,7 @@ public struct ShortcutMatcher: Sendable {
     public var table: [KeyChord: SourceID]
     /// 녹화 중이거나 꺼진 동안 true. 맞춤은 쉬고 이미 삼킨 키의 나머지 이벤트만 삼킨다.
     public var paused: Bool
-    private var swallowedKeyCode: UInt16?
+    private var swallowedKeyCodes: Set<UInt16> = []
 
     public init(table: [KeyChord: SourceID] = [:], paused: Bool = false) {
         self.table = table
@@ -135,18 +201,24 @@ public struct ShortcutMatcher: Sendable {
     public mutating func handle(
         isDown: Bool, keyCode: UInt16, flags: UInt64, autorepeat: Bool
     ) -> Action {
-        if swallowedKeyCode == keyCode {
-            if !isDown { swallowedKeyCode = nil }
-            return .swallow
+        if swallowedKeyCodes.contains(keyCode) {
+            if !isDown {
+                swallowedKeyCodes.remove(keyCode)
+                return .swallow
+            }
+            if autorepeat { return .swallow }
+            // 짝 keyUp을 놓친 뒤 같은 키의 새 누름이 오면 낡은 기억을 지우고 새로 판정한다(A3-02).
+            swallowedKeyCodes.remove(keyCode)
         }
         guard isDown, !paused else { return .pass }
         let chord = KeyChord(keyCode: keyCode, modifiers: flags)
-        guard let target = table[chord] else { return .pass }
-        swallowedKeyCode = keyCode
+        // 수정 키 없는 조합이 표에 들어와도 일반 글쇠를 삼키지 않는다(A1-11).
+        guard chord.modifiers != 0, let target = table[chord] else { return .pass }
+        swallowedKeyCodes.insert(keyCode)
         return autorepeat ? .swallow : .switchTo(target)
     }
 
-    public mutating func reset() { swallowedKeyCode = nil }
+    public mutating func reset() { swallowedKeyCodes.removeAll() }
 }
 
 /// 저장하지 않고 그릴 때 계산하는 표시 글자(연구 §2-3, §4). 수정 키 순서는 ⌃⌥⇧⌘(HIG).

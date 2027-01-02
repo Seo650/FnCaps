@@ -77,35 +77,40 @@ enum ImportantUpdateDebug {
         return value
     }
 
-    /// 형식 계약(06-01 견본과 같다)을 따르는 고정 릴리스 노트. below=99.0.0이라 이 빌드(0.9.x)는 항상 낮다.
+    /// 새 형식(명사형 줄 목록, 언어 줄은 ` • ` 구분)의 고정 릴리스 노트. below=99.0.0이라 이 빌드(0.9.x)는 항상 낮다.
+    private static let fakeKoreanLine = "ko: 테스트 빌드 전환 문제 수정 • 테스트 빌드 길게 누르기 지원"
+
     private static let fakeBody = """
     ## Important
 
-    Fixed a problem in this test build.
+    - Switching fix in this test build
+    - Long-press support in this test build
 
     <!-- fncaps:important below=99.0.0
-    ko: 테스트 빌드의 문제를 고쳤습니다.
-    ja: テストビルドの問題を修正しました。
-    zh-Hans: 修复了此测试版本中的问题。
-    zh-Hant: 修正了此測試版本中的問題。
-    de: Ein Problem in diesem Testbuild wurde behoben.
-    es: Se ha corregido un problema en esta compilación de prueba.
-    fr: Un problème de cette version de test a été corrigé.
-    ru: Исправлена проблема в этой тестовой сборке.
-    uk: Виправлено проблему в цій тестовій збірці.
+    \(fakeKoreanLine)
+    ja: テストビルドの切り替え問題修正 • テストビルドの長押し対応
+    zh-Hans: 测试版本切换问题修复 • 测试版本长按支持
+    zh-Hant: 測試版本切換問題修復 • 測試版本長按支援
+    de: Umschaltproblem im Testbuild behoben • Gedrückthalten im Testbuild
+    es: Corrección del cambio en la compilación de prueba • Pulsación larga en la compilación de prueba
+    fr: Correction du changement dans la version de test • Appui long dans la version de test
+    ru: Исправление переключения в тестовой сборке • Удержание в тестовой сборке
+    uk: Виправлення перемикання в тестовій збірці • Утримання в тестовій збірці
     -->
     """
 
     private static func fakeReleaseData(long: Bool) -> Data {
+        let longKorean = "ko: "
+            + Array(repeating: "테스트 빌드의 전환 문제를 길게 설명하는 문장입니다.", count: 10).joined(separator: " ")
+            + " • "
+            + Array(repeating: "스크롤을 확인하려고 늘린 두 번째 항목입니다.", count: 10).joined(separator: " ")
         let dict: [String: Any] = [
             "tag_name": "v99.0.0",
             "html_url": "https://github.com/Seo650/FnCaps/releases/tag/v99.0.0",
             "draft": false,
             "prerelease": false,
             "assets": [Any](),
-            "body": long ? fakeBody.replacingOccurrences(of: "ko: 테스트 빌드의 문제를 고쳤습니다.",
-                with: "ko: " + Array(repeating: "테스트 빌드의 문제를 고쳤습니다. 스크롤을 확인하려고 늘린 문장입니다.",
-                                     count: 14).joined(separator: " ")) : fakeBody,
+            "body": long ? fakeBody.replacingOccurrences(of: fakeKoreanLine, with: longKorean) : fakeBody,
         ]
         return (try? JSONSerialization.data(withJSONObject: dict)) ?? Data()
     }

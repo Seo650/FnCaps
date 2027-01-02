@@ -406,10 +406,9 @@ final class AppModel: ObservableObject {
         }
     }
 
-    /// 전역 대기 시간(ms). 옛 값이 Double로 저장돼 있어도 Int로 읽는다.
+    /// 전역 대기 시간(ms). 옛 값이 Double로 저장돼 있어도 안전하게 Int로 읽는다(A3-03).
     private var settleGlobalMs: Int {
-        guard let n = defaults.object(forKey: Key.keyHoldSettleMs) as? NSNumber else { return SettleTimePolicy.defaultMs }
-        return SettleTimePolicy.clamp(Int(n.doubleValue.rounded()))
+        SettleTimePolicy.resolve(stored: defaults.object(forKey: Key.keyHoldSettleMs))
     }
 
     /// 바뀔 때만 다시 디코딩한다. 틱마다 같은 JSON을 읽지 않게 한다(09-09 O3).
@@ -801,12 +800,13 @@ final class AppModel: ObservableObject {
             })
     }
 
-    /// ⇧ 하나짜리 조합으로 대문자 입력을 가로채는 지정 소스(시스템 호출 없이 계산한다).
+    /// ⇧ 하나짜리 조합으로 대문자·기호 입력을 가로채는 지정 소스(시스템 호출 없이 계산한다).
+    /// ⌥·⌥⇧ 조합은 지정 직후 한 번만 안내하므로 여기 넣지 않는다.
     private func assignedTypingIDs() -> Set<SourceID> {
         guard let lists = service.lists else { return [] }
         return Set(
             lists.assigned.filter { id in
-                lists.chords[id].map(ChordValidation.blocksTyping) ?? false
+                lists.chords[id].map { ChordValidation.typingImpact($0) == .shifted } ?? false
             })
     }
 
@@ -1264,10 +1264,15 @@ final class AppModel: ObservableObject {
                 if seenMappings.insert(line).inserted { userKeyMapping.append(line) }
             }
         }
+        // 시스템 언어로 번역되지 않는 숫자와 빌드 번호로 만든다(quick 270102-m0h).
+        let os = ProcessInfo.processInfo.operatingSystemVersion
+        let osVersion = DiagnosticsReport.formatOSVersion(
+            major: os.majorVersion, minor: os.minorVersion, patch: os.patchVersion,
+            build: MachineInfoReader.osBuild())
         let input = DiagnosticsInput(
             appVersion: info["CFBundleShortVersionString"] as? String ?? "-",
             build: info["CFBundleVersion"] as? String ?? "-",
-            osVersion: ProcessInfo.processInfo.operatingSystemVersionString,
+            osVersion: osVersion,
             strategy: strategy.name, status: status,
             sources: service.sources.map { DiagnosticsSource(id: $0.id, name: $0.localizedName) },
             caps: service.lists?.caps ?? [], fn: service.lists?.fn ?? [],

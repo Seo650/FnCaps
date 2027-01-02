@@ -96,19 +96,223 @@ import Testing
         #expect(notice.localized["ja"] == "修正しました。")
     }
 
-    @Test func englishLinesJoinWithSingleSpace() throws {
+    @Test func englishLinesSplitIntoItems() throws {
         let body = """
         ## Important
 
-        Fixed a bug.
-        Another line here.
+        - Fixed a bug.
+        - Another line here.
 
         <!-- fncaps:important below=1.2.3
         ko: 고쳤습니다.
         -->
         """
         let notice = try #require(ImportantNotice.parse(body))
-        #expect(notice.english == "Fixed a bug. Another line here.")
+        #expect(notice.lines(language: "en") == ["Fixed a bug.", "Another line here."])
+        #expect(notice.english == "Fixed a bug.\nAnother line here.")
+    }
+
+    @Test func legacySingleParagraphStillParses() throws {
+        // 0.9.3~0.9.5 시절 한 줄 영어 문단과 한 줄 한국어 노트.
+        let body = """
+        ## Important
+
+        Fixed: after your Mac woke from sleep, switching with Caps Lock could stop working.
+
+        <!-- fncaps:important below=1.2.3
+        ko: 고쳤습니다: 잠자기에서 깨어난 뒤 Caps Lock 전환이 멈출 수 있던 문제.
+        -->
+        """
+        let notice = try #require(ImportantNotice.parse(body))
+        #expect(notice.lines(language: "en") == [
+            "Fixed: after your Mac woke from sleep, switching with Caps Lock could stop working.",
+        ])
+        #expect(notice.lines(language: "ko") == [
+            "고쳤습니다: 잠자기에서 깨어난 뒤 Caps Lock 전환이 멈출 수 있던 문제.",
+        ])
+        #expect(notice.lines(language: "fr") == notice.lines(language: "en"))
+    }
+
+    // MARK: 명사형 줄 목록·0.9.5 하위 호환
+
+    /// 0.9.5 이하 앱의 `ImportantNotice.parse` 규칙을 그대로 옮긴 시험용 구현.
+    /// 영어 절은 비지 않은 줄을 공백 하나로 잇고, 언어 줄은 같은 코드의 첫 줄만 쓴다.
+    private func parseLegacy095(_ body: String) -> (english: String, localized: [String: String])? {
+        let normalized = body
+            .replacingOccurrences(of: "\r\n", with: "\n")
+            .replacingOccurrences(of: "\r", with: "\n")
+        let lines = normalized.components(separatedBy: "\n")
+        guard let headerIndex = lines.firstIndex(where: {
+            $0.trimmingCharacters(in: .whitespaces) == "## Important"
+        }) else { return nil }
+
+        var englishParts: [String] = []
+        var openIndex: Int?
+        var below: String?
+        var i = headerIndex + 1
+        while i < lines.count {
+            let trimmed = lines[i].trimmingCharacters(in: .whitespaces)
+            if trimmed.hasPrefix("#") { break }
+            if trimmed.hasPrefix("<!-- fncaps:important"), let range = trimmed.range(of: "below=") {
+                let token = trimmed[range.upperBound...].prefix { !$0.isWhitespace }
+                openIndex = i
+                below = String(token)
+                break
+            }
+            if !trimmed.isEmpty { englishParts.append(trimmed) }
+            i += 1
+        }
+        guard let openIndex, let below, AppVersion(below) != nil else { return nil }
+
+        var localized: [String: String] = [:]
+        var closed = false
+        var j = openIndex + 1
+        while j < lines.count {
+            let trimmed = lines[j].trimmingCharacters(in: .whitespaces)
+            if trimmed == "-->" { closed = true; break }
+            if let colon = trimmed.firstIndex(of: ":"),
+               trimmed[trimmed.index(after: colon)...].first == " " {
+                let code = String(trimmed[trimmed.startIndex..<colon])
+                if ImportantNotice.languages.contains(code), localized[code] == nil {
+                    let after = trimmed[trimmed.index(after: colon)...]
+                    let value = String(after.drop { $0 == " " })
+                    let cleaned = ImportantNotice.clean(value)
+                    if !cleaned.isEmpty { localized[code] = cleaned }
+                }
+            }
+            j += 1
+        }
+        guard closed else { return nil }
+
+        let english = ImportantNotice.clean(englishParts.joined(separator: " "))
+        guard !english.isEmpty else { return nil }
+        return (english, localized)
+    }
+
+    @Test(.enabled(if: ImportantNoticeTests.sampleExists))
+    func legacy095ParserPreservesAllItemsInSample() throws {
+        let text = try String(contentsOf: Self.sampleURL, encoding: .utf8)
+        let notice = try #require(ImportantNotice.parse(text))
+        let legacy = try #require(parseLegacy095(text))
+
+        // 새 견본은 9개 언어 모두 2개 항목.
+        let englishItems = notice.lines(language: "en")
+        #expect(englishItems.count == 2)
+        for item in englishItems {
+            #expect(legacy.english.contains(item))
+            #expect(!item.hasPrefix("- "))
+            #expect(!item.hasPrefix("•"))
+        }
+        #expect(notice.english.count <= ImportantNotice.maxLength)
+
+        for code in ImportantNotice.languages {
+            let items = notice.lines(language: code)
+            #expect(items.count == 2, "\(code)")
+            #expect(legacy.localized[code] != nil, "\(code)")
+            let legacyText = legacy.localized[code] ?? ""
+            for item in items {
+                #expect(legacyText.contains(item), "\(code): \(item)")
+                #expect(!item.hasPrefix("- "))
+                #expect(!item.hasPrefix("•"))
+            }
+            #expect(notice.text(language: code) == items.joined(separator: "\n"))
+            #expect(notice.text(language: code).count <= ImportantNotice.maxLength)
+            let offered = try #require(ImportantNotice.offer(
+                body: text, latest: "1.2.3", currentVersion: "1.2.2", language: code))
+            #expect(offered.lines == items)
+        }
+    }
+
+    @Test func legacy095ParserPreservesMultipleItems() throws {
+        let items: [String] = ["첫째 항목", "둘째 항목", "셋째 항목"]
+        let codes = ImportantNotice.languages
+        let english = items.map { "- English \($0)" }
+        let localized = codes.map { code in
+            "\(code): " + items.map { "\(code) \($0)" }.joined(separator: " • ")
+        }
+        let body = ([
+            "## Important", "",
+        ] + english + [
+            "",
+            "<!-- fncaps:important below=1.2.3",
+        ] + localized + [
+            "-->",
+        ]).joined(separator: "\n")
+
+        let notice = try #require(ImportantNotice.parse(body))
+        let legacy = try #require(parseLegacy095(body))
+
+        #expect(notice.lines(language: "en") == items.map { "English \($0)" })
+        for item in items { #expect(legacy.english.contains("English \(item)")) }
+
+        for code in codes {
+            let expected = items.map { "\(code) \($0)" }
+            #expect(notice.lines(language: code) == expected)
+            #expect(legacy.localized[code] != nil)
+            for item in expected {
+                #expect((legacy.localized[code] ?? "").contains(item), "\(code): \(item)")
+            }
+        }
+
+        // 음성 대조: 같은 코드를 두 줄로 쓰면 0.9.5 이하는 둘째 줄을 버려 둘째 항목이 잘린다.
+        let duplicateBody = """
+        ## Important
+
+        - English first
+        - English second
+
+        <!-- fncaps:important below=1.2.3
+        ko: 첫 항목
+        ko: 둘째 항목
+        -->
+        """
+        let duplicateLegacy = try #require(parseLegacy095(duplicateBody))
+        #expect(duplicateLegacy.localized["ko"] == "첫 항목")
+        #expect(!(duplicateLegacy.localized["ko"] ?? "").contains("둘째 항목"))
+        let duplicateNotice = try #require(ImportantNotice.parse(duplicateBody))
+        #expect(duplicateNotice.lines(language: "ko") == ["첫 항목"])
+    }
+
+    @Test func itemParsingRemovesControlsAndEmptyPieces() throws {
+        let body = """
+        ## Important
+
+        - \u{202E}first\u{0007} item
+        - first • • second
+        - \u{2066}
+
+        <!-- fncaps:important below=1.2.3
+        ko: \u{202E}첫\u{0007} 항목 •  • 둘째 항목 • \u{2066}
+        -->
+        """
+        let notice = try #require(ImportantNotice.parse(body))
+        #expect(notice.lines(language: "en") == ["first item", "first", "second"])
+        #expect(notice.lines(language: "ko") == ["첫 항목", "둘째 항목"])
+        for line in notice.localized.values {
+            #expect(!line.contains("\u{202E}"))
+            #expect(!line.contains("\u{2066}"))
+            #expect(!line.contains("\u{0007}"))
+        }
+    }
+
+    @Test func itemListCapsTotalLength() throws {
+        let longItem = String(repeating: "항목", count: 20)
+        let line = Array(repeating: longItem, count: 200).joined(separator: " • ")
+        let body = "## Important\n\n- \(line)\n\n<!-- fncaps:important below=1.2.3\nko: \(line)\n-->"
+        let notice = try #require(ImportantNotice.parse(body))
+        for language in ["en", "ko"] {
+            let items = notice.lines(language: language)
+            #expect(!items.isEmpty)
+            #expect(items.allSatisfy { !$0.isEmpty })
+            #expect(items.joined(separator: "\n").count <= ImportantNotice.maxLength, "\(language)")
+        }
+        #expect(notice.text(language: "ko").count <= ImportantNotice.maxLength)
+    }
+
+    @Test func offerLinesSplitOnNewline() {
+        #expect(ImportantOffer(version: "1.0", text: "한 항목").lines == ["한 항목"])
+        #expect(ImportantOffer(version: "1.0", text: "첫 항목\n둘째 항목").lines == ["첫 항목", "둘째 항목"])
+        #expect(ImportantOffer(version: "1.0", text: "첫 항목\n\n둘째 항목").lines == ["첫 항목", "둘째 항목"])
     }
 
     // MARK: text

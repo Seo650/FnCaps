@@ -41,12 +41,17 @@ public struct ListTracker: Equatable, Sendable {
         return true
     }
 
-    /// 목록에서 사라진 소스를 가리키는 값을 지운다.
+    /// 목록에서 사라진 소스를 가리키는 값을 지우고, 현재 소스가 든 모든 목록의 마지막 값을 현재 소스로 맞춘다.
+    /// 쓰고 있는 소스를 다른 목록에 복사하거나 옮긴 직후에도 그 목록이 낡은 값을 기억하지 않게 한다(A1-09, A3-04).
+    /// 목록 변경은 전환이 아니므로 직전 소스는 밀지 않는다.
     public mutating func reconcile(layout: KeyLayout) {
         for list in SourceList.engineLists {
             if let value = last[list], !layout.sources(in: list).contains(value) { last[list] = nil }
         }
         if let p = previous, !layout.isListed(p) { previous = nil }
+        if let current {
+            for list in layout.lists(of: current) { last[list] = current }
+        }
     }
 
     // 시험 전용: 정확한 상태를 만든다.

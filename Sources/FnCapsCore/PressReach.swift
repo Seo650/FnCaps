@@ -31,6 +31,24 @@ public enum PressReach {
         var lastAssigned: SourceID?
     }
 
+    /// 2단계(`prev != nil`) 전이에 실제로 쓰이는 값만 남긴 동치 키(O3-01).
+    /// 직전 소스가 있으면 `ListSwitcher`의 대체 갈래가 불리지 않아 `lastAssigned`가 쓰이지 않고,
+    /// 한 칸짜리 키 목록이 없으면 `previous`도 쓰이지 않는다. `ListSwitcher.decide`가 보는 값을 늘리면
+    /// 여기도 함께 고친다(`PressReachTests`의 기준 전수 탐색 비교가 어긋남을 잡는다).
+    private struct ReachKey: Hashable {
+        var cur: SourceID
+        var prev: SourceID?
+        var lastCaps: SourceID?
+        var lastFn: SourceID?
+
+        init(_ s: State, usesPrev: Bool) {
+            cur = s.cur
+            prev = usesPrev ? s.prev : nil
+            lastCaps = s.lastCaps
+            lastFn = s.lastFn
+        }
+    }
+
     private static func tracker(_ s: State) -> ListTracker {
         var t = ListTracker()
         t.setForTesting(current: s.cur, previous: s.prev,
@@ -111,24 +129,42 @@ public enum PressReach {
         }
 
         // 2단계: 직전 소스가 있는 상태마다 목표별 최단 거리. 지금 소스는 세지 않는다.
+        // 앞으로의 전이가 같은 상태는 한 번만 탐색하고, 묶인 상태 수(가중치)만큼 더한다(O3-01).
+        let usesPrev = caps.count == 1 || fn.count == 1
+        var groups: [ReachKey: (sample: State, weight: Int)] = [:]
+        for s in seen where s.prev != nil {
+            groups[ReachKey(s, usesPrev: usesPrev), default: (s, 0)].weight += 1
+        }
+
         var counts: [Int: Int] = [:]
         var unreachable = 0
-        for s in seen where s.prev != nil {
-            var dist: [State: Int] = [s: 0]
-            var best: [SourceID: Int] = [s.cur: 0]
-            var q = [s]
+        for (startKey, group) in groups {
+            var dist: [ReachKey: Int] = [startKey: 0]
+            var best: [SourceID: Int] = [startKey.cur: 0]
+            var q = [group.sample]
             var j = 0
-            while j < q.count {
+            // 모든 목표의 최단 거리가 정해지면 더 찾지 않는다. 못 가는 목표가 있으면 끝까지 찾는다.
+            while j < q.count && best.count < langs.count {
                 let x = q[j]
                 j += 1
-                for y in pressOnce(x, layout, assigned) where dist[y] == nil {
-                    dist[y] = dist[x]! + 1
-                    if best[y.cur] == nil { best[y.cur] = dist[y]! }
+                let nextDist = dist[ReachKey(x, usesPrev: usesPrev)]! + 1
+                for y in pressOnce(x, layout, assigned) {
+                    let key = ReachKey(y, usesPrev: usesPrev)
+                    guard dist[key] == nil else { continue }
+                    dist[key] = nextDist
+                    if best[y.cur] == nil {
+                        best[y.cur] = nextDist
+                        if best.count == langs.count { break }
+                    }
                     q.append(y)
                 }
             }
-            for t in langs where t != s.cur {
-                if let d = best[t] { counts[d, default: 0] += 1 } else { unreachable += 1 }
+            for t in langs where t != startKey.cur {
+                if let d = best[t] {
+                    counts[d, default: 0] += group.weight
+                } else {
+                    unreachable += group.weight
+                }
             }
         }
 

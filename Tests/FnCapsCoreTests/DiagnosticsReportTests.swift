@@ -80,6 +80,63 @@ import Testing
         #expect(!text.contains("hello"))
         #expect(!text.contains("typed"))
     }
+
+    // MARK: 언어 중립 macOS 버전(quick 270102-m0h)
+
+    @Test func formatOSVersionWithBuild() {
+        #expect(DiagnosticsReport.formatOSVersion(major: 27, minor: 3, patch: 0, build: "26C62") == "27.3 (26C62)")
+        #expect(DiagnosticsReport.formatOSVersion(major: 27, minor: 3, patch: 1, build: "26C62") == "27.3.1 (26C62)")
+        #expect(DiagnosticsReport.formatOSVersion(major: 27, minor: 0, patch: 0, build: "26A10") == "27.0 (26A10)")
+    }
+
+    @Test func formatOSVersionWithoutBuild() {
+        #expect(DiagnosticsReport.formatOSVersion(major: 27, minor: 3, patch: 0, build: nil) == "27.3")
+        #expect(DiagnosticsReport.formatOSVersion(major: 27, minor: 3, patch: 2, build: nil) == "27.3.2")
+        #expect(DiagnosticsReport.formatOSVersion(major: 27, minor: 3, patch: 0, build: "") == "27.3")
+        #expect(DiagnosticsReport.formatOSVersion(major: 27, minor: 3, patch: 0, build: "   ") == "27.3")
+    }
+
+    /// 빌드 문자열의 공백·개행이 진단 줄을 나누지 않는다(T-Q270102-m0h-02).
+    @Test func formatOSVersionCleansBuild() {
+        #expect(DiagnosticsReport.formatOSVersion(major: 27, minor: 3, patch: 0, build: " 26C62\n") == "27.3 (26C62)")
+        #expect(DiagnosticsReport.formatOSVersion(major: 27, minor: 3, patch: 0, build: "26\nC62") == "27.3 (26C62)")
+    }
+
+    @Test func textUsesLanguageNeutralOSLine() {
+        var neutral = input()
+        neutral.osVersion = DiagnosticsReport.formatOSVersion(major: 27, minor: 3, patch: 0, build: "26C62")
+        let lines = DiagnosticsReport.text(neutral).components(separatedBy: "\n")
+        #expect(lines.dropFirst().first == "macOS 27.3 (26C62)")
+    }
+
+    // MARK: 「보낼 정보 보기」 미리보기(D-10, D-41, A4-02)
+
+    @Test func previewWithoutEmail() {
+        let body = DiagnosticsReport.text(input(logLines: ["tap installed"]))
+        for email in ["", "  \n "] {
+            let preview = DiagnosticsReport.previewText(diagnostics: body, installID: "test-id", email: email)
+            #expect(preview == "installID test-id\n" + body)
+        }
+    }
+
+    @Test func previewWithEmail() {
+        let body = DiagnosticsReport.text(input(logLines: ["tap installed"]))
+        let preview = DiagnosticsReport.previewText(
+            diagnostics: body, installID: "test-id", email: "  user@example.com \n")
+        #expect(preview == "email user@example.com\ninstallID test-id\n" + body)
+    }
+
+    /// 덧붙이는 줄은 번역하지 않는 영어이고, 진단 본문은 끝까지 원문 그대로다(D-10).
+    @Test func previewAddsOnlyPlainEnglishLines() {
+        let body = DiagnosticsReport.text(input(logLines: ["tap installed"])) + "\n  두벌식 \n"
+        let preview = DiagnosticsReport.previewText(
+            diagnostics: body, installID: "test-id", email: "user@example.com")
+        #expect(preview.hasSuffix(body))
+        let added = String(preview.dropLast(body.count))
+        #expect(added.allSatisfy { $0.isASCII })
+        #expect(!added.contains("("))
+        #expect(!body.contains("test-id"))
+    }
 }
 
 @Suite struct DiagnosticsAssignedTests {

@@ -3,15 +3,25 @@ import Carbon
 import IOKit
 
 /// D-32 진단 정보용 기기 읽기. 일련번호·기기 고유 UUID·위치 ID는 읽지 않는다(D-31).
-/// 셋 다 메인 스레드에서 짧게 끝나는 동기 함수이며 예외를 던지지 않는다.
+/// 모두 메인 스레드에서 짧게 끝나는 동기 함수이며 예외를 던지지 않는다.
 public enum MachineInfoReader {
     /// `hw.model`(예: `Mac17,3`). 읽지 못하면 "-".
     public static func macModel() -> String {
+        sysctlString("hw.model") ?? "-"
+    }
+
+    /// `kern.osversion`(macOS 빌드 번호, 예: `26C62`). 읽지 못하면 nil.
+    public static func osBuild() -> String? {
+        sysctlString("kern.osversion")
+    }
+
+    private static func sysctlString(_ name: String) -> String? {
         var size = 0
-        guard sysctlbyname("hw.model", nil, &size, nil, 0) == 0, size > 0 else { return "-" }
+        guard sysctlbyname(name, nil, &size, nil, 0) == 0, size > 0 else { return nil }
         var buffer = [CChar](repeating: 0, count: size)
-        guard sysctlbyname("hw.model", &buffer, &size, nil, 0) == 0 else { return "-" }
-        return String(cString: buffer)
+        guard sysctlbyname(name, &buffer, &size, nil, 0) == 0 else { return nil }
+        let value = String(cString: buffer)
+        return value.isEmpty ? nil : value
     }
 
     /// 현재 키보드 배열(ANSI·ISO·JIS). 장치별 배열을 주는 공개 API가 없어 현재 입력 장치 기준 한 값이다.

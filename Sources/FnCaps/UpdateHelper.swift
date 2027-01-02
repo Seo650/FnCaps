@@ -335,14 +335,21 @@ extension UpdateHelper {
 enum UpdateReceipt {
     static let environmentKey = "FNCAPS_UPDATE_READY"
 
-    /// 시작이 끝난 뒤 한 번 부른다. 환경 변수가 없거나 경로가 안전하지 않으면 아무것도 하지 않는다.
-    static func writeIfRequested() {
-        guard let path = ProcessInfo.processInfo.environment[environmentKey], !path.isEmpty else { return }
+    /// 시작이 끝난 뒤 한 번 부른다. 환경 변수가 없거나 경로가 안전하지 않거나 쓰기에 실패하면 거짓이다.
+    /// 유효한 영수증을 실제로 쓴 실행만 참을 돌려줘 완료 팝업 1회 표시 판정에 쓴다(T-Q261231-nfw-02).
+    @discardableResult
+    static func writeIfRequested() -> Bool {
+        guard let path = ProcessInfo.processInfo.environment[environmentKey], !path.isEmpty else { return false }
         defer { unsetenv(environmentKey) }
         let resolved = URL(fileURLWithPath: path).resolvingSymlinksInPath().path
         let tempRoot = FileManager.default.temporaryDirectory.resolvingSymlinksInPath().path
-        guard UpdateVerification.isReceiptPathSafe(resolved, tempRoot: tempRoot) else { return }
-        try? String(getpid()).write(toFile: resolved, atomically: true, encoding: .utf8)
+        guard UpdateVerification.isReceiptPathSafe(resolved, tempRoot: tempRoot) else { return false }
+        do {
+            try String(getpid()).write(toFile: resolved, atomically: true, encoding: .utf8)
+            return true
+        } catch {
+            return false
+        }
     }
 }
 

@@ -145,8 +145,9 @@ final class ReportController: ObservableObject {
     }
 
     #if DEBUG
-    /// 렌더 도구 전용.
-    func debugSet(phase: Phase, preview: String?) {
+    /// 렌더 도구 전용. 미리보기에 설치 번호가 보이므로 장면마다 같은 그림이 나오게 번호를 고정할 수 있다(A4-02).
+    func debugSet(phase: Phase, preview: String?, installId: String? = nil) {
+        if let installId { memoryInstallId = installId }
         self.phase = phase
         self.preview = preview
     }

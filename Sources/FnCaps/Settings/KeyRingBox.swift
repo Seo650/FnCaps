@@ -146,6 +146,7 @@ struct KeyRingBox: View {
                 .minimumScaleFactor(0.85)
                 .layoutPriority(0)
             InfoButton(title: L("keys.entry.title"),
+                       lead: L("keys.entry.info.lead"),
                        items: [
                            .init(name: L("keys.outside.last"), text: L("keys.entry.info.last")),
                            .init(name: L("keys.outside.next"), text: L("keys.entry.info.next")),
@@ -168,16 +169,17 @@ struct KeyRingBox: View {
         .accessibilityElement(children: .contain)
     }
 
-    /// 선택 항목: 「다음 언어」·「쓰던 언어」·(구분선)·그 키 목록의 언어(고리 순서).
-    /// 목록에 없는 소스는 엔진이 이미 「다음 언어」로 되돌렸으므로 화면도 그렇게 보인다(Pitfall 4).
+    /// 선택 항목: 「마지막 사용」·「마지막 사용의 다음」·(구분선)·그 키 목록의 「항상 <이름>」(고리 순서, A4-01).
+    /// 목록에 없는 소스는 엔진이 이미 「마지막 사용의 다음」(.next)으로 되돌렸으므로 화면도 그렇게 보인다(Pitfall 4).
+    /// 폭 190은 「항상」 접두사가 붙은 입력 소스 이름이 잘리지 않게 접두사만큼 넓힌 값이다.
     private var picker: some View {
         Picker(L("keys.entry.title"),
                selection: Binding(get: { shownEntry }, set: { onEntry?($0) })) {
-            Text(verbatim: L("keys.outside.next")).tag(EntryLanguage.next)
             Text(verbatim: L("keys.outside.last")).tag(EntryLanguage.last)
+            Text(verbatim: L("keys.outside.next")).tag(EntryLanguage.next)
             Divider()
             ForEach(rows, id: \.id) { row in
-                Text(verbatim: row.name)
+                Text(verbatim: LF("keys.entry.always", row.name))
                     .truncationMode(.middle)
                     .tag(EntryLanguage.source(row.id))
             }
@@ -185,13 +187,13 @@ struct KeyRingBox: View {
         .labelsHidden()
         .pickerStyle(.menu)
         .font(DS.controlFont)
-        .frame(maxWidth: DS.s(160))
+        .frame(maxWidth: DS.s(190), alignment: .trailing)
         .fixedSize(horizontal: false, vertical: true)
         .disabled(entryControlDisabled)
         .accessibilityLabel(LF("keys.entry.a11y", L(list == .caps ? "keys.caps.title" : "keys.fn.title")))
     }
 
-    /// 메뉴에 보일 값. 목록에 없는 소스는 「다음 언어」로 낮춰 보인다(T-04.3-14).
+    /// 메뉴에 보일 값. 목록에 없는 소스는 「마지막 사용의 다음」(.next)으로 낮춰 보인다(T-04.3-14).
     private var shownEntry: EntryLanguage {
         if case let .source(id) = entry, !rows.contains(where: { $0.id == id }) {
             return .next

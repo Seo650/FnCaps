@@ -1,6 +1,6 @@
-// D-07·D-08: 처음 설정 아래 줄의 강조·Return·[이전]·[마침] 확인 규칙(UI-SPEC 「아래 줄에 어떤 버튼이 있는가」).
+// D-07·D-08: 처음 설정 아래 줄의 강조·Return·[이전]·[마침] 규칙(UI-SPEC 「아래 줄에 어떤 버튼이 있는가」).
 // D-07: 후보를 고르면 적용과 함께 끝나므로 목록의 [마침]은 늘 「배치 없이 끝내기」다.
-// D-08: 목록의 [마침]은 회색이고 Return에 묶지 않는다. 「직접 설정」 쪽 [마침]은 확인 없이 끝낸다.
+// D-08: 목록의 [마침]은 회색이고 Return에 묶지 않는다. 「직접 설정」 쪽 [마침]은 바로 끝낸다.
 // 한 화면에 강조 버튼은 하나다(04.5 §3). 예외: 5단계 후보 목록은 후보마다 [이 설정 사용하기]를 강조하고 Return에는 묶지 않는다(G-08.1-13).
 // G-08.1-12: 권한을 주기 전 2단계 [다음]은 비활성이다. 조건은 needsGrant(호출처의 permissionPanel == .grant)와 같고 막힘(.stuck)은 막지 않는다(A-02 그대로).
 // 2026-12-23 사용자 결정: [나중에] 버튼은 모든 단계에서 없다(스케치 001 B1의 3단계부터 보이기를 대체). 창 닫기·Esc로 나가는 것은 D-16 그대로다.
@@ -48,8 +48,6 @@ public struct OnboardingFooter: Equatable, Sendable {
     public let defaultAction: OnboardingButton?
     /// [이전] 버튼을 보이는지.
     public let showsBack: Bool
-    /// [마침]을 눌렀을 때 확인 시트를 거치는지.
-    public let finishConfirms: Bool
     /// [다음]을 누를 수 있는지. 권한을 주기 전 2단계만 false다(G-08.1-12, 2026-11-23 사용자 결정).
     /// [이전]은 늘 눌린다(04.4 D-16).
     public let nextEnabled: Bool
@@ -65,13 +63,12 @@ public struct OnboardingFooter: Equatable, Sendable {
 
     public init(
         prominent: OnboardingButton?, defaultAction: OnboardingButton?, showsBack: Bool,
-        finishConfirms: Bool, nextEnabled: Bool = true, candidatesProminent: Bool = false,
+        nextEnabled: Bool = true, candidatesProminent: Bool = false,
         showsSkip: Bool = false, trailing: OnboardingButton? = .next
     ) {
         self.prominent = prominent
         self.defaultAction = defaultAction
         self.showsBack = showsBack
-        self.finishConfirms = finishConfirms
         self.nextEnabled = nextEnabled
         self.candidatesProminent = candidatesProminent
         self.showsSkip = showsSkip
@@ -105,42 +102,42 @@ public enum OnboardingButtonRule {
         switch screen {
         case .welcome:
             return OnboardingFooter(
-                prominent: .next, defaultAction: .next, showsBack: false, finishConfirms: false,
+                prominent: .next, defaultAction: .next, showsBack: false,
                 trailing: .next)
         case .permission(needsGrant: true):
             return OnboardingFooter(
                 prominent: .openAccessibility, defaultAction: .openAccessibility, showsBack: true,
-                finishConfirms: false, nextEnabled: false,
+                nextEnabled: false,
                 trailing: .openAccessibility)
         case .permission(needsGrant: false):
             return OnboardingFooter(
-                prominent: .next, defaultAction: .next, showsBack: true, finishConfirms: false,
+                prominent: .next, defaultAction: .next, showsBack: true,
                 trailing: .next)
         case .globe(needsChange: true):
             return OnboardingFooter(
                 prominent: .openKeyboard, defaultAction: .openKeyboard, showsBack: true,
-                finishConfirms: false, showsSkip: true, trailing: .openKeyboard)
+                showsSkip: true, trailing: .openKeyboard)
         case .globe(needsChange: false):
             return OnboardingFooter(
-                prominent: .next, defaultAction: .next, showsBack: true, finishConfirms: false,
+                prominent: .next, defaultAction: .next, showsBack: true,
                 trailing: .next)
         case .basics:
             return OnboardingFooter(
-                prominent: .next, defaultAction: .next, showsBack: true, finishConfirms: false,
+                prominent: .next, defaultAction: .next, showsBack: true,
                 trailing: .next)
         case .layoutList:
             // 2026-12-20 사용자 조정: 아래 줄에는 [이전]만 둔다. 후보 [이 설정 사용하기]와 [직접 설정]이 마무리 경로다.
             return OnboardingFooter(
-                prominent: nil, defaultAction: nil, showsBack: true, finishConfirms: false,
+                prominent: nil, defaultAction: nil, showsBack: true,
                 candidatesProminent: true, trailing: nil)
         case .layoutCustom:
             return OnboardingFooter(
-                prominent: .finish, defaultAction: .finish, showsBack: true, finishConfirms: false,
+                prominent: .finish, defaultAction: .finish, showsBack: true,
                 trailing: .finish)
         case .layoutEmpty:
-            // UI-SPEC O-5a: 돌아가도 고를 것이 없어 확인 없이 끝낸다(사용자가 뒤집으면 이 행만 바꾼다).
+            // UI-SPEC O-5a: 돌아가도 고를 것이 없어 바로 끝낸다(사용자가 뒤집으면 이 행만 바꾼다).
             return OnboardingFooter(
-                prominent: .finish, defaultAction: .finish, showsBack: true, finishConfirms: false,
+                prominent: .finish, defaultAction: .finish, showsBack: true,
                 trailing: .finish)
         }
     }

@@ -416,7 +416,7 @@ enum SettingsRenderHarness {
                   postLayout: dragSteps(id: ID.japanese, from: .fn, index: 1, counts: Fixtures.baseCounts) {
                       $0.zoneFrames[.excluded].map { CGPoint(x: $0.midX + 60, y: $0.midY + 8) }
                   }),
-            // 04.3 진입 언어(D-04, D-05, D-07, D-09). 고리 크기별 화살표와 푸터.
+            // 04.3 루프 진입 언어(D-04, D-05, D-07, D-09). 고리 크기별 화살표와 푸터.
             Scene(name: "keys-entry-2", page: .keys, dark: false, fixture: fx.entry2),
             Scene(name: "keys-entry-2-dark", page: .keys, dark: true, fixture: fx.entry2),
             Scene(name: "keys-entry-3", page: .keys, dark: false, fixture: fx.entry3),
@@ -449,7 +449,25 @@ enum SettingsRenderHarness {
                       ui.keys.debugRecording(id: nil, modifiers: 0, message: nil)
                       ui.keys.debugNotice(LF("keys.assigned.taken", fx.name(ID.vietnamese)))
                   }),
+            // 평소: 주황 경고 아이콘만 있고 아래 글은 없다. 지정 직후에는 글이 한 번 나온다.
             Scene(name: "keys-assigned-conflict", page: .keys, dark: false, fixture: fx.assignedConflict),
+            Scene(name: "keys-assigned-conflict-notice", page: .keys, dark: false, fixture: fx.assignedConflict,
+                  setup: { ui, _, _ in
+                      ui.keys.debugTransientNotices([
+                          .conflict(sourceID: ID.vietnamese,
+                                    text: LF("keys.assigned.conflict", fx.name(ID.vietnamese))),
+                      ])
+                  }),
+            // 지정 6개가 모두 겹침: 한 줄에 겹침·줄바꿈 없이 놓이고 줄 높이가 같은지 본다.
+            Scene(name: "keys-assigned-conflict-full", page: .keys, dark: false, height: DS.s(760),
+                  fixture: fx.assignedConflictFull),
+            Scene(name: "keys-assigned-option", page: .keys, dark: false, fixture: fx.assignedOption,
+                  setup: { ui, _, _ in
+                      ui.keys.debugTransientNotices([
+                          .optionTyping(sourceID: ID.vietnamese,
+                                        text: LF("keys.assigned.optionTyping", fx.optionChordText)),
+                      ])
+                  }),
             Scene(name: "keys-assigned-typing", page: .keys, dark: false, fixture: fx.assignedTyping),
             Scene(name: "keys-drag-assigned", page: .keys, dark: false, height: DS.s(760), fixture: fx.assigned,
                   postLayout: dragSteps(id: ID.japanese, from: .fn, index: 1,
@@ -542,7 +560,8 @@ enum SettingsRenderHarness {
                       ui.reportMessage = "Switched to Japanese and the first letter came out in English."
                       ui.reportEmail = "name@example.com"
                       ui.reportPreviewOpen = true
-                      reports.debugSet(phase: .idle, preview: reportPreviewFixture)
+                      reports.debugSet(phase: .idle, preview: reportPreviewFixture,
+                                       installId: "00000000-0000-4000-8000-000000000000")
                   }),
             Scene(name: "report-error", page: .report, dark: false, fixture: fx.base,
                   setup: { ui, _, reports in
@@ -560,7 +579,7 @@ enum SettingsRenderHarness {
     /// 「문제 알리기」 미리보기 예시. 실제 diagnosticsText() 모양을 줄인 고정 문자열이다.
     private static let reportPreviewFixture = """
     FnCaps 1.0.0 (1)
-    macOS 14.5
+    macOS 14.5 (23F79)
     strategy capsFn
     status running
     sources
@@ -693,7 +712,8 @@ enum SettingsRenderHarness {
         }
 
         /// 렌더 프로세스의 자판에 기대지 않게 고정 글자 표로 조합 글자를 만든다.
-        private static let chordKeys: [UInt16: String] = [8: "c", 9: "v", 38: "j", 1: "s", 49: " "]
+        private static let chordKeys: [UInt16: String] = [8: "c", 9: "v", 38: "j", 1: "s", 49: " ",
+                                                          20: "3", 21: "4", 28: "8"]
 
         private func chord(_ keyCode: UInt16, _ modifiers: UInt64) -> String {
             ChordFormatter.text(KeyChord(keyCode: keyCode, modifiers: modifiers),
@@ -740,7 +760,7 @@ enum SettingsRenderHarness {
             s.pendingNewSourceIDs = [ID.arabic]
         }
 
-        // 04.3 진입 언어 장면. Caps [영, 한] 진입 한 + fn [일, 중] 진입 일(2개 고리 좌우 타일).
+        // 04.3 루프 진입 언어 장면. Caps [영, 한] 진입 한 + fn [일, 중] 진입 일(2개 고리 좌우 타일).
         func entry2(_ s: inout AppSnapshot) {
             base(&s)
             s.capsRows = [row(ID.abc), row(ID.korean)]
@@ -748,7 +768,7 @@ enum SettingsRenderHarness {
             s.entry = EntryChoices(caps: .source(ID.korean), fn: .source(ID.japanese))
         }
 
-        /// Caps [영, 한] 「쓰던 언어」(화살표 없음) + fn 3개 진입 일(index 1).
+        /// Caps [영, 한] 「마지막 사용」(화살표 없음) + fn 3개 진입 일(index 1).
         func entry3(_ s: inout AppSnapshot) {
             base(&s)
             s.capsRows = [row(ID.abc), row(ID.korean)]
@@ -768,7 +788,7 @@ enum SettingsRenderHarness {
             s.entry = EntryChoices(caps: .source(ID.abc), fn: .source(ID.vietnamese))
         }
 
-        /// Caps 1개(푸터 없음, D-09) + fn 「쓰던 언어」(화살표 없음).
+        /// Caps 1개(푸터 없음, D-09) + fn 「마지막 사용」(화살표 없음).
         func entryNone(_ s: inout AppSnapshot) {
             base(&s)
             s.entry = EntryChoices(caps: .next, fn: .last)
@@ -902,6 +922,14 @@ enum SettingsRenderHarness {
             s.assignedConflictIDs = [ID.vietnamese]
         }
 
+        /// 베트남어 조합이 특수 문자를 가로채는 ⌥V인 구성.
+        func assignedOption(_ s: inout AppSnapshot) {
+            assigned(&s)
+            s.assignedChordText[ID.vietnamese] = optionChordText
+        }
+
+        var optionChordText: String { chord(9, 0x80000) }
+
         /// 베트남어가 ⇧ 하나짜리 조합(⇧J)이라 대문자 입력을 가로채는 구성.
         func assignedTyping(_ s: inout AppSnapshot) {
             assigned(&s)
@@ -921,6 +949,20 @@ enum SettingsRenderHarness {
                 ID.arabic: chord(1, 0x180000), ID.dvorak: chord(38, 0x180000),
             ]
             s.currentSourceID = ID.pinyin
+        }
+
+        /// 지정 상자 6/6이 모두 시스템 단축키와 겹치는 구성. 경고 아이콘까지 넣은 한 줄 폭을 본다.
+        func assignedConflictFull(_ s: inout AppSnapshot) {
+            assignedFull(&s)
+            s.assignedChordText = [
+                ID.pinyin: chord(49, 0x100000),    // ⌘Space
+                ID.vietnamese: chord(49, 0x40000), // ⌃Space
+                ID.zhuyin: chord(49, 0x180000),    // ⌥⌘Space
+                ID.hindi: chord(20, 0x120000),     // ⇧⌘3
+                ID.arabic: chord(21, 0x120000),    // ⇧⌘4
+                ID.dvorak: chord(28, 0x1C0000),    // ⌃⌥⌘8
+            ]
+            s.assignedConflictIDs = Set(s.assignedChordText.keys)
         }
     }
 

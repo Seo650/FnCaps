@@ -188,10 +188,10 @@ struct ReportPage: View {
     }
 
     /// 미리보기 = 전송 문자열(D-10). 메일을 적었으면 맨 위에 한 줄을 더한다(D-41).
+    /// 그 아래에 전송에 쓰는 것과 같은 설치 번호를 보인다(A4-02). 진단 본문에는 섞지 않는다.
     private func previewText(_ preview: String) -> String {
-        let trimmedEmail = ui.reportEmail.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmedEmail.isEmpty else { return preview }
-        return LF("report.preview.email", trimmedEmail) + "\n" + preview
+        DiagnosticsReport.previewText(
+            diagnostics: preview, installID: reports.installId, email: ui.reportEmail)
     }
 
     // MARK: 보내기 줄

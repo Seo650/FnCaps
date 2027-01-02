@@ -232,4 +232,55 @@ import Testing
         #expect(l.chordTable(live: ["r", "v"]) == [Self.control: "r"])
         #expect(l.chordTable(live: ["v"]).isEmpty)
     }
+
+    // MARK: A1-11 전환 키로 쓸 수 없는 저장 조합
+
+    private static let unusable: [KeyChord] = [
+        KeyChord(keyCode: 0, modifiers: 0),              // 수정 키 없음: 일반 글쇠 A
+        KeyChord(keyCode: 55, modifiers: 0x40000),       // 수정 키(⌘) 자체
+        KeyChord(keyCode: 79, modifiers: 0x40000),       // Caps 후보 F18
+    ]
+
+    @Test func decodeDropsOnlyUnusableChords() {
+        // 손상된 조합 때문에 나머지 목록과 정상 조합까지 잃으면 안 된다.
+        let raw = Data("""
+            {"caps":["E"],"fn":["Z"],"assigned":["K","J","B","M","F"],"excluded":["X"],
+             "names":{"K":"Korean","J":"Japanese"},
+             "chords":{"K":{"keyCode":0},
+                       "J":{"keyCode":38,"modifiers":262144},
+                       "B":{"keyCode":1,"modifiers":8454144},
+                       "M":{"keyCode":55,"modifiers":262144},
+                       "F":{"keyCode":79,"modifiers":262144}},
+             "entry":{"caps":"last","fn":"id:Z"}}
+            """.utf8)
+        guard case .valid(let l) = KeyLists.decoded(raw) else {
+            Issue.record("KeyLists decode failed")
+            return
+        }
+        #expect(l.caps == ["E"])
+        #expect(l.fn == ["Z"])
+        #expect(l.assigned == ["K", "J", "B", "M", "F"])
+        #expect(l.excluded == ["X"])
+        #expect(l.names == ["K": "Korean", "J": "Japanese"])
+        #expect(l.entry == EntryChoices(caps: .last, fn: .source("Z")))
+        #expect(l.chords == ["J": Self.control])
+        #expect(l.chordTable(live: ["K", "J", "B", "M", "F"]) == [Self.control: "J"])
+    }
+
+    @Test func chordTableSkipsUnusableChordsWithoutNormalizing() {
+        for bad in Self.unusable {
+            let l = KeyLists(caps: [], fn: [], assigned: ["r", "v"], excluded: [],
+                             chords: ["r": bad, "v": Self.control])
+            #expect(l.chordTable(live: ["r", "v"]) == [Self.control: "v"], "\(bad)")
+        }
+    }
+
+    @Test func settingChordRefusesUnusableChord() {
+        let l = KeyLists(caps: [], fn: [], assigned: ["r", "v"], excluded: [],
+                         chords: ["r": Self.control])
+        for bad in Self.unusable {
+            #expect(l.settingChord(bad, for: "r") == l, "\(bad)")
+            #expect(l.settingChord(bad, for: "v") == l, "\(bad)")
+        }
+    }
 }

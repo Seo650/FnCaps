@@ -126,9 +126,9 @@ public final class PermissionMonitor: NSObject {
         return "id=\(id) cdhash=\(hash)"
     }
 
-    /// 27.3+ 전체 허용 판정 옵션. 로컬 SDK(27.2) 헤더에 심볼이 없어 com.apple.ApplicationServices에서
-    /// 런타임 데이터 포인터로 한 번만 조회한다(T-09-36). 심볼이 없거나 빈 문자열이면 nil이라
-    /// `AXIsProcessTrusted()`로 폴백한다.
+    /// 27.3+ 전체 허용 판정 옵션. 27.3 미만 SDK로 빌드하거나 macOS 14~27.2에서 실행할 때도 심볼 없이
+    /// 링크·동작하도록 com.apple.ApplicationServices에서 런타임 데이터 포인터로 한 번만 조회한다(T-09-36).
+    /// 심볼이 없거나 빈 문자열이면 nil이라 `AXIsProcessTrusted()`로 폴백한다.
     private static let allAppsTrustOption: (key: CFString, target: CFString)? = {
         guard let bundle = CFBundleGetBundleWithIdentifier("com.apple.ApplicationServices" as CFString),
             let keyPointer = CFBundleGetDataPointerForName(

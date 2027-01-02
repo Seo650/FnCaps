@@ -115,6 +115,61 @@ private enum S {
         #expect(ListSwitcher.decide(.caps, current: S.abc.id, layout: only, tracker: t2) == .noop)
     }
 
+    // MARK: A1-08 직전이 없을 때 현재 소스를 뺀 후보 찾기
+
+    /// 시작 직후: 직전 기록 없이 현재 소스만 안다.
+    private func started(_ current: SourceID, _ layout: KeyLayout) -> ListTracker {
+        var t = ListTracker()
+        t.seed(current: current, history: [], layout: layout)
+        return t
+    }
+
+    @Test func singleItemNoPreviousSkipsCurrentInFreshInstallLayout() {
+        // 새 설치 첫 배치: 영어가 두 목록에 다 있어 fn의 마지막 값도 영어다. Caps는 첫 외국어로 간다.
+        let layout = ListFx.layout(caps: ["E"], fn: ["K", "J", "E"], rule: .nextAfterLast)
+        let t = started("E", layout)
+        #expect(t.previous == nil)
+        #expect(t.lastFn == "E")
+        #expect(ListSwitcher.decide(.caps, current: "E", layout: layout, tracker: t) == .switchTo("K"))
+    }
+
+    @Test func singleItemNoPreviousSkipsCurrentInMirroredLayout() {
+        let layout = ListFx.layout(caps: ["E", "J"], fn: ["E"], rule: .nextAfterLast)
+        let t = started("E", layout)
+        #expect(ListSwitcher.decide(.fn, current: "E", layout: layout, tracker: t) == .switchTo("J"))
+    }
+
+    @Test func singleItemNoPreviousMovesOnWhenOtherListHasOnlyCurrent() {
+        // fn에는 현재 소스뿐이므로 다음 엔진 목록(지정)에서 찾는다.
+        let layout = KeyLayout(
+            caps: ["E"], fn: ["E"], assigned: ["R"],
+            sources: ListFx.all + [makeSource("R", ["ru"])], rule: .nextAfterLast)
+        let t = started("E", layout)
+        #expect(ListSwitcher.decide(.caps, current: "E", layout: layout, tracker: t) == .switchTo("R"))
+        #expect(ListSwitcher.decide(.fn, current: "E", layout: layout, tracker: t) == .switchTo("R"))
+    }
+
+    @Test func singleItemNoPreviousPrefersLastUsedOverFirst() {
+        let layout = ListFx.layout(caps: ["E"], fn: ["K", "J", "E"], rule: .nextAfterLast)
+        let t = ListFx.tracker(current: "E", previous: nil, lastCaps: "E", lastFn: "J")
+        #expect(ListSwitcher.decide(.caps, current: "E", layout: layout, tracker: t) == .switchTo("J"))
+    }
+
+    @Test func singleItemNoPreviousStaysWhenEveryListHasOnlyCurrent() {
+        let layout = KeyLayout(
+            caps: ["E"], fn: ["E"], assigned: ["E"], sources: ListFx.all, rule: .nextAfterLast)
+        let t = started("E", layout)
+        #expect(ListSwitcher.decide(.caps, current: "E", layout: layout, tracker: t) == .noop)
+        #expect(ListSwitcher.decide(.fn, current: "E", layout: layout, tracker: t) == .passThrough)
+    }
+
+    @Test func singleItemWithPreviousStillReturnsToPrevious() {
+        // D-07 불변: 직전 기록이 있으면 대체 후보를 찾지 않는다.
+        let layout = ListFx.layout(caps: ["E"], fn: ["K", "J", "E"], rule: .nextAfterLast)
+        let t = ListFx.tracker(current: "E", previous: "J", lastCaps: "E", lastFn: "E")
+        #expect(ListSwitcher.decide(.caps, current: "E", layout: layout, tracker: t) == .switchTo("J"))
+    }
+
     @Test func emptyListsAreSafe() {
         let onlyFn = S.layout(caps: [], fn: [S.ko2])
         let t = ListFx.tracker(current: S.ko2.id, previous: nil, lastCaps: nil, lastFn: S.ko2.id)

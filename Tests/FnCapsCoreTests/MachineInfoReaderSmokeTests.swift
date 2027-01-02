@@ -17,4 +17,12 @@ struct MachineInfoReaderSmokeTests {
         let all = ([model, layout] + MachineInfoReader.keyboards()).joined(separator: "\n")
         #expect(!all.lowercased().contains("serial"))
     }
+
+    /// 빌드 번호만 읽는다. 일련번호는 읽지 않는다(D-31).
+    @Test func readsOSBuild() throws {
+        let build = try #require(MachineInfoReader.osBuild())
+        #expect(!build.isEmpty)
+        #expect(!build.contains { $0.isNewline })
+        #expect(!build.lowercased().contains("serial"))
+    }
 }

@@ -240,6 +240,122 @@ private func manager(_ d: UserDefaults, boot: String = "boot-1") -> KeyMappingMa
         #expect(m.loadRecords()["1"]?.target == f19)
     }
 
+    // MARK: A1-02 F 키를 바꾸는 도중 강제 종료
+
+    private static let originals: [UInt64?] = [nil, 0x700000029]
+
+    /// 앞 실행이 끝낸 상태(Caps -> `from`, 원래 값 `original`)에서 `to`로 바꾸다 쓰기 직전에 죽은 저장소.
+    private func storeKilledWhileChanging(
+        original: UInt64?, from: UInt64 = f18, to: UInt64 = f19
+    ) -> MemoryDefaults {
+        let d = MemoryDefaults()
+        d.set(["1": try! JSONEncoder().encode(KeyMappingRecord(original: original, target: from))],
+              forKey: KeyMappingManager.recordsKey)
+        return killedStore(d, device: [KeyMapping(src: caps, dst: from)], applying: to)
+    }
+
+    /// `device` 상태의 키보드에 `target`을 적용하다 첫 쓰기 순간에 저장소를 복제한다.
+    private func killedStore(
+        _ d: MemoryDefaults, device: [KeyMapping], applying target: UInt64
+    ) -> MemoryDefaults {
+        let snap = MemoryDefaults()
+        let kb = FakeKeyboard(id: 1, mappings: device)
+        var copied = false
+        kb.onWrite = {
+            guard !copied else { return }
+            copied = true
+            snap.store = d.store
+        }
+        #expect(manager(d).apply(devices: [kb], target: target).results[1] == .ok)
+        #expect(copied)
+        return snap
+    }
+
+    private func copy(_ d: MemoryDefaults) -> MemoryDefaults {
+        let c = MemoryDefaults()
+        c.store = d.store
+        return c
+    }
+
+    private func expectRecovered(
+        _ snap: MemoryDefaults, device dst: UInt64, original: UInt64?, target: UInt64
+    ) {
+        let restored = original.map { [KeyMapping(src: caps, dst: $0)] } ?? []
+        // 바로 복원
+        let d1 = copy(snap)
+        let kb1 = FakeKeyboard(id: 1, mappings: [KeyMapping(src: caps, dst: dst)])
+        let m1 = manager(d1)
+        #expect(!m1.check(devices: [kb1], target: target).anyCapsTaken)
+        #expect(m1.restore(devices: [kb1]).restoreComplete)
+        #expect(kb1.mappings == restored)
+        #expect(!m1.hasRecords)
+        // 다시 적용한 뒤 복원
+        let d2 = copy(snap)
+        let kb2 = FakeKeyboard(id: 1, mappings: [KeyMapping(src: caps, dst: dst)])
+        let m2 = manager(d2)
+        #expect(m2.apply(devices: [kb2], target: target).results[1] == .ok)
+        #expect(m2.loadRecords()["1"] == KeyMappingRecord(original: original, target: target))
+        #expect(m2.restore(devices: [kb2]).restoreComplete)
+        #expect(kb2.mappings == restored)
+        #expect(!m2.hasRecords)
+    }
+
+    @Test(arguments: originals)
+    func changedKeyCrashBeforeWriteStillRestoresOriginal(original: UInt64?) {
+        let snap = storeKilledWhileChanging(original: original)
+        #expect(manager(copy(snap)).loadRecords()["1"]
+            == KeyMappingRecord(original: original, target: f18, pendingTarget: f19))
+        expectRecovered(snap, device: f18, original: original, target: f19)
+    }
+
+    @Test(arguments: originals)
+    func changedKeyCrashAfterWriteStillRestoresOriginal(original: UInt64?) {
+        // 쓰기는 끝났으나 확인 저장 전에 죽었다: 장치는 새 값, 기록은 쓰기 전 그대로다.
+        let snap = storeKilledWhileChanging(original: original)
+        expectRecovered(snap, device: f19, original: original, target: f19)
+    }
+
+    @Test(arguments: originals)
+    func changedKeyCrashTwiceInARowStillRestoresOriginal(original: UInt64?) {
+        // F18 -> F19를 쓰고 죽은 뒤, F19 -> F17로 바꾸다 쓰기 직전에 또 죽는다.
+        // 기록은 장치에 실제로 있는 F19를 target으로 지켜야 한다.
+        let f17 = CapsKey.candidates[2].usage
+        let first = storeKilledWhileChanging(original: original)
+        let second = killedStore(first, device: [KeyMapping(src: caps, dst: f19)], applying: f17)
+        #expect(manager(copy(second)).loadRecords()["1"]
+            == KeyMappingRecord(original: original, target: f19, pendingTarget: f17))
+        expectRecovered(second, device: f19, original: original, target: f17)
+        expectRecovered(second, device: f17, original: original, target: f17)
+    }
+
+    @Test func crashBeforeWriteWhileReturningFromAwayKeepsOriginal() {
+        // 부재 중에는 Caps가 원래 값(Esc)을 낸다. 복귀 쓰기 직전에 죽어도 그 값을 남의 매핑으로 보지 않는다.
+        let esc: UInt64 = 0x700000029
+        let d = MemoryDefaults()
+        d.set(["1": try! JSONEncoder().encode(KeyMappingRecord(original: esc, target: f18, away: true))],
+              forKey: KeyMappingManager.recordsKey)
+        let snap = killedStore(d, device: [KeyMapping(src: caps, dst: esc)], applying: f18)
+        // 정상으로 끝난 쪽은 away가 지워진다.
+        #expect(manager(d).loadRecords()["1"]?.away == false)
+        expectRecoveredFromAway(snap, original: esc)
+    }
+
+    private func expectRecoveredFromAway(_ snap: MemoryDefaults, original: UInt64) {
+        let untouched = [KeyMapping(src: caps, dst: original)]
+        let kb1 = FakeKeyboard(id: 1, mappings: untouched)
+        let m1 = manager(copy(snap))
+        #expect(!m1.check(devices: [kb1], target: f18).anyCapsTaken)
+        #expect(m1.restore(devices: [kb1]).restoreComplete)
+        #expect(kb1.mappings == untouched)
+        #expect(!m1.hasRecords)
+        let kb2 = FakeKeyboard(id: 1, mappings: untouched)
+        let m2 = manager(copy(snap))
+        #expect(m2.apply(devices: [kb2], target: f18).results[1] == .ok)
+        #expect(m2.loadRecords()["1"] == KeyMappingRecord(original: original, target: f18))
+        #expect(m2.restore(devices: [kb2]).restoreComplete)
+        #expect(kb2.mappings == untouched)
+    }
+
     // MARK: 복원과 열거
 
     @Test func recordForMissingKeyboardIsDroppedAndNotCountedAsFailure() {

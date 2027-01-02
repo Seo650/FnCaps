@@ -115,6 +115,11 @@ import Testing
         "setup.why.globe", "setup.why.caps", "setup.fn.row", "setup.caps.row",
         // 같은 날: 4단계 머리 보조 줄이 FnCaps 설명이라 지웠다(제목이 macOS 기본 전환임을 밝힌다).
         "setup.why.app",
+        // 2026-12-31 quick 261231-nfx (09-REVIEW IN-02): 5단계 [마침] 확인 시트 죽은 코드 삭제
+        "setup.finish.confirm.title", "setup.finish.confirm.body",
+        "setup.finish.confirm.back", "setup.finish.confirm.finish",
+        // 2027-01-02 quick 270102-m0h: 미리보기 상자 안을 영어 고정 줄로 통일했다(DiagnosticsReport.previewText).
+        "report.preview.email", "report.preview.installId",
     ]
 
     /// Sources 아래 모든 .swift 파일을 하나로 합친 글.
@@ -420,6 +425,7 @@ import Testing
     /// 숫자와 명사가 붙는 문구는 「명사: %d」 꼴로 두어 `%d`로 끝나게 한다.
     static let numberLastKeys = [
         "menu.newSources.many", "menu.newSources.outside", "longpress.time.a11y",
+        "help.cand.confirm.droppedChords",
     ]
 
     @Test func cyrillicNumberLast() throws {

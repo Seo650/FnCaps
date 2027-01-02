@@ -8,17 +8,20 @@ import Foundation
 //   넣지 않는다(PROJECT D-12, 키 철학).
 // - D-11: 후보에 없는 켜진 소스는 「사용 안 함」으로 보낸다. 이미 「사용 안 함」이던 소스는 옮길 것이 없다.
 
-/// 확인 창(04.4-06)이 그릴 두 값.
+/// 확인 창(04.4-06)이 그릴 세 값.
 public struct CandidatePreview: Equatable, Sendable {
     /// D-11: 지금 엔진 목록(caps·fn·assigned)에 있고 켜져 있지만 후보에는 없는 소스 수.
     /// 이미 「사용 안 함」이던 소스와 꺼진 소스는 세지 않는다.
     public let unusedCount: Int
     /// D-10: 후보 assigned 중 조합키가 없어 사용자가 직접 정해야 하는 소스(후보 순서).
     public let emptyChordIDs: [SourceID]
+    /// A4-03: 후보 적용으로 `assigned`에서 빠져 지워지는 켜진 소스의 유효 단축키 목록(`assigned` 순서).
+    public let droppedChordIDs: [SourceID]
 
-    public init(unusedCount: Int, emptyChordIDs: [SourceID]) {
+    public init(unusedCount: Int, emptyChordIDs: [SourceID], droppedChordIDs: [SourceID] = []) {
         self.unusedCount = unusedCount
         self.emptyChordIDs = emptyChordIDs
+        self.droppedChordIDs = droppedChordIDs
     }
 }
 
@@ -62,8 +65,19 @@ extension KeyLists {
         let current = Set(caps).union(fn).union(assigned).intersection(live)
         let planned = Self.plannedLists(plan, live: live)
         let kept = Set(planned.caps).union(planned.fn).union(planned.assigned)
+        // A4-03: 새 지정 목록에 없는 소스의 조합은 `applying`의 normalized()가 지운다.
+        // 꺼진 소스의 조합과 전환에 쓰이지 않는 조합은 세지 않는다(`chordTable(live:)`과 같은 기준).
+        let plannedAssigned = Set(planned.assigned)
+        var seenDropped = Set<SourceID>()
+        let droppedChordIDs = assigned.filter { id in
+            guard live.contains(id), !plannedAssigned.contains(id),
+                  let chord = chords[id], ChordValidation.isUsableShortcut(chord)
+            else { return false }
+            return seenDropped.insert(id).inserted
+        }
         return CandidatePreview(
             unusedCount: current.subtracting(kept).count,
-            emptyChordIDs: planned.assigned.filter { chords[$0] == nil })
+            emptyChordIDs: planned.assigned.filter { chords[$0] == nil },
+            droppedChordIDs: droppedChordIDs)
     }
 }

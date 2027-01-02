@@ -13,56 +13,56 @@ import Testing
         #expect(
             OnboardingButtonRule.footer(for: .welcome)
                 == OnboardingFooter(
-                    prominent: .next, defaultAction: .next, showsBack: false, finishConfirms: false,
+                    prominent: .next, defaultAction: .next, showsBack: false,
                     trailing: .next))
         // 2 권한 없음: 강조·Return·하단 가운데 모두 화면 안 [손쉬운 사용 설정 열기], [다음]은 비활성(G-08.1-12)
         #expect(
             OnboardingButtonRule.footer(for: .permission(needsGrant: true))
                 == OnboardingFooter(
                     prominent: .openAccessibility, defaultAction: .openAccessibility, showsBack: true,
-                    finishConfirms: false, nextEnabled: false,
+                    nextEnabled: false,
                     trailing: .openAccessibility))
         // 2 권한 있음(또는 막힘): 강조·Return·하단 가운데 [다음]
         #expect(
             OnboardingButtonRule.footer(for: .permission(needsGrant: false))
                 == OnboardingFooter(
-                    prominent: .next, defaultAction: .next, showsBack: true, finishConfirms: false,
+                    prominent: .next, defaultAction: .next, showsBack: true,
                     trailing: .next))
         // 3 🌐 값이 다름: 강조·Return 은 화면 안 [키보드 설정 열기], 하단 가운데도 [키보드 설정 열기](2026-12-20 조정)
         #expect(
             OnboardingButtonRule.footer(for: .globe(needsChange: true))
                 == OnboardingFooter(
                     prominent: .openKeyboard, defaultAction: .openKeyboard, showsBack: true,
-                    finishConfirms: false, showsSkip: true, trailing: .openKeyboard))
+                    showsSkip: true, trailing: .openKeyboard))
         // 3 🌐 값이 같음: 강조·Return·하단 가운데 [다음]
         #expect(
             OnboardingButtonRule.footer(for: .globe(needsChange: false))
                 == OnboardingFooter(
-                    prominent: .next, defaultAction: .next, showsBack: true, finishConfirms: false,
+                    prominent: .next, defaultAction: .next, showsBack: true,
                     trailing: .next))
         // 4 전환 방식: 강조·Return·하단 가운데 [다음]
         #expect(
             OnboardingButtonRule.footer(for: .basics)
                 == OnboardingFooter(
-                    prominent: .next, defaultAction: .next, showsBack: true, finishConfirms: false,
+                    prominent: .next, defaultAction: .next, showsBack: true,
                     trailing: .next))
         // 5 후보 목록: Return 없음, 아래 줄에는 [이전]만(trailing 없음). 후보 [이 설정 사용하기]는 모두 강조(G-08.1-13)
         #expect(
             OnboardingButtonRule.footer(for: .layoutList)
                 == OnboardingFooter(
-                    prominent: nil, defaultAction: nil, showsBack: true, finishConfirms: false,
+                    prominent: nil, defaultAction: nil, showsBack: true,
                     candidatesProminent: true, trailing: nil))
         // 5 「직접 설정」 쪽: 강조·Return·하단 가운데 [마침], 확인 없음
         #expect(
             OnboardingButtonRule.footer(for: .layoutCustom)
                 == OnboardingFooter(
-                    prominent: .finish, defaultAction: .finish, showsBack: true, finishConfirms: false,
+                    prominent: .finish, defaultAction: .finish, showsBack: true,
                     trailing: .finish))
         // 5 언어 1개(빈 상태): 강조·Return·하단 가운데 [마침], 확인 없음(UI-SPEC O-5a)
         #expect(
             OnboardingButtonRule.footer(for: .layoutEmpty)
                 == OnboardingFooter(
-                    prominent: .finish, defaultAction: .finish, showsBack: true, finishConfirms: false,
+                    prominent: .finish, defaultAction: .finish, showsBack: true,
                     trailing: .finish))
     }
 

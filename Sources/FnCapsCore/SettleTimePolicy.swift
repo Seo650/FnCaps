@@ -9,6 +9,19 @@ public enum SettleTimePolicy {
 
     public static func clamp(_ ms: Int) -> Int { min(max(ms, range.lowerBound), range.upperBound) }
 
+    /// 저장된 대기 시간(ms)을 안전하게 정수로 읽는다(A3-03).
+    /// 옛 값이 Double로 저장돼 있어도 받는다. 숫자가 아닌 값·불리언·비유한 수(NaN·±∞)는 기본값으로 돌리고,
+    /// Double 단계에서 허용 범위로 먼저 자른 뒤 정수로 바꾼다(Int.max를 반올림한 2^63은 Int 변환에서 트랩한다).
+    public static func resolve(stored: Any?) -> Int {
+        guard let number = stored as? NSNumber,
+              CFGetTypeID(number) != CFBooleanGetTypeID()
+        else { return defaultMs }
+        let value = number.doubleValue
+        guard value.isFinite else { return defaultMs }
+        let clamped = min(max(value, Double(range.lowerBound)), Double(range.upperBound))
+        return clamp(Int(clamped.rounded()))
+    }
+
     /// 맨 앞 앱이 「FnCaps 끄기」 행이면 true(FINAL-REVIEW §3-1 B).
     public static func isOff(exceptions: [SettleException], frontBundleID: String?) -> Bool {
         guard let id = frontBundleID else { return false }

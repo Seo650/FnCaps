@@ -141,7 +141,7 @@ FnCaps zeichnet nicht auf, was Sie tippen. Es verbindet sich in zwei Fällen mit
 <summary><b>Bekannte Einschränkungen</b></summary>
 
 - Passwortfelder: macOS hält Passwortfelder auf Englisch, daher wechselt FnCaps dort die Sprache nicht, und Halten von Caps Lock schaltet die Feststelltaste nicht ein.
-- Control+Space: wechselt die Eingabequelle nicht, solange FnCaps eingeschaltet ist. Es funktioniert wieder, wenn FnCaps ausgeschaltet oder beendet wird.
+- Kurzbefehl „Die vorherige Eingabequelle auswählen“ (Standard: Control+Space): wird vorübergehend geändert, solange der Wechsel per Caps Lock aktiv ist – auch in ausgenommenen Apps. Er wird wiederhergestellt, wenn FnCaps ausgeschaltet, beendet oder die Caps-Lock-Liste geleert wird.
 - Sprachindikator: Wenn Sie die Tasten schnell drücken, kann der kleine Indikator, den macOS neben dem Cursor anzeigt, eine andere Sprache zeigen als die verwendete. Die Menüleiste zeigt die richtige.
 - Englisches Layout: FnCaps behandelt ABC und U.S. als Englisch. ABC – AZERTY und ABC – QWERTZ zählen als Französisch und Deutsch.
 - Karabiner-Elements und gksdud: Diese Apps ändern dieselben Tasten. Eine Karabiner-Regel, die `caps_lock` verwendet, nimmt die Taste an sich, bevor FnCaps sie sieht. FnCaps zeigt eine Warnung, solange eine der beiden läuft.
@@ -154,7 +154,7 @@ FnCaps zeichnet nicht auf, was Sie tippen. Es verbindet sich in zwei Fällen mit
 
 Wenn Caps Lock nicht mehr funktioniert:
 
-- Wählen Sie in FnCaps „Tasten wiederherstellen“ über das Menüleistensymbol oder klicken Sie in Einstellungen > Allgemein auf „Jetzt wiederherstellen“. Damit werden Caps Lock und der Eingabequellen-Kurzbefehl in den Zustand vor FnCaps zurückversetzt.
+- Wählen Sie in FnCaps „FnCaps ausschalten & Tasten wiederherstellen“ über das Menüleistensymbol oder klicken Sie in Einstellungen > Allgemein auf „Jetzt wiederherstellen“. Damit wird FnCaps ausgeschaltet und Caps Lock sowie der Eingabequellen-Kurzbefehl werden zurückgesetzt; zum Weiterverwenden schalten Sie FnCaps wieder ein.
 - Wenn FnCaps nicht läuft, zum Beispiel nach einem Absturz, kann Caps Lock umbelegt bleiben und nichts tun. Heben Sie die Umbelegung im Terminal auf, und öffnen Sie FnCaps erneut:
 
   ```sh
@@ -167,7 +167,7 @@ Wenn Caps Lock nicht mehr funktioniert:
   scripts/caps-recover.sh --restore
   ```
 
-Wenn Control+Space nach dem Beenden von FnCaps weiterhin keine Eingabequelle wechselt, prüfen Sie Systemeinstellungen > Tastatur > Tastaturkurzbefehle > Eingabequellen > „Die vorherige Eingabequelle auswählen“. „Tasten wiederherstellen“ setzt sie in den Zustand vor FnCaps zurück.
+Wenn Control+Space nach dem Beenden von FnCaps weiterhin keine Eingabequelle wechselt, prüfen Sie Systemeinstellungen > Tastatur > Tastaturkurzbefehle > Eingabequellen > „Die vorherige Eingabequelle auswählen“. „FnCaps ausschalten & Tasten wiederherstellen“ setzt sie in den Zustand vor FnCaps zurück.
 
 </details>
 

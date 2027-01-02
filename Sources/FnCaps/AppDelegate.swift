@@ -15,6 +15,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var presence: WindowPresence!
     /// 자동 확인이 중요 표시를 찾았을 때 띄우는 창 하나(D-14, D-19-2). 시작 시각으로 포커스 규칙을 정한다.
     private var importantWindow: ImportantUpdateWindowController!
+    /// 중요 업데이트 창에서 시작한 업데이트를 마친 뒤 처음 실행될 때만 띄우는 완료 팝업.
+    private var completionWindow: UpdateCompletionWindowController!
 
     /// 로그인 자동 실행인지. 실행을 알리는 Apple 이벤트('oapp')의 keyAEPropData가 keyAELaunchedAsLogInItem이면
     /// 로그인 실행이다. 'oapp'이 아니거나 이벤트가 없으면 판단하지 않는다(nil). willFinish 시점에 이벤트가
@@ -63,6 +65,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             model: model, updates: updates, reports: reports,
             onboarding: onboarding, presence: presence,
             openOnboarding: { [weak self] in self?.onboardingWindow.show() })
+        completionWindow = UpdateCompletionWindowController()
         statusItem = StatusItemController(model: model, updates: updates, onboarding: onboarding, openSettings: { [weak self] page in
             // 메뉴가 닫힌 뒤에 연다. 메뉴 추적 중에 활성화하면 창이 뒤에 남을 때가 있다.
             DispatchQueue.main.async {
@@ -79,14 +82,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             DispatchQueue.main.async { self?.onboardingWindow.show() }
         })
         installMainMenu()
+        // 업데이트 도우미가 띄운 실행이면 여기서 영수증에 pid를 남긴다(D-08). 도우미가 영수증을 기다리므로
+        // 창 판정보다 먼저 쓰고, 어느 실행 경로에서도 빠지지 않게 조건 없이 부른다.
+        let receiptWritten = UpdateReceipt.writeIfRequested()
         // 처음 실행·재시작(재설정 버튼을 봐야 함)·직접 연 실행은 창을 띄운다. 로그인 자동 실행만 조용히 둔다.
         AppLog.info("launch first=\(model.isFirstLaunch) restarted=\(restarted) login=\(launchedAsLoginItem.map(String.init) ?? "unknown") event=\(launchEventNote) setup=\(onboarding.firstRun.opensInSetupMode)")
-        if LaunchWindowPolicy.shouldShow(firstLaunch: model.isFirstLaunch, restarted: restarted,
-                                         loginItem: launchedAsLoginItem) {
+        // 중요 업데이트 창에서 시작한 업데이트를 마치고 처음 실행된 경우에는 완료 팝업만 띄운다(창 겹침 방지).
+        if ImportantUpdateCompletion.consumeIfEligible(
+            defaults: .standard, currentVersion: UpdateController.currentVersion, receiptWritten: receiptWritten) {
+            completionWindow.show(version: UpdateController.currentVersion)
+        } else if LaunchWindowPolicy.shouldShow(firstLaunch: model.isFirstLaunch, restarted: restarted,
+                                                loginItem: launchedAsLoginItem) {
             showLaunchWindow()
         }
-        // 업데이트 도우미가 띄운 실행이면 여기서 영수증에 pid를 남긴다(D-08).
-        UpdateReceipt.writeIfRequested()
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {

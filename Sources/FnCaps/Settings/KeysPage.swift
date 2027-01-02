@@ -94,6 +94,12 @@ struct KeysPage: View {
             if let id = keys.recordingID, !snapshot.assignedRows.contains(where: { $0.id == id }) {
                 keys.endRecording()
             }
+            keys.pruneTransientNotices(assignedIDs: Set(snapshot.assignedRows.map(\.id)),
+                                       chordIDs: Set(snapshot.assignedChordText.keys),
+                                       conflictIDs: snapshot.assignedConflictIDs)
+            keys.pruneConflictInfo(assignedIDs: Set(snapshot.assignedRows.map(\.id)),
+                                   chordIDs: Set(snapshot.assignedChordText.keys),
+                                   conflictIDs: snapshot.assignedConflictIDs)
         }
         .onReceive(ui.$windowVisible) { _ in absorbNew() }
         .onReceive(ui.$selectedPage) { _ in absorbNew() }
@@ -101,6 +107,7 @@ struct KeysPage: View {
         .onChange(of: ui.selectedPage) { _, _ in
             keys.endRecording()
             keys.clearNotice()
+            keys.conflictInfoOpen = nil
         }
         // 설정창이 키 창 지위를 잃으면 녹화를 끝낸다(W8). 다른 창은 이 비교에 걸리지 않는다.
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didResignKeyNotification)) { note in
@@ -114,6 +121,7 @@ struct KeysPage: View {
             if keys.drag != nil { keys.end() }
             keys.endRecording()
             keys.clearNotice()
+            keys.conflictInfoOpen = nil
         }
         }
     }
@@ -385,7 +393,7 @@ struct KeysPage: View {
         var label = row.name
         if isCurrent { label += ", " + L("keys.tile.current") }
         if isNew { label += ", " + L("keys.newTag") }
-        // V-9: 진입 언어 타일은 「한국어, 진입 언어」로 읽는다(D-07). 우클릭 메뉴에는 넣지 않는다(D-06).
+        // V-9: 진입 언어 타일은 「한국어, 루프 진입 언어」로 읽는다(D-07). 우클릭 메뉴에는 넣지 않는다(D-06).
         let isEntry = triggerKey(list).map { snapshot.entry[$0] == .source(id) } ?? false
         let tileLabel = isEntry ? LF("keys.entry.tileA11y", label) : label
 
@@ -413,14 +421,19 @@ struct KeysPage: View {
             recordIfNeeded()
         }
         let changeChord = { startRecording(id) }
-        let clearChord = { model.setAssignedChord(nil, for: id) }
+        let clearChord = {
+            model.setAssignedChord(nil, for: id)
+            keys.clearNotice()
+        }
 
         let position = LF("keys.tile.position", index + 1, count)
         let value: String
         if m.assignedTile {
             let chord = snapshot.assignedChordText[id].map { LF("keys.assigned.value", $0) }
                 ?? L("keys.assigned.noShortcut")
-            value = chord + ", " + position
+            let conflict = snapshot.assignedConflictIDs.contains(id)
+                ? ", " + L("keys.assigned.conflict.help") : ""
+            value = chord + conflict + ", " + position
         } else {
             value = position
         }
@@ -532,6 +545,19 @@ struct KeysPage: View {
             },
             format: { chord in ChordFormatter.text(chord, keyName: KeyNames.character) },
             takenNotice: { source in LF("keys.assigned.taken", name(source)) },
+            postAssignNotices: { sourceID, chord in
+                var notices: [PostAssignNotice] = []
+                if model.snapshot.assignedConflictIDs.contains(sourceID) {
+                    notices.append(.conflict(sourceID: sourceID,
+                                             text: LF("keys.assigned.conflict", name(sourceID))))
+                }
+                if ChordValidation.typingImpact(chord) == .specialCharacter {
+                    let text = ChordFormatter.text(chord, keyName: KeyNames.character)
+                    notices.append(.optionTyping(sourceID: sourceID,
+                                                 text: LF("keys.assigned.optionTyping", text)))
+                }
+                return notices
+            },
             sourceName: name))
     }
 

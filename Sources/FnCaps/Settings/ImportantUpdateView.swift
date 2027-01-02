@@ -73,14 +73,33 @@ struct ImportantUpdateView: View {
         }
     }
 
+    @ViewBuilder
     private var noticeText: some View {
-        Text(verbatim: offer.text)
+        if offer.lines.count <= 1 {
+            Text(verbatim: offer.text)
+                .font(DS.value)
+                .lineSpacing(DS.s(4))
+                .textSelection(.enabled)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .combine)
+        } else {
+            VStack(alignment: .leading, spacing: DS.s(6)) {
+                ForEach(Array(offer.lines.enumerated()), id: \.offset) { _, item in
+                    HStack(alignment: .firstTextBaseline, spacing: DS.s(6)) {
+                        Text(verbatim: "•")
+                            .foregroundStyle(.secondary)
+                        Text(verbatim: item)
+                    }
+                }
+            }
             .font(DS.value)
             .lineSpacing(DS.s(4))
             .textSelection(.enabled)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
+        }
     }
 
     // MARK: 상태
@@ -197,7 +216,7 @@ struct ImportantUpdateView: View {
     }
 
     private var updateNowButton: some View {
-        Button(L("update.important.updateNow")) { updates.install() }
+        Button(L("update.important.updateNow")) { updates.install(fromImportantUpdate: true) }
             .buttonStyle(ProminentButtonStyle())
             .keyboardShortcut(.defaultAction)
             .disabled(!updateEnabled)

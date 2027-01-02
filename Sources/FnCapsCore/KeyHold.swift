@@ -53,10 +53,12 @@ public struct KeyHold: Equatable, Sendable {
     }
 
     /// A re-posted event passed the tap again. True when the owner must re-post what was held meanwhile.
+    /// 새 보호(`isHolding`) 중에는 앞 재게시의 수만 줄이고 새로 붙잡은 키는 풀지 않는다. 그 키는 새 전환이
+    /// 끝날 때나 `maxMs`에서 풀린다(A1-10).
     public mutating func echoSeen() -> Bool {
         guard inFlight > 0 else { return false }
         inFlight = max(0, inFlight - 1)
-        return inFlight == 0 && count > 0
+        return !isHolding && inFlight == 0 && count > 0
     }
 
     /// True when held keys have waited past `maxMs` and the owner must release them now.

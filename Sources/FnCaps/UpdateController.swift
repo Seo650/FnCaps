@@ -17,6 +17,22 @@ final class UpdateController: ObservableObject {
         case rolledBack
         /// 되돌리기까지 실패했다. 도우미가 대화상자를 띄운 뒤 다음 실행에서 이 상태로 남는다(D-08, D-09).
         case rollbackFailed
+
+        /// 흐름 판정(`UpdateFlowPolicy`)에 넘기는 요약. 새 갈래를 더하면 여기서 컴파일이 멈춘다.
+        var kind: UpdatePhaseKind {
+            switch self {
+            case .idle: return .idle
+            case .checking: return .checking
+            case .done(.available): return .available
+            case .done(.upToDate), .done(.noRelease), .done(.rateLimited), .done(.failed): return .settled
+            case .downloading: return .downloading
+            case .verifying: return .verifying
+            case .installing: return .installing
+            case .installFailed: return .installFailed
+            case .rolledBack: return .rolledBack
+            case .rollbackFailed: return .rollbackFailed
+            }
+        }
     }
 
     typealias Fetch = (URLRequest) async throws -> (Data, URLResponse)
@@ -47,19 +63,17 @@ final class UpdateController: ObservableObject {
     private var checkTimer: DispatchSourceTimer?
     /// 진행 중인 설치. 한 번에 하나만 둔다(T-05-15).
     private var installer: UpdateInstaller?
+    /// 자동 확인을 켜거나 끌 때마다 오르는 번호. 그 전에 시작한 자동 확인의 응답을 가려낸다(A2-08).
+    private var autoCheckGeneration: UInt64 = 0
 
     deinit {
         fetchSession?.finishTasksAndInvalidate()
     }
 
     /// 확인·설치가 진행 중인지. 진행 중에는 새 확인과 설치를 받지 않는다.
+    /// 첫 단계 알림이 오기 전(사전 검사 중)도 설치 중으로 본다(A2-04).
     var isBusy: Bool {
-        switch phase {
-        case .checking, .downloading, .verifying, .installing:
-            return true
-        case .idle, .done, .installFailed, .rolledBack, .rollbackFailed:
-            return false
-        }
+        UpdateFlowPolicy.isBusy(phase: phase.kind, hasActiveInstaller: installer != nil)
     }
 
     /// 현재 앱 버전(CFBundleShortVersionString).
@@ -140,12 +154,14 @@ final class UpdateController: ObservableObject {
         phase = .checking
         let fetch = self.fetch
         let version = Self.currentVersion
+        let startedGeneration = autoCheckGeneration
         Task {
             let result = await UpdateCheck.check(
                 owner: ExternalLinks.repoOwner, repo: ExternalLinks.repoName,
                 appVersion: version, fetch: fetch)
             await MainActor.run {
-                self.apply(result.outcome, body: result.releaseBody, automatic: automatic)
+                self.apply(result.outcome, body: result.releaseBody, automatic: automatic,
+                           autoCheckGeneration: startedGeneration)
             }
         }
     }
@@ -154,14 +170,19 @@ final class UpdateController: ObservableObject {
 
     /// 「업데이트」 버튼. 새 버전이 있거나 지난 설치가 실패·되돌림일 때만 시작한다(T-05-15).
     /// 설치기는 단계마다 phase를 바꾸고, 성공하면 앱이 곧 종료된다(D-06, D-08).
-    func install() {
-        switch phase {
-        case .done(.available), .installFailed, .rolledBack, .rollbackFailed:
-            break
-        default:
-            return
+    /// `fromImportantUpdate`는 중요 업데이트 창의 「지금 업데이트」에서만 참이다. 그때만 완료 팝업 대기 표지를 남긴다.
+    func install(fromImportantUpdate: Bool = false) {
+        // 완료 팝업 대기 표지와 설치기를 건드리기 전에 중복 요청을 막는다(A2-04).
+        guard UpdateFlowPolicy.canStartInstall(phase: phase.kind, hasActiveInstaller: installer != nil) else { return }
+        if fromImportantUpdate {
+            if let target = importantInstallTarget() {
+                ImportantUpdateCompletion.recordPending(defaults: defaults, targetVersion: target)
+                defaults?.synchronize()
+            }
+        } else {
+            // 설정 > 정보에서 시작한 업데이트는 완료 팝업을 띄우지 않는다. 남은 표지가 있으면 지운다.
+            ImportantUpdateCompletion.clearPending(defaults: defaults)
         }
-        if isBusy { return }
         AppLog.info("update install start")
         let session = makeSession?() ?? URLSession(configuration: .ephemeral)
         let installer = UpdateInstaller(
@@ -169,8 +190,9 @@ final class UpdateController: ObservableObject {
             currentVersion: Self.currentVersion,
             session: session)
         self.installer = installer
-        installer.start(onStage: { [weak self] stage in
-            guard let self else { return }
+        // 지금 설치기의 알림만 반영한다. 낡은 설치기의 알림은 상태를 바꾸지 않는다(A2-04).
+        installer.start(onStage: { [weak self, weak installer] stage in
+            guard let self, let installer, self.installer === installer else { return }
             switch stage {
             case .downloading:
                 self.phase = .downloading
@@ -179,10 +201,15 @@ final class UpdateController: ObservableObject {
             case .installing:
                 self.phase = .installing
             }
-        }, completion: { [weak self] failure in
-            guard let self else { return }
+        }, completion: { [weak self, weak installer] failure in
+            guard let self, let installer, self.installer === installer else {
+                session.finishTasksAndInvalidate()
+                return
+            }
             // 성공(nil)이면 도우미가 앱을 종료할 때까지 「설치 중」 그대로 둔다.
             if let failure {
+                // 설치가 실패하면 완료 팝업 대기 표지를 남기지 않는다.
+                ImportantUpdateCompletion.clearPending(defaults: self.defaults)
                 self.phase = .installFailed(failure)
             } else {
                 self.phase = .installing
@@ -193,7 +220,21 @@ final class UpdateController: ObservableObject {
         })
     }
 
-    private func apply(_ outcome: UpdateOutcome, body: String?, automatic: Bool) {
+    /// 중요 업데이트 창에서 시작한 설치의 대상 버전. 창이 안내한 버전을 먼저 쓰고,
+    /// 없으면 지금 확인한 새 버전을 쓴다. 알 수 없으면 nil.
+    private func importantInstallTarget() -> String? {
+        if let version = importantOffer?.version { return version }
+        if case .done(.available(let version, _)) = phase { return version }
+        return nil
+    }
+
+    private func apply(_ outcome: UpdateOutcome, body: String?, automatic: Bool,
+                       autoCheckGeneration startedGeneration: UInt64) {
+        // 설치가 시작된 뒤 늦게 온 응답은 설치 상태와 창 값을 덮지 않는다. 다음 확인만 다시 건다(A2-04).
+        guard UpdateFlowPolicy.shouldApplyCheckResult(phase: phase.kind, hasActiveInstaller: installer != nil) else {
+            scheduleNextCheck(after: UpdateCheck.interval)
+            return
+        }
         // 성공한 확인만 「마지막 확인」으로 남긴다. 실패·요청 한도면 남기지 않는다. 실패해도 바로 다시 묻지
         // 않고 하루 뒤에 묻는다(D-11). 로그인 직후 네트워크 없음으로 멈추지 않게 하려면 이 재예약이 필요하다
         // (04-REVIEW WR-03의 한 시간 재시도를 대체).
@@ -232,7 +273,11 @@ final class UpdateController: ObservableObject {
         scheduleNextCheck(after: UpdateCheck.interval)
         // 자동 확인(타이머)이고 중요 표시가 있으면 창 값을 넣는다. 같은 값이어도 확인마다 한 번 넣는다
         // (한 번의 정기 확인에 많아야 한 번, D-19-1). 안내 글 원문은 로그에 남기지 않는다(T-06-12).
-        if automatic, case .available(let version, _) = outcome {
+        // 확인하는 동안 자동 확인을 껐거나 껐다 켰으면 창을 열지 않는다(A2-08).
+        if UpdateFlowPolicy.shouldPublishImportantOffer(
+            automatic: automatic, autoCheckEnabled: autoCheck,
+            startedGeneration: startedGeneration, currentGeneration: autoCheckGeneration),
+           case .available(let version, _) = outcome {
             let language = Bundle.main.preferredLocalizations.first ?? "en"
             if let offer = ImportantNotice.offer(body: body, latest: version,
                                                   currentVersion: Self.currentVersion,
@@ -249,17 +294,21 @@ final class UpdateController: ObservableObject {
     }
 
     func setAutoCheck(_ on: Bool) {
+        if on != autoCheck { autoCheckGeneration &+= 1 }
         autoCheck = on
         defaults?.set(on, forKey: Key.autoCheck)
         // 켜면 lastChecked 기준으로 다시 걸고, 끄면 아래 off 분기에서 타이머만 없어진다(D-11).
         // 켠 직후의 확인은 창을 열지 않는다(UI-SPEC 열기 규칙 1).
-        scheduleNextCheck(after: UpdateCheck.nextCheckDelay(lastChecked: lastChecked, now: Date()),
-                          offerImportant: false)
+        // 되돌림·설치 실패 안내가 떠 있으면 바로 덮지 않고 하루 뒤로 건다(A2-05).
+        let delay = UpdateFlowPolicy.automaticCheckDelay(lastChecked: lastChecked, now: Date(), phase: phase.kind)
+        scheduleNextCheck(after: delay, offerImportant: false)
     }
 
     /// lastChecked + 하루에 벽시계 일회성 타이머 하나(D-11). 그 시각이 이미 지났으면 바로 확인한다.
+    /// 되돌림 표지를 읽은 시작에서는 안내를 덮지 않도록 하루 뒤로 건다(A2-05).
     func startAutomatic() {
-        scheduleNextCheck(after: UpdateCheck.nextCheckDelay(lastChecked: lastChecked, now: Date()))
+        let delay = UpdateFlowPolicy.automaticCheckDelay(lastChecked: lastChecked, now: Date(), phase: phase.kind)
+        scheduleNextCheck(after: delay)
     }
 
     /// 다음 확인까지 delay초 뒤에 울리는 타이머를 하나만 둔다. 걸린 타이머는 먼저 없앤다.

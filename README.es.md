@@ -141,7 +141,7 @@ FnCaps no registra lo que escribe. Se conecta a Internet en dos casos.
 <summary><b>Limitaciones conocidas</b></summary>
 
 - Campos de contraseña: macOS mantiene los campos de contraseña en inglés, así que FnCaps no cambia de idioma ahí, y mantener pulsada Caps Lock no activa Bloqueo Mayúsculas.
-- Control+Space: no cambia de fuente de entrada mientras FnCaps está activada. Vuelve a funcionar al desactivar o cerrar FnCaps.
+- Atajo «Seleccionar fuente de entrada anterior» (Control+Space por defecto): se reasigna temporalmente mientras el cambio con Caps Lock está activo, incluso en apps excluidas. Vuelve al desactivar o cerrar FnCaps, o al vaciar la lista de Caps Lock.
 - Indicador de idioma: al pulsar las teclas rápido, el pequeño indicador que macOS muestra junto al cursor puede mostrar un idioma distinto del que se está usando. La barra de menús muestra el correcto.
 - Distribución inglesa: FnCaps trata ABC y U.S. como inglés. ABC – AZERTY y ABC – QWERTZ cuentan como francés y alemán.
 - Karabiner-Elements y gksdud: estas apps cambian las mismas teclas. Una regla de Karabiner que use `caps_lock` toma la tecla antes de que FnCaps la vea. FnCaps muestra un aviso mientras una de ellas está en ejecución.
@@ -154,7 +154,7 @@ FnCaps no registra lo que escribe. Se conecta a Internet en dos casos.
 
 Si Caps Lock deja de funcionar:
 
-- En FnCaps, elija Restaurar teclas en el icono de la barra de menús, o haga clic en Restaurar ahora en Ajustes > General. Esto devuelve Caps Lock y el atajo de fuente de entrada a como estaban antes de FnCaps.
+- En FnCaps, elija Desactivar y restaurar teclas en el icono de la barra de menús, o haga clic en Restaurar ahora en Ajustes > General. Esto desactiva FnCaps y devuelve Caps Lock y el atajo de fuente de entrada a su estado anterior; vuelva a activar FnCaps para usarlo de nuevo.
 - Si FnCaps no está en ejecución, por ejemplo tras un cierre inesperado, Caps Lock puede quedar reasignada y no hacer nada. Elimine la reasignación en Terminal y abra FnCaps de nuevo:
 
   ```sh
@@ -167,7 +167,7 @@ Si Caps Lock deja de funcionar:
   scripts/caps-recover.sh --restore
   ```
 
-Si Control+Space sigue sin cambiar de fuente de entrada después de cerrar FnCaps, revise Ajustes del Sistema > Teclado > Atajos de teclado > Fuentes de entrada > «Seleccionar fuente de entrada anterior». Restaurar teclas lo devuelve a como estaba antes de FnCaps.
+Si Control+Space sigue sin cambiar de fuente de entrada después de cerrar FnCaps, revise Ajustes del Sistema > Teclado > Atajos de teclado > Fuentes de entrada > «Seleccionar fuente de entrada anterior». Desactivar y restaurar teclas lo devuelve a como estaba antes de FnCaps.
 
 </details>
 

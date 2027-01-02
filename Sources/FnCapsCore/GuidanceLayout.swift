@@ -7,7 +7,7 @@ public struct GuidanceInput: Equatable, Sendable {
     public var caps: [SourceID]
     public var fn: [SourceID]
     public var assigned: [SourceID]
-    /// D-14: 사용자의 키별 진입 언어. 권장 배치는 `.ruleOnly`로 계산한다(특정 언어 진입 무시).
+    /// D-14: 사용자의 키별 진입 언어. 권장 배치는 이 값을 쓰지 않고 「사용 중」 판정에만 쓴다.
     public var entry: EntryChoices
     /// macOS 시스템 언어(`Locale.preferredLanguages.first` 등). D-27 중심 언어 판정에 쓴다.
     public var systemLanguage: String?
@@ -72,6 +72,12 @@ public struct GuidancePlan: Equatable, Sendable {
         self.maxPresses = maxPresses
         self.onePressPercent = onePressPercent
         self.languageCount = languageCount
+    }
+
+    /// 세 목록의 상한(`3 * KeyLists.maxPerKey`) 때문에 이 후보에 담지 못한 언어 수(A3-06).
+    /// 언어 2~18개에서는 0이고 19개부터 양수다.
+    public var omittedCount: Int {
+        max(0, languageCount - Set(caps + fn + assigned).count)
     }
 
     /// D-12 「사용 중」 판정: caps·fn은 순서까지 같고, 지정은 개수와 집합이 같으면 같은 배치다
@@ -144,10 +150,10 @@ public enum GuidanceLayout: Equatable, Sendable {
         let generated = CandidateGenerator.generate(
             english: english, foreign: order, sources: input.sources,
             languageCount: languageCount)
-        // 폴백: 언어가 매우 많아 2번 안 후보가 하나도 없을 때(연구 A7). 옛 규칙으로 1개만 보인다.
+        // 폴백: 언어가 매우 많아 2번 안 후보가 하나도 없을 때(연구 A7). 세 목록에 고르게 나눈 1개만 보인다.
         let candidates = generated.isEmpty
             ? [recommendedPlan(
-                english: english, foreign: order, entry: input.entry.ruleOnly,
+                english: english, foreign: order,
                 sources: input.sources, languageCount: languageCount)]
             : generated
         // D-12 「사용 중」: 후보마다 지금 배치와 비교한다(지정은 집합 비교, UAT B1).
@@ -218,25 +224,32 @@ public enum GuidanceLayout: Equatable, Sendable {
 
     // MARK: - 권장 배치(폴백)
 
-    /// D-24는 04.4 D-02로 바뀜. 폴백 전용: 후보 생성기가 빈 결과를 낼 때만 쓰는 옛 규칙이다.
-    /// 후보 중 최대 누름 수가 가장 작은 것, 같으면 앞의 것(지정 단축키가 적은 것)을 고른다.
+    /// D-24는 04.4 D-02로 바뀜. 폴백 전용: 후보 생성기가 빈 결과를 낼 때만 쓴다.
+    /// 후보 중 최대 누름 수가 가장 작은 것, 같으면 앞의 것을 고른다.
     /// `foreign`은 [중심] + 나머지 순서다.
-    /// D-14·A2: 권장 배치는 사용자의 특정 언어 진입을 쓰지 않는다(`entry.ruleOnly`를 넘긴다).
+    /// D-14·A3-06: 진입 언어는 사용자 설정과 무관하게 두 키 모두 「다음 언어」로 재고, 같은 값을 후보에 담는다.
     private static func recommendedPlan(
-        english: SourceID?, foreign: [SourceID], entry: EntryChoices,
+        english: SourceID?, foreign: [SourceID],
         sources: [SourceInfo], languageCount: Int
     ) -> GuidancePlan {
+        let maxPerKey = KeyLists.maxPerKey
+        let entry = EntryChoices()
         let candidates = candidatesFor(english: english, foreign: foreign)
         var best: GuidancePlan?
         for candidate in candidates {
+            // 상한을 넘으면 적용할 때 잘려 카드와 달라진다(A3-06).
+            guard candidate.caps.count <= maxPerKey, candidate.fn.count <= maxPerKey,
+                  candidate.assigned.count <= maxPerKey else { continue }
             let layout = KeyLayout(
                 caps: candidate.caps, fn: candidate.fn, assigned: candidate.assigned,
                 sources: sources, entry: entry)
-            guard let measured = PressReach.measure(layout) else { continue }
+            guard let measured = PressReach.measure(layout), measured.unreachable == 0
+            else { continue }
             if best == nil || measured.maxPresses < best!.maxPresses {
                 best = GuidancePlan(
                     caps: candidate.caps, fn: candidate.fn, assigned: candidate.assigned,
-                    maxPresses: measured.maxPresses, languageCount: languageCount)
+                    entry: entry, maxPresses: measured.maxPresses,
+                    onePressPercent: measured.onePressPercent, languageCount: languageCount)
             }
         }
         if let best { return best }
@@ -244,36 +257,35 @@ public enum GuidanceLayout: Equatable, Sendable {
         let fallback = candidates.first ?? ([], [], [])
         return GuidancePlan(
             caps: fallback.0, fn: fallback.1, assigned: fallback.2,
-            maxPresses: 0, languageCount: languageCount)
+            entry: entry, maxPresses: 0, languageCount: languageCount)
     }
 
     private typealias Candidate = (caps: [SourceID], fn: [SourceID], assigned: [SourceID])
 
-    /// 후보는 지정 단축키가 적은 것부터 놓는다(동률이면 앞의 것을 고르므로 D-24와 맞는다).
+    /// A3-06: 지정 단축키에 꼬리 최대 6개를 두고 나머지를 fn과 Caps에 고르게 나눈다(홀수면 fn이 하나 더).
+    /// 세 목록에 다 들어가는 18개까지는 빠짐없이 담고, 넘으면 앞의 18개만 담는다.
+    /// fn을 먼저 채우는 이유: 적용한 뒤 `foreignOrder`가 fn 순서를 앞세워도 같은 배치가 다시 나와
+    /// 바로 「사용 중」이 된다. 적용 전 fn 순서가 카탈로그 순서와 다르면 Caps로 넘어간 언어가
+    /// 카탈로그 순서로 다시 놓여 「사용 중」이 안 될 수 있다.
     private static func candidatesFor(english: SourceID?, foreign: [SourceID]) -> [Candidate] {
-        guard let a = foreign.first else { return [] }
-        if let english {
-            if foreign.count == 1 { return [([english], [a], [])] }
-            if foreign.count == 2 {
-                return [([english], [a, foreign[1]], []),
-                        ([english], [a], [foreign[1]])]
-            }
-            return [
-                ([english], foreign, []),
-                ([english], [a, foreign[1]], Array(foreign[2...])),
-                ([english], [a], Array(foreign[1...])),
-            ]
+        guard let center = foreign.first else { return [] }
+        let maxPerKey = KeyLists.maxPerKey
+        // Caps 앞자리: [중심, 영어](영어계 소스가 없으면 [중심]). 나머지 언어를 fn → Caps → 지정 순서로 채운다.
+        let head = english.map { [center, $0] } ?? [center]
+        let rest = Array(foreign.dropFirst().prefix(maxPerKey * 3 - head.count))
+        let placedCount = head.count + rest.count
+        let assignedCount = min(maxPerKey, max(0, placedCount - 2))
+        let remaining = placedCount - assignedCount
+        let assigned = Array(rest.suffix(assignedCount))
+
+        // Caps와 fn에 둘 것이 2~3개뿐이면 Caps는 영어 하나로 두고 외국어는 fn에 모은다(macOS 기본 Caps).
+        if let english, remaining < 4 {
+            return [([english], Array(foreign.prefix(remaining - 1)),
+                     Array(foreign.dropFirst(remaining - 1).prefix(assignedCount)))]
         }
-        if foreign.count <= 1 { return [([a], [], [])] }
-        if foreign.count == 2 { return [([a], [foreign[1]], [])] }
-        if foreign.count == 3 {
-            return [([a], [foreign[1], foreign[2]], []),
-                    ([a], [foreign[1]], [foreign[2]])]
-        }
-        return [
-            ([a], Array(foreign[1...]), []),
-            ([a], [foreign[1], foreign[2]], Array(foreign[3...])),
-            ([a], [foreign[1]], Array(foreign[2...])),
-        ]
+        let fnCount = remaining - max(1, remaining / 2)
+        let fn = Array(rest.prefix(fnCount))
+        let caps = head + rest[fnCount..<(remaining - head.count)]
+        return [(caps, fn, assigned)]
     }
 }

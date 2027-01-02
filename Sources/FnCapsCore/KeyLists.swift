@@ -139,6 +139,7 @@ public struct KeyLists: Equatable, Codable, Sendable {
 
     /// 같은 목록 안 중복과 빈 ID를 지우고, 엔진 목록에 있는 소스는 excluded에서 뺀다(복제 허용).
     /// 조합은 남은 assigned 소스 것만, 같은 조합이 겹치면 assigned 순서상 앞 소스 것만 남긴다.
+    /// 전환 키로 쓸 수 없는 조합(수정 키 없음 등)은 그 조합만 버린다(A1-11).
     /// 진입 언어는 그대로 넘기고 마지막에 정리한다(T-04.3-06: 목록에 없는 ghost 소스 → `.next`).
     public func normalized() -> KeyLists {
         var seen = Set<SourceID>()
@@ -158,7 +159,9 @@ public struct KeyLists: Equatable, Codable, Sendable {
         var keptChords: [SourceID: KeyChord] = [:]
         var usedChords = Set<KeyChord>()
         for id in a {
-            guard let chord = chords[id], usedChords.insert(chord).inserted else { continue }
+            guard let chord = chords[id], ChordValidation.isUsableShortcut(chord),
+                usedChords.insert(chord).inserted
+            else { continue }
             keptChords[id] = chord
         }
         return KeyLists(caps: c, fn: f, assigned: a, excluded: e,
@@ -429,6 +432,7 @@ public struct KeyLists: Equatable, Codable, Sendable {
     /// 지정 소스의 단축키를 정한다. 지정 목록에 없는 소스면 self. 같은 조합을 가진 다른 지정
     /// 소스가 있으면 그 소스의 조합을 지우고 이 소스에 준다(W4 「빼앗기」, 겹침은 막지 않는다).
     /// nil이면 지운다. 「지정 상자 안 순서 바꾸기」와 달리 명시적 녹화 결과라 조합을 바꾼다.
+    /// 전환 키로 쓸 수 없는 조합이면 self(A1-11).
     public func settingChord(_ chord: KeyChord?, for id: SourceID) -> KeyLists {
         guard assigned.contains(id) else { return self }
         var copy = self
@@ -436,6 +440,7 @@ public struct KeyLists: Equatable, Codable, Sendable {
             copy.chords[id] = nil
             return copy
         }
+        guard ChordValidation.isUsableShortcut(chord) else { return self }
         for (other, value) in copy.chords where other != id && value == chord {
             copy.chords[other] = nil
         }
@@ -448,11 +453,11 @@ public struct KeyLists: Equatable, Codable, Sendable {
         assigned.first { $0 != id && chords[$0] == chord }
     }
 
-    /// 엔진 맞춤 표: 켜진 지정 소스 중 단축키가 있는 것만 [`KeyChord`: 소스].
+    /// 엔진 맞춤 표: 켜진 지정 소스 중 쓸 수 있는 단축키가 있는 것만 [`KeyChord`: 소스].
     public func chordTable(live: Set<SourceID>) -> [KeyChord: SourceID] {
         var table: [KeyChord: SourceID] = [:]
         for id in assigned where live.contains(id) {
-            if let chord = chords[id] { table[chord] = id }
+            if let chord = chords[id], ChordValidation.isUsableShortcut(chord) { table[chord] = id }
         }
         return table
     }
